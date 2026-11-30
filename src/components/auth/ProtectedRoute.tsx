@@ -1,13 +1,19 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { ChatPageScaffold } from '../chat/ChatPageScaffold';
 
 export function ProtectedRoute() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
-  // Chờ AuthContext khởi tạo xong mới quyết định. The loading screen is
-  // reserved for the landing page, so render nothing during the brief check.
-  if (isLoading) return null;
+  // Chờ AuthContext khởi tạo xong mới quyết định.
+  // Chỉ hiển thị ChatPageScaffold cho các route chat (/chat, /c/:id)
+  // để tránh hiện giao diện chat trên các route khác như /documents, /admin, /history.
+  if (isLoading) {
+    const isChatPath =
+      location.pathname === "/chat" || location.pathname.startsWith("/c/");
+    return isChatPath ? <ChatPageScaffold /> : null;
+  }
 
   if (!isAuthenticated) {
     // Lưu lại trang user muốn vào để redirect về sau khi đăng nhập thành công

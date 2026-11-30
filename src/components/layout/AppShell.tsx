@@ -191,6 +191,7 @@ export function AppShell() {
   const { user, isAdmin, logout } = useAuth();
   const canManageKnowledge = user?.role === "teacher" || user?.role === "admin";
   const [recentChats, setRecentChats] = useState<Conversation[]>([]);
+  const [loadingRecentChats, setLoadingRecentChats] = useState(true);
   const [promptSnippets, setPromptSnippets] = useState<Record<string, string>>(
     {},
   );
@@ -253,6 +254,8 @@ export function AppShell() {
       });
     } catch {
       setRecentChats([]);
+    } finally {
+      setLoadingRecentChats(false);
     }
   };
 
@@ -661,7 +664,27 @@ export function AppShell() {
           </p>
 
           <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto [scrollbar-width:thin]">
-            {recentChats.length === 0 ? (
+            {loadingRecentChats ? (
+              <div
+                className="flex flex-col gap-1 px-1 py-1"
+                role="status"
+                aria-label={t("loadingRecentChats")}
+              >
+                <span className="sr-only">{t("loadingRecentChats")}</span>
+                {[90, 75, 82, 60].map((widthPercent, i) => (
+                  <div
+                    key={i}
+                    className="flex min-h-9 items-center gap-2.5 rounded-xl px-2.5 py-2 animate-pulse motion-reduce:animate-none"
+                  >
+                    <div className="size-3.5 shrink-0 rounded bg-muted/50" />
+                    <div
+                      className="h-3 rounded bg-muted/50"
+                      style={{ width: `${widthPercent}%` }}
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : recentChats.length === 0 ? (
               <p className="px-2 py-3 text-xs text-muted-foreground italic">
                 {t("noRecentChats")}
               </p>

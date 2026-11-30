@@ -1,10 +1,10 @@
 import { FormEvent, useEffect, useState, useRef, Fragment } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { Loader2 } from "lucide-react";
 import {
   streamChatMessage,
   getConversationState,
 } from "../services/chat.service";
+import { ConversationMessagesSkeleton } from "../components/chat/ConversationMessagesSkeleton";
 import {
   AgentLevel,
   ModifiedPromptInput,
@@ -75,7 +75,7 @@ export function ChatPage() {
 
   const [msgs, setMsgs] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => Boolean(conversationId));
   const [level, setLevel] = useState<AgentLevel>("L2");
   const [reactions, setReactions] = useState<Record<string, Reaction>>({});
   // The reply whose feedback panel is open, and which tab: opened by like/dislike or report, never on its own.
@@ -716,12 +716,7 @@ export function ChatPage() {
             >
               <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
                 {loading && msgs.length === 0 && conversationId && (
-                  <div className="flex justify-center py-12">
-                    <div className="flex items-center gap-2 rounded-full border border-border bg-card/90 px-4 py-2 text-xs font-medium text-muted-foreground shadow-xs backdrop-blur-xs">
-                      <Loader2 className="size-3.5 animate-spin text-brand-text" />
-                      <span>{t("loadingConversation")}</span>
-                    </div>
-                  </div>
+                  <ConversationMessagesSkeleton />
                 )}
 
                 {/* Hero Greeting when conversation is empty */}
