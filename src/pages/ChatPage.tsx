@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState, useRef, Fragment } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import {
   streamChatMessage,
   getConversationState,
@@ -23,6 +23,7 @@ import { chatApi } from "../api/chat.api";
 import { wayfindingApi } from "../api/wayfinding.api";
 import type { ChatMessage, ChatStreamChunk, Document, WayfindingCandidate } from "../api/types";
 import { useLanguage } from "../contexts/LanguageContext";
+import { useAuth } from "../contexts/AuthContext";
 
 type Reaction = "like" | "dislike";
 
@@ -50,7 +51,9 @@ function EmptyStatePrompt() {
 }
 
 export function ChatPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { user } = useAuth();
+  const displayName = user?.display_name?.trim();
   const { id: routeId } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -688,7 +691,7 @@ export function ChatPage() {
   }
 
   return (
-    <div className="relative flex h-full min-h-0 w-full min-w-0 flex-row overflow-hidden bg-background text-foreground transition-colors">
+    <div className="chat-workspace relative flex h-full min-h-0 w-full min-w-0 flex-row overflow-hidden bg-background text-foreground transition-colors">
       {/* Chat Column */}
       <div
         className={`relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden transition-all duration-200 ${
@@ -723,11 +726,20 @@ export function ChatPage() {
 
                 {/* Hero Greeting when conversation is empty */}
                 {isEmpty && !loading && (
-                  <div className="flex min-h-[32dvh] sm:min-h-[40dvh] flex-col items-center justify-center px-3 sm:px-4 py-6 sm:py-8 text-center select-none animate-in fade-in duration-500">
-                    <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-brand-soft text-brand-text shadow-xs">
-                      <Sparkles size={28} />
-                    </div>
-                    <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-foreground">
+                  <div className="chat-welcome flex min-h-[36dvh] sm:min-h-[42dvh] flex-col items-center justify-center px-3 sm:px-4 py-8 text-center select-none animate-in fade-in duration-500">
+                    <img
+                      src="/assets/brand/upd-mark-3d.png"
+                      alt=""
+                      width={64}
+                      height={64}
+                      className="mb-5 size-16 object-contain"
+                    />
+                    {displayName && (
+                      <p className="mb-2 max-w-full text-sm text-fg-secondary [overflow-wrap:anywhere]">
+                        {language === "vi" ? `Chào ${displayName}` : `Hello, ${displayName}`}
+                      </p>
+                    )}
+                    <h2 className="font-display text-[40px] sm:text-[52px] font-normal leading-[1.1] text-foreground">
                       {t("askAnythingTitle")}
                     </h2>
                     <p className="mt-2 text-xs sm:text-sm text-muted-foreground max-w-md leading-relaxed">
@@ -814,7 +826,7 @@ export function ChatPage() {
 
         {/* Bottom AI Prompt Input Dock — anchored cleanly at bottom of flex column */}
         <div
-          className="relative z-20 shrink-0 border-t border-border-subtle/70 bg-background/95 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md"
+          className="chat-prompt-dock relative z-20 shrink-0 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         >
           {/* Status banners above the input */}
           {error && (

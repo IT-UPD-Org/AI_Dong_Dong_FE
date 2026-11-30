@@ -240,7 +240,7 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
       className={`flex w-full min-w-0 flex-col overflow-hidden bg-white ${
         embedded
           ? 'h-full min-h-0 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm'
-          : 'h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4rem)] min-h-0'
+          : 'h-[calc(100dvh-var(--public-header-height)-env(safe-area-inset-top,0px)-1px)] min-h-0'
       }`}
     >
       {/* Thanh công cụ trên cùng */}

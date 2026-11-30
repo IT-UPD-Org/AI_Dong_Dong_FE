@@ -10,6 +10,7 @@ import { applyDocumentUpdate, documentApi } from "../../api/document.api";
 import type { Document } from "../../api/types";
 import { useVoiceInput } from "../../hooks/useVoiceInput";
 import { useLanguage } from "../../contexts/LanguageContext";
+import "./chat-workspace.css";
 
 interface ModifiedPromptInputProps {
   value: string;
@@ -238,10 +239,10 @@ export function ModifiedPromptInput({
   const effectivePlaceholder = placeholder || t("inputPlaceholder");
 
   return (
-    <div className="relative w-full">
+    <div className="chat-composer relative w-full">
       <form
         onSubmit={handleSubmit}
-        className="w-full"
+        className="chat-composer-form w-full"
       >
         <div className="relative mx-auto flex w-full max-w-3xl lg:max-w-4xl flex-col px-3 sm:px-4">
           {/* Upload Popup — scoped to composer container so it stays centered on desktop and inset on mobile */}
@@ -289,10 +290,10 @@ export function ModifiedPromptInput({
           )}
 
           {/* Ô nhập chính — 2-row mobile-first composer card: full-width textarea + accessible bottom action bar */}
-          <div className="flex flex-col rounded-[22px] sm:rounded-[26px] border border-border bg-field/95 backdrop-blur-xl px-2 py-1.5 sm:p-2 shadow-md transition-all focus-within:border-brand-bright/50 focus-within:bg-field focus-within:ring-2 focus-within:ring-brand/15">
+          <div className="chat-composer-card flex flex-col rounded-[24px] sm:rounded-[26px] border border-border bg-field/95 backdrop-blur-xl p-1.5 shadow-md transition-all focus-within:border-brand-bright/50 focus-within:bg-field focus-within:ring-2 focus-within:ring-brand/15">
             {/* Danh sách file đính kèm hiển thị gọn gàng bên trong card */}
             {attachedDocs.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 px-1.5 pt-1 pb-1.5">
+              <div className="chat-composer-attachments flex flex-wrap gap-1.5 px-1.5 pt-1 pb-1.5">
                 {attachedDocs.map((doc) => (
                   <div
                     key={doc.document_id}
@@ -344,12 +345,12 @@ export function ModifiedPromptInput({
               }}
               disabled={loading}
               style={{ outline: "none", boxShadow: "none" }}
-              className="max-h-[132px] min-h-[40px] w-full min-w-0 resize-none overflow-y-auto bg-transparent px-2 sm:px-2.5 pt-1.5 pb-1 text-base sm:text-sm leading-6 text-foreground border-0 outline-none ring-0 focus:border-0 focus:outline-none focus:ring-0 focus:shadow-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground disabled:opacity-60"
+              className="chat-composer-textarea max-h-[132px] min-h-[40px] w-full min-w-0 resize-none overflow-y-auto bg-transparent px-2 sm:px-2.5 pt-1.5 pb-1 text-base sm:text-sm leading-6 text-foreground border-0 outline-none ring-0 focus:border-0 focus:outline-none focus:ring-0 focus:shadow-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground disabled:opacity-60"
             />
 
             {/* Hàng điều khiển: Left (+, Effort), Right (Mic, Send/Stop) with >= 44x44px mobile touch targets */}
-            <div className="flex items-center justify-between gap-2 pt-0.5">
-              <div className="flex min-w-0 items-center gap-1">
+            <div className="chat-composer-actions flex items-center justify-between gap-2 pt-0.5">
+              <div className="chat-composer-options flex min-w-0 items-center gap-1">
                 <button
                   type="button"
                   onClick={() => setIsUploadOpen(!isUploadOpen)}
@@ -375,7 +376,7 @@ export function ModifiedPromptInput({
                 </button>
               </div>
 
-              <div className="flex shrink-0 items-center gap-1">
+              <div className="chat-composer-send flex shrink-0 items-center gap-1">
                 {/* Nút Giọng nói */}
                 <button
                   type="button"
@@ -435,7 +436,7 @@ export function ModifiedPromptInput({
             </div>
           </div>
 
-          <p className="mt-1.5 px-2 text-center text-[11px] leading-snug text-muted-foreground select-none tracking-tight">
+          <p className="mt-1.5 px-2 text-center text-[11px] leading-snug text-muted-foreground select-none">
             {t("disclaimer")}
           </p>
         </div>

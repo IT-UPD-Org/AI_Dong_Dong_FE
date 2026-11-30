@@ -1,9 +1,52 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+
+/* UPD brand resources, hosted locally with the app (Latin + Vietnamese). */
+@font-face {
+  font-family: 'LC Possible Sans';
+  src: url('/assets/fonts/LCPossibleSans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LC Possible Sans';
+  src: url('/assets/fonts/LCPossibleSans-Medium.woff2') format('woff2');
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LC Possible Sans';
+  src: url('/assets/fonts/LCPossibleSans-Bold.woff2') format('woff2');
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Roslindale Cyrillic';
+  src: url('/assets/fonts/RoslindaleCyrillic-DisplayCondensed-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Roslindale Cyrillic';
+  src: url('/assets/fonts/RoslindaleCyrillic-DisplayCondensed-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Roslindale Cyrillic';
+  src: url('/assets/fonts/RoslindaleCyrillic-DisplayCondensed-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 /*
  * ============================================================================
@@ -19,50 +62,50 @@
  *   States   : bg-hover (hover wash), bg-active (selected/pressed wash),
  *              bg-overlay (modal backdrop)
  *
- * Light keeps the existing ITUPD identity. Dark follows the mandated palette.
- * Brand green (#04714a / #00a86b) is identical in both themes; only the
- * readable brand text tone lightens on dark backgrounds.
+ * UPD Color of Jade: Moonlit cream surfaces in light mode and warm Black Jade
+ * surfaces in dark mode, with Emerald/Wisdom Jade brand accents. Tokens are
+ * shared across existing app routes so dialogs and admin views remain coherent.
  * ============================================================================
  */
 :root {
-  --background: #ffffff;
-  --surface: #fafaf9;
-  --card: #ffffff;
-  --elevated: #ffffff;
-  --field: #ffffff;
+  --background: #f5f7ec;
+  --surface: #eaf0d3;
+  --card: #fbfcf6;
+  --elevated: #fbfcf6;
+  --field: #fbfcf6;
 
-  --foreground: #11130f;
-  --fg-secondary: #4a4d47;
-  --muted-foreground: #6b6e68;
-  --fg-disabled: #a3a5a0;
+  --foreground: #121311;
+  --fg-secondary: #3d4037;
+  --muted-foreground: #62665a;
+  --fg-disabled: #a3a797;
 
-  --border: #e4e5e2;
-  --border-subtle: #efefed;
+  --border: #d9dfc4;
+  --border-subtle: #e4e9d3;
 
-  --hover: rgb(17 19 15 / 0.05);
-  --active: rgb(17 19 15 / 0.08);
-  --overlay: rgb(17 19 15 / 0.45);
+  --hover: rgb(18 19 17 / 0.05);
+  --active: rgb(18 19 17 / 0.08);
+  --overlay: rgb(18 19 17 / 0.45);
 
   /* Code samples intentionally keep one dark, legible reading surface. */
-  --code: #161b18;
-  --code-header: #101412;
-  --code-foreground: #f5f5f5;
-  --code-muted: #bdbdbd;
-  --code-border: #333333;
-  --code-hover: rgb(255 255 255 / 0.06);
+  --code: #121311;
+  --code-header: #0c0d0b;
+  --code-foreground: #eaf0d3;
+  --code-muted: #b9bea8;
+  --code-border: #2e302a;
+  --code-hover: rgb(234 240 211 / 0.06);
 
   /* The public footer keeps its intentionally dark brand treatment in light. */
-  --footer: #11130f;
-  --footer-foreground: #f5f5f5;
-  --footer-muted: #bdbdbd;
-  --footer-border: #333333;
-  --footer-brand: #68d9a7;
+  --footer: #121311;
+  --footer-foreground: #eaf0d3;
+  --footer-muted: #b9bea8;
+  --footer-border: #2e302a;
+  --footer-brand: #63c05e;
 
-  /* ITUPD brand identity — do not change. */
+  /* UPD Color of Jade, matching the supplied redesign. */
   --brand: #04714a;
-  --brand-hover: #035e3f;
-  --brand-foreground: #ffffff;
-  --brand-soft: #e8f7ef;
+  --brand-hover: #121311;
+  --brand-foreground: #eaf0d3;
+  --brand-soft: #dcebd0;
   --brand-text: #04714a;
   --brand-bright: #00a86b;
 
@@ -72,15 +115,15 @@
   --popover-foreground: var(--foreground);
   --primary: var(--brand);
   --primary-foreground: var(--brand-foreground);
-  --secondary: #f3f4f2;
+  --secondary: #eaf0d3;
   --secondary-foreground: var(--foreground);
-  --muted: #f3f4f2;
+  --muted: #eaf0d3;
   --accent: var(--brand-soft);
   --accent-foreground: var(--brand-text);
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --input: var(--border);
-  --ring: var(--brand-bright);
+  --ring: var(--brand-text);
 
   --chart-1: #04714a;
   --chart-2: #00a86b;
@@ -100,11 +143,13 @@
 
   /* Shared responsive layout contract */
   --shell-topbar-height: 3.5rem;
-  --public-header-height: 3.5rem;
+  --public-header-height: 4rem;
   --sidebar-width: 16rem;
   --sidebar-collapsed-width: 4.5rem;
 
-  font-family: 'Manrope', sans-serif;
+  --body-font: 'LC Possible Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display-font: 'Roslindale Cyrillic', Georgia, 'Times New Roman', serif;
+  font-family: var(--body-font);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   color-scheme: light;
@@ -112,52 +157,56 @@
 
 @media (min-width: 640px) {
   :root {
-    --public-header-height: 4rem;
+    --public-header-height: 5rem;
   }
 }
 
 .dark {
-  --background: #121212;
-  --surface: #181818;
-  --footer: #181818;
-  --card: #1e1e1e;
-  --elevated: #242424;
-  --field: #1a1a1a;
+  --background: #121311;
+  --surface: #181a16;
+  --footer: #0d0e0c;
+  --card: #1c1e1a;
+  --elevated: #22241f;
+  --field: #181a16;
 
-  --foreground: #f5f5f5;
-  --fg-secondary: #bdbdbd;
-  --muted-foreground: #909090;
-  --fg-disabled: #666666;
+  --foreground: #eaf0d3;
+  --fg-secondary: #c3c8b1;
+  --muted-foreground: #8f9483;
+  --fg-disabled: #5e6256;
 
-  --border: #333333;
-  --border-subtle: #292929;
+  --border: #2e302a;
+  --border-subtle: #252721;
 
-  --hover: rgb(255 255 255 / 0.06);
-  --active: rgb(255 255 255 / 0.1);
+  --hover: rgb(234 240 211 / 0.06);
+  --active: rgb(234 240 211 / 0.1);
   --overlay: rgb(0 0 0 / 0.6);
 
-  --brand: #04714a;
-  --brand-hover: #035e3f;
-  --brand-foreground: #ffffff;
-  --brand-soft: rgb(74 222 128 / 0.12);
-  --brand-text: #4ade80;
+  --code: #0d0e0c;
+  --code-header: #090a08;
+  --brand: #00a86b;
+  --brand-hover: #63c05e;
+  --brand-foreground: #121311;
+  --brand-soft: rgb(99 192 94 / 0.14);
+  --brand-text: #63c05e;
   --brand-bright: #00a86b;
 
-  --secondary: #242424;
-  --muted: #242424;
+  --secondary: #22241f;
+  --muted: #22241f;
   --destructive: #f87171;
-  --destructive-foreground: #121212;
+  --destructive-foreground: #121311;
 
-  --chart-3: #4ade80;
-  --chart-4: #bdbdbd;
-  --chart-5: #666666;
+  --chart-3: #63c05e;
+  --chart-4: #c3c8b1;
+  --chart-5: #5e6256;
 
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-heading: var(--display-font);
+  --font-display: var(--display-font);
+  --font-sans: var(--body-font);
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -268,9 +317,17 @@
   button, input, textarea { font: inherit; }
   button { cursor: pointer; }
   a { transition: color .2s ease, background-color .2s ease, border-color .2s ease, transform .2s ease; }
-  ::selection { background: #a7e8c9; color: #11130f; }
-  .dark ::selection { background: #04714a; color: #ffffff; }
+  ::selection { background: #c6e4b9; color: #121311; }
+  .dark ::selection { background: #04714a; color: #eaf0d3; }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+}
+
+/* Keep older brand-bright focus utilities legible on the new cream surfaces. */
+:root:not(.dark) :focus-visible {
+  --tw-ring-color: var(--ring);
+}
+:root:not(.dark) :is(input, textarea, select):focus {
+  border-color: var(--ring);
 }
 
 @layer utilities {
@@ -287,7 +344,7 @@
   }
 }
 
-.mono { font-family: 'DM Mono', monospace; }
+.mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 
 /*
  * Smooth, flash-free theme switch. next-themes disables transitions for the

@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, School } from 'lucide-react';
 
 export function RegisterPage() {
   return (
-    <main className="grid min-h-[calc(100dvh-56px)] sm:min-h-[calc(100dvh-64px)] place-items-center px-4 py-8 sm:px-6 sm:py-12">
+    <main className="grid min-h-[calc(100dvh-var(--public-header-height)-env(safe-area-inset-top,0px)-1px)] place-items-center px-4 py-8 sm:px-6 sm:py-12">
       <div className="w-full max-w-md">
         <Link
           to="/"

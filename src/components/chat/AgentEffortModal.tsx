@@ -93,7 +93,7 @@ export function AgentEffortModal({
         {/* Header */}
         <div className="flex items-start justify-between gap-3 pb-3 border-b border-border">
           <div className="min-w-0">
-            <h3 className="text-base font-semibold text-foreground">
+            <h3 className="font-display text-[26px] font-normal leading-tight text-foreground">
               {t("effortTitle")}
             </h3>
             <p className="text-xs text-muted-foreground">

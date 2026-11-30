@@ -1,0 +1,61 @@
+/* Chat-only presentation. Keep the dock in normal flex flow so messages and
+   mobile keyboards never sit behind the composer. */
+.chat-workspace .chat-prompt-dock {
+  background: linear-gradient(to top, var(--background) 75%, transparent);
+}
+
+/* Only the form establishes containment: the fixed effort dialog is its
+   sibling and must continue to cover the viewport, not just the composer. */
+.chat-composer-form {
+  container-type: inline-size;
+}
+
+/* Match the reference's compact single-row composer when the actual pane has
+   room. Narrow split previews retain the same touch-friendly two-row layout
+   as phones, independently of the viewport's width. */
+@container (min-width: 640px) {
+  .chat-composer .chat-composer-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 6px;
+  }
+
+  .chat-composer .chat-composer-attachments {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .chat-composer .chat-composer-textarea {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 36px;
+    padding: 8px;
+    line-height: 20px;
+  }
+
+  .chat-composer .chat-composer-actions {
+    display: contents;
+  }
+
+  .chat-composer .chat-composer-options {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+  }
+
+  .chat-composer .chat-composer-send {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-workspace *,
+  .chat-composer * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

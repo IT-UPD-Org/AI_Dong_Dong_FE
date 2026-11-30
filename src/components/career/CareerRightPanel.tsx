@@ -692,7 +692,7 @@ export function CareerRightPanel({
                       {isUploading ? (
                         <Loader2 className="size-3.5 animate-spin" />
                       ) : (
-                        <Sparkles className="size-3.5 text-brand-bright" />
+                        <Sparkles className="size-3.5" />
                       )}
                       <span>
                         {isUploading
@@ -788,7 +788,7 @@ export function CareerRightPanel({
                     {isUploading ? (
                       <Loader2 className="size-3.5 animate-spin" />
                     ) : (
-                      <Sparkles className="size-3.5 text-brand-bright" />
+                      <Sparkles className="size-3.5" />
                     )}
                     <span>
                       {isUploading

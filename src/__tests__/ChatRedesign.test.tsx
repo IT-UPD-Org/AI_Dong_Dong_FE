@@ -1,0 +1,82 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ChatPage } from "../pages/ChatPage";
+import { ModifiedPromptInput } from "../components/chat/ModifiedPromptInput";
+
+const { auth, stream } = vi.hoisted(() => ({
+  auth: { user: { display_name: "Nguyễn Dương", email: "private@pduni.edu.vn" } },
+  stream: vi.fn(),
+}));
+
+vi.mock("../contexts/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("../api/document.api", () => ({
+  documentApi: {
+    listDocuments: vi.fn().mockResolvedValue([]),
+    subscribe: vi.fn().mockReturnValue(() => {}),
+  },
+}));
+vi.mock("../api/wayfinding.api", () => ({
+  wayfindingApi: { query: vi.fn().mockResolvedValue({ status: "not_wayfinding" }) },
+}));
+vi.mock("../services/chat.service", () => ({
+  getConversationState: vi.fn(),
+  streamChatMessage: stream,
+}));
+
+beforeEach(() => {
+  HTMLElement.prototype.scrollIntoView = vi.fn();
+  vi.stubGlobal("ResizeObserver", class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  });
+  auth.user.display_name = "Nguyễn Dương";
+  stream.mockReset();
+  stream.mockImplementation(async (_payload, _onChunk, onFinish) => {
+    onFinish({ id: "reply", role: "assistant", content: "Câu trả lời thực tế", status: "completed" });
+  });
+});
+
+const renderChat = () => render(<MemoryRouter><ChatPage /></MemoryRouter>);
+
+describe("Redesigned chat presentation", () => {
+  it("uses the real display name and local brand mark, never the email in the greeting", () => {
+    renderChat();
+    const heading = screen.getByRole("heading", { name: "Hãy hỏi bất cứ điều gì" });
+    expect(heading).toHaveClass("font-display", "font-normal");
+    expect(screen.getByText("Chào Nguyễn Dương")).toBeInTheDocument();
+    expect(screen.queryByText(/private@pduni/)).not.toBeInTheDocument();
+    expect(heading.parentElement?.querySelector("img")).toHaveAttribute("src", "/assets/brand/upd-mark-3d.png");
+  });
+
+  it("falls back to a generic welcome without exposing an email when display_name is absent", () => {
+    auth.user.display_name = "";
+    renderChat();
+    expect(screen.getByRole("heading", { name: "Hãy hỏi bất cứ điều gì" })).toBeInTheDocument();
+    expect(screen.queryByText(/Chào|private@pduni/)).not.toBeInTheDocument();
+  });
+
+  it("keeps the real submit/stream flow and removes the empty welcome after sending", async () => {
+    renderChat();
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Giải thích BFS" } });
+    fireEvent.click(screen.getByRole("button", { name: "Gửi" }));
+    await waitFor(() => expect(stream).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByText("Câu trả lời thực tế")).toBeInTheDocument());
+    expect(screen.queryByRole("heading", { name: "Hãy hỏi bất cứ điều gì" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Chào Nguyễn Dương")).not.toBeInTheDocument();
+  });
+
+  it("keeps effort controls outside the responsive form container", async () => {
+    const onLevelChange = vi.fn();
+    const { container } = render(<ModifiedPromptInput value="" onChange={vi.fn()} onSubmit={vi.fn()} level="L2" onLevelChange={onLevelChange} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Standard/ }));
+    });
+    const dialog = screen.getByRole("dialog");
+    expect(container.querySelector("form")).not.toContainElement(dialog);
+    expect(screen.getByRole("heading", { name: "Cấu hình Agent Effort" })).toHaveClass("font-display");
+    fireEvent.click(screen.getByRole("button", { name: "Detail", pressed: false }));
+    expect(onLevelChange).toHaveBeenCalledWith("L3");
+  });
+});

@@ -2,12 +2,14 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/logo.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
-    <title>IT UPD GenAI</title>
-    <style>html{background:#fff;color:#11130f}html.dark{background:#121212;color:#f5f5f5}</style>
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png" />
+    <link rel="preload" href="/assets/fonts/LCPossibleSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/RoslindaleCyrillic-DisplayCondensed-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f7ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)" />
+    <title>UPD AI — Trợ lý Đại học Phương Đông</title>
+    <style>html{background:#f5f7ec;color:#121311}html.dark{background:#121311;color:#eaf0d3}</style>
     <!--
       Apply the saved theme before the first paint to avoid a flash of the
       wrong theme. The key matches THEME_STORAGE_KEY in ThemeProvider.tsx.
@@ -22,7 +24,7 @@
             if (stored) localStorage.setItem("itupd-theme", stored);
           }
           var dark = stored === "dark" ||
-            ((!stored || stored === "system") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+            (stored === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
           var root = document.documentElement;
           root.classList.toggle("dark", dark);
           root.style.colorScheme = dark ? "dark" : "light";

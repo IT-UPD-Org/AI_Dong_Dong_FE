@@ -12,6 +12,9 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { ThemeToggle, LanguageToggle } from "../theme/ThemeToggle";
+import { BrandLogo } from "../brand/BrandLogo";
+import "../landing/Landing.css";
+import { useLandingText } from "../landing/useLandingText";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +28,7 @@ export function PublicLayout() {
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const { t } = useLanguage();
+  const text = useLandingText();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const accountName = user?.display_name || user?.email || "Tài khoản";
@@ -48,6 +52,14 @@ export function PublicLayout() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileMenuOpen]);
 
+  useEffect(() => {
+    const closeOnDesktop = () => {
+      if (window.innerWidth >= 1024) setMobileMenuOpen(false);
+    };
+    window.addEventListener("resize", closeOnDesktop);
+    return () => window.removeEventListener("resize", closeOnDesktop);
+  }, []);
+
   const handleLogout = async () => {
     setMobileMenuOpen(false);
     await logout();
@@ -64,24 +76,22 @@ export function PublicLayout() {
   return (
     <>
       <header
-        className={`sticky top-0 ${
-          mobileMenuOpen ? "z-40" : "z-30"
-        } border-b border-border bg-background/90 px-3 sm:px-6 md:px-10 lg:px-12 safe-top backdrop-blur-md transition-colors`}
+        className={`upd-public-header safe-top ${mobileMenuOpen ? "z-40" : "z-30"}`}
       >
-        <div className="flex h-14 sm:h-16 w-full min-w-0 items-center justify-between gap-2">
-          {/* Logo */}
-          <Link to="/" className="flex min-w-0 shrink items-center gap-2">
-            <span className="truncate font-extrabold leading-none text-brand-text text-base sm:text-lg tracking-tight">
-              IT UPD GenAI<span className="text-brand-bright">.</span>
-            </span>
+        <div className="upd-public-header__row">
+          <Link to="/" className="upd-public-header__brand" aria-label={text("UPD AI — Trang chủ")}>
+            <BrandLogo className="upd-public-header__full-logo" />
+            <img className="upd-public-header__mark" src="/assets/brand/upd-mark-3d.png" width={32} height={32} alt="" />
+            <span className="upd-public-header__name">UPD AI</span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-6 lg:gap-8 text-sm font-medium text-fg-secondary md:flex">
+          <nav aria-label={text("Điều hướng chính")} className="upd-public-header__nav">
             {navLinks.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
+                aria-current={location.pathname === link.to ? "page" : undefined}
                 className={`whitespace-nowrap transition-colors hover:text-brand-text ${
                   location.pathname === link.to
                     ? "font-semibold text-brand-text"
@@ -149,7 +159,7 @@ export function PublicLayout() {
             ) : (
               <Link
                 to="/login"
-                className="flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-foreground px-3 py-2 sm:px-5 sm:py-2 text-xs sm:text-sm font-semibold text-background transition-all hover:bg-brand hover:text-brand-foreground hover:shadow-md"
+                className="flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-brand px-3 py-2 sm:px-5 sm:py-2 text-xs sm:text-sm font-semibold text-brand-foreground shadow-sm transition-all hover:bg-foreground hover:text-background hover:shadow-md"
               >
                 <span>{t("login")}</span>
                 <ArrowUpRight className="ml-1 inline shrink-0" size={14} />
@@ -164,7 +174,7 @@ export function PublicLayout() {
               aria-label={mobileMenuOpen ? t("closeMenu") : t("openMenu")}
               aria-expanded={mobileMenuOpen}
               aria-controls="public-mobile-nav"
-              className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border text-fg-secondary transition-colors hover:bg-hover md:hidden cursor-pointer"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border text-fg-secondary transition-colors hover:bg-hover lg:hidden cursor-pointer"
             >
               {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
@@ -175,8 +185,8 @@ export function PublicLayout() {
         {mobileMenuOpen && (
           <nav
             id="public-mobile-nav"
-            aria-label="Điều hướng di động"
-            className="border-t border-border-subtle py-3 md:hidden animate-in slide-in-from-top-2 duration-200 bg-surface/95 -mx-3 px-3 sm:-mx-6 sm:px-6 shadow-lg"
+            aria-label={text("Điều hướng di động")}
+            className="border-t border-border-subtle py-3 lg:hidden animate-in slide-in-from-top-2 duration-200 bg-surface/95 -mx-3 px-3 sm:-mx-6 sm:px-6 shadow-lg"
           >
             <div className="flex flex-col gap-1">
               {navLinks.map((link) => {
@@ -185,6 +195,7 @@ export function PublicLayout() {
                   <Link
                     key={link.to}
                     to={link.to}
+                    aria-current={isActive ? "page" : undefined}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                       isActive
@@ -214,7 +225,7 @@ export function PublicLayout() {
       {/* Dimmed backdrop when public mobile menu is open */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-30 bg-overlay/70 backdrop-blur-[1px] md:hidden"
+          className="fixed inset-0 z-30 bg-overlay/70 backdrop-blur-[1px] lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
           aria-hidden="true"
         />

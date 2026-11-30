@@ -96,14 +96,14 @@ export function SafeMarkdown({ content, className, onPreviewFile }: SafeMarkdown
 
     h1({ children }) {
       return (
-        <h1 className="mb-2 mt-4 text-[1.45em] font-bold tracking-tight text-foreground first:mt-0 leading-tight">
+        <h1 className="mb-2 mt-4 font-display text-[1.9em] font-normal text-foreground first:mt-0 leading-[1.1]">
           {children}
         </h1>
       );
     },
     h2({ children }) {
       return (
-        <h2 className="mb-1.5 mt-3.5 text-[1.28em] font-semibold tracking-tight text-foreground first:mt-0 leading-snug">
+        <h2 className="mb-1.5 mt-3.5 font-display text-[1.6em] font-normal text-foreground first:mt-0 leading-[1.1]">
           {children}
         </h2>
       );

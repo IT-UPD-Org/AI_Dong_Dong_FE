@@ -140,8 +140,15 @@ describe("AppShell sidebar account menu", () => {
       renderShell(initialEntries);
       return userEvent.setup();
     };
-    // Desktop sidebar only; the mobile bottom bar keeps its own menu.
+    // The unified sidebar serves the desktop rail and mobile top-bar drawer.
     const sidebar = () => within(screen.getByRole("complementary"));
+
+    it.each(["teacher", "admin"])("keeps knowledge browsing available to %s accounts", async (role) => {
+      mockAuth = { ...mockAuth, user: { ...student, role }, isAdmin: role === "admin" };
+      renderShell();
+      await userEvent.setup().click(sidebar().getByRole("button", { name: /Thêm\.\.\./ }));
+      expect(sidebar().getByRole("link", { name: /Kho tri thức/ })).toHaveAttribute("href", "/knowledge");
+    });
 
     it("expands the extra items (including Bản đồ trường) in the same list and hides the trigger while open", async () => {
       const user = openShell();

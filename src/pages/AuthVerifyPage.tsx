@@ -41,7 +41,7 @@ export function AuthVerifyPage() {
   }, [microsoftLogin, nav]);
 
   return (
-    <main className="grid min-h-[calc(100dvh-56px)] sm:min-h-[calc(100dvh-64px)] place-items-center px-4 py-6 sm:px-6">
+    <main className="grid min-h-[calc(100dvh-var(--public-header-height)-env(safe-area-inset-top,0px)-1px)] place-items-center px-4 py-6 sm:px-6">
       <div className="w-full max-w-md rounded-2xl sm:rounded-3xl border border-border bg-card p-6 sm:p-8 text-center shadow-sm">
         {status === "verifying" && (
           <>

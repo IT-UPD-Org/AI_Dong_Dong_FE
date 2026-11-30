@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../../contexts/AuthContext";
+import { BrandLogo } from "../brand/BrandLogo";
 import { chatApi } from "../../api/chat.api";
 import type { Conversation } from "../../api/types";
 import { useDeleteChat } from "../../lib/deleteChat";
@@ -406,9 +407,11 @@ export function AppShell() {
             ) : (
               <NavLink
                 to="/"
-                className="truncate text-base font-extrabold tracking-tight text-foreground"
+                aria-label="UPD AI"
+                className="flex min-w-0 items-center gap-2 text-foreground"
               >
-                IT UPD GenAI<span className="text-brand-bright">.</span>
+                <BrandLogo compact className="[&_img]:size-6" />
+                <span className="font-display text-[25px] font-normal leading-none">UPD AI</span>
               </NavLink>
             )}
           </div>
@@ -454,19 +457,14 @@ export function AppShell() {
           <NavLink
             to="/"
             onClick={() => setMobileDrawerOpen(false)}
-            title="IT UPD GenAI"
-            className={`truncate text-lg font-extrabold text-foreground ${
-              sidebarCollapsed ? "md:text-center md:text-base" : ""
-            }`}
+            title="UPD AI"
+            aria-label="UPD AI"
+            className="flex min-w-0 shrink-0 items-center gap-2.5 text-foreground"
           >
-            <span className={sidebarCollapsed ? "md:hidden" : ""}>
-              IT UPD GenAI<span className="text-brand-bright">.</span>
+            <BrandLogo compact className="[&_img]:size-7" />
+            <span className={`pt-0.5 font-display text-[26px] font-normal leading-tight ${sidebarCollapsed ? "md:hidden" : ""}`}>
+              UPD AI
             </span>
-            {sidebarCollapsed && (
-              <span className="hidden md:inline">
-                IT<span className="text-brand-bright">.</span>
-              </span>
-            )}
           </NavLink>
 
           {/* Mobile Close Button (>= 44x44px touch target) */}
@@ -658,7 +656,7 @@ export function AppShell() {
             sidebarCollapsed ? "md:hidden" : ""
           }`}
         >
-          <p className="mb-2 shrink-0 px-2 font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground font-semibold">
+          <p className="mb-2 shrink-0 px-2 text-[10px] uppercase text-muted-foreground font-medium">
             {t("recent")}
           </p>
 
@@ -729,7 +727,7 @@ export function AppShell() {
                 }`}
               >
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-text font-bold text-xs">
-                  {user.email.charAt(0).toUpperCase()}
+                  {(user.display_name || user.email).charAt(0).toUpperCase()}
                 </div>
                 <div
                   className={`flex min-w-0 flex-1 flex-col ${

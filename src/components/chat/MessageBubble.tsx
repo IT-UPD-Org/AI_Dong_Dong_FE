@@ -135,7 +135,7 @@ export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
           onClick={isUser ? () => setExpanded((v) => !v) : undefined}
           className={`relative min-w-0 transition-colors ${
             isUser
-              ? `max-w-[88%] sm:max-w-[78%] cursor-pointer select-none rounded-2xl rounded-br-sm bg-muted px-3.5 sm:px-4.5 py-2.5 sm:py-3.5 text-[14px] sm:text-[14.5px] leading-relaxed text-foreground`
+              ? `max-w-[85%] sm:max-w-[78%] cursor-pointer select-none rounded-2xl rounded-br-sm bg-muted px-3.5 sm:px-4.5 py-2.5 sm:py-3.5 text-[14px] sm:text-[14.5px] leading-relaxed text-foreground`
               : `w-full max-w-full sm:max-w-[92%] py-1 text-[14.5px] sm:text-[15px] leading-[1.65] text-foreground`
           }`}
         >
@@ -229,7 +229,7 @@ export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
             message.status !== "completed" &&
             message.status !== "idle" &&
             message.status !== "error" && (
-              <div className="mt-1 flex items-center gap-2 text-xs font-medium text-amber-600 dark:text-amber-400">
+              <div className="mt-1 flex items-center gap-2 text-xs font-medium text-brand-text">
                 {message.status === "thinking" && "Đang suy nghĩ..."}
                 {message.status === "searching" && "Đang tìm kiếm..."}
                 {message.status === "generating" && "Đang tổng hợp..."}
