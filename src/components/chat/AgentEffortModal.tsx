@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { useLanguage } from "../../contexts/LanguageContext";
 
 export type AgentLevel = "L1" | "L2" | "L3";
@@ -43,6 +44,103 @@ interface AgentEffortModalProps {
 }
 
 const LEVEL_KEYS: AgentLevel[] = ["L1", "L2", "L3"];
+
+interface EffortSliderProps {
+  index: number;
+  count: number;
+  label: string;
+  valueText: string;
+  onChange: (index: number) => void;
+}
+
+/**
+ * Rail-less level slider. The thumb follows the pointer 1:1 while dragging and
+ * only changes level after passing the midpoint (50%) between two levels; on
+ * release it glides to the chosen level. Clicks, arrow/Home/End keys also work.
+ */
+function EffortSlider({ index, count, label, valueText, onChange }: EffortSliderProps) {
+  const areaRef = useRef<HTMLDivElement>(null);
+  // Thumb position as a fraction 0..1 while dragging; null when resting on a level.
+  const [dragPosition, setDragPosition] = useState<number | null>(null);
+  const last = count - 1;
+
+  const positionAt = (clientX: number) => {
+    const rect = areaRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0) return 0;
+    return Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+  };
+  // Nearest level, i.e. a level changes exactly at the halfway point between two.
+  const levelAt = (position: number) => Math.round(position * last);
+
+  const update = (position: number) => {
+    setDragPosition(position);
+    const next = levelAt(position);
+    if (next !== index) onChange(next);
+  };
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    update(positionAt(event.clientX));
+  };
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (dragPosition === null) return;
+    update(positionAt(event.clientX));
+  };
+  const finish = () => setDragPosition(null);
+
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const target =
+      event.key === "ArrowLeft" || event.key === "ArrowDown"
+        ? index - 1
+        : event.key === "ArrowRight" || event.key === "ArrowUp"
+          ? index + 1
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? last
+              : null;
+    if (target === null) return;
+    event.preventDefault();
+    onChange(Math.min(last, Math.max(0, target)));
+  };
+
+  const dragging = dragPosition !== null;
+  const position = dragging ? dragPosition : index / last;
+
+  return (
+    // The inner area is inset by the thumb radius so the thumb center reaches each end.
+    <div className="px-3">
+      <div
+        ref={areaRef}
+        role="slider"
+        tabIndex={0}
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={last}
+        aria-valuenow={index}
+        aria-valuetext={valueText}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={finish}
+        onPointerCancel={finish}
+        onKeyDown={onKeyDown}
+        className="group relative h-11 cursor-pointer touch-none select-none outline-none"
+      >
+        <span
+          aria-hidden="true"
+          // Instant follow while dragging; a soft spring-like glide when settling.
+          className={`absolute top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-elevated bg-brand shadow-[0_0_0_2px_var(--brand),0_1px_4px_rgb(0_0_0/0.3)] group-focus-visible:shadow-[0_0_0_2px_var(--brand),0_0_0_6px_rgb(0_168_107/0.3)] will-change-[left] ${
+            dragging
+              ? "scale-110 cursor-grabbing transition-transform duration-150"
+              : "cursor-grab transition-[left,transform] duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)]"
+          }`}
+          style={{ left: `${position * 100}%` }}
+        />
+      </div>
+    </div>
+  );
+}
 
 export function AgentEffortModal({
   isOpen,
@@ -130,26 +228,13 @@ export function AgentEffortModal({
             ))}
           </div>
 
-          {/* Native range input: drag, click and arrow keys all snap to the 3 levels. */}
-          <div className="relative flex h-11 items-center">
-            <div className="pointer-events-none absolute inset-x-2.5 h-2 rounded-full bg-muted">
-              <div
-                className="h-2 rounded-full bg-brand transition-[width] duration-150"
-                style={{ width: `${(currentIndex / (LEVEL_KEYS.length - 1)) * 100}%` }}
-              />
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={LEVEL_KEYS.length - 1}
-              step={1}
-              value={currentIndex}
-              onChange={(event) => onLevelChange(LEVEL_KEYS[Number(event.target.value)])}
-              aria-label={t("effortTitle")}
-              aria-valuetext={currentConfig.label}
-              className="effort-slider relative z-10 w-full cursor-pointer"
-            />
-          </div>
+          <EffortSlider
+            index={currentIndex}
+            count={LEVEL_KEYS.length}
+            label={t("effortTitle")}
+            valueText={currentConfig.label}
+            onChange={(index) => onLevelChange(LEVEL_KEYS[index])}
+          />
         </div>
 
         {/* Dynamic Model & Usage Details */}

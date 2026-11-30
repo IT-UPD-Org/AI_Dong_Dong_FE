@@ -77,10 +77,20 @@ describe("Redesigned chat presentation", () => {
     expect(container.querySelector("form")).not.toContainElement(dialog);
     expect(screen.getByRole("heading", { name: "Cấu hình Agent Effort" })).toHaveClass("font-display");
     const slider = screen.getByRole("slider", { name: "Cấu hình Agent Effort" });
-    expect(slider).toHaveValue("1");
+    expect(slider).toHaveAttribute("aria-valuenow", "1");
     expect(slider).toHaveAttribute("aria-valuetext", "Standard");
-    fireEvent.change(slider, { target: { value: "2" } });
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
     expect(onLevelChange).toHaveBeenCalledWith("L3");
+    // Dragging changes level only after passing the 50% point between two levels.
+    slider.getBoundingClientRect = () => ({ left: 0, width: 200, top: 0, height: 44, right: 200, bottom: 44, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+    slider.setPointerCapture = vi.fn();
+    onLevelChange.mockClear();
+    fireEvent.pointerDown(slider, { button: 0, pointerId: 1, clientX: 100 });
+    fireEvent.pointerMove(slider, { pointerId: 1, clientX: 145 });
+    expect(onLevelChange).not.toHaveBeenCalled();
+    fireEvent.pointerMove(slider, { pointerId: 1, clientX: 155 });
+    expect(onLevelChange).toHaveBeenCalledWith("L3");
+    fireEvent.pointerUp(slider, { pointerId: 1 });
     fireEvent.click(screen.getByRole("button", { name: "Instant" }));
     expect(onLevelChange).toHaveBeenCalledWith("L1");
     expect(screen.queryByText(/Sub-agents|Mô hình quản lý/)).not.toBeInTheDocument();
