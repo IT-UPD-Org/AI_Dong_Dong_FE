@@ -32,6 +32,10 @@ export function PublicLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const accountName = user?.display_name || user?.email || "Tài khoản";
+  const isChatRoute =
+    location.pathname === "/chat" ||
+    location.pathname.startsWith("/chat/") ||
+    location.pathname.startsWith("/c/");
 
   // Close mobile menu when navigating to another page.
   useEffect(() => {
@@ -109,6 +113,16 @@ export function PublicLayout() {
               <LanguageToggle />
             </span>
             <ThemeToggle />
+            {!isLoading && isAuthenticated && !isChatRoute && (
+              <Link
+                to="/chat"
+                title={t("enterChat")}
+                aria-label={t("enterChat")}
+                className="flex size-10 shrink-0 items-center justify-center rounded-lg text-fg-secondary transition-colors hover:bg-hover hover:text-foreground"
+              >
+                <MessageCircle size={18} />
+              </Link>
+            )}
 
             {!isLoading && isAuthenticated ? (
               <DropdownMenu>
@@ -137,10 +151,6 @@ export function PublicLayout() {
                     )}
                   </div>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem render={<Link to="/chat" />} className="gap-2.5 rounded-lg px-2 py-2 text-sm">
-                    <MessageCircle size={15} />
-                    {t("enterChat")}
-                  </DropdownMenuItem>
                   <DropdownMenuItem render={<Link to="/profile" />} className="gap-2.5 rounded-lg px-2 py-2 text-sm">
                     <UserRound size={15} />
                     {t("profile")}

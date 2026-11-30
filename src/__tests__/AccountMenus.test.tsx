@@ -44,19 +44,31 @@ beforeEach(() => {
 });
 
 describe("PublicLayout account menu", () => {
-  const renderPublic = () =>
+  const renderPublic = (path = "/") =>
     render(
-      <MemoryRouter initialEntries={["/"]}>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route element={<PublicLayout />}>
             <Route path="/" element={<div>home</div>} />
+            <Route path="/chat" element={<div>chat</div>} />
+            <Route path="/c/:id" element={<div>chat</div>} />
           </Route>
           <Route path="/login" element={<div>login screen</div>} />
         </Routes>
       </MemoryRouter>
     );
 
-  it("shows the account name and opens a menu with chat, profile and logout", async () => {
+  it("shows a chat button next to the theme toggle", () => {
+    renderPublic();
+    expect(screen.getByRole("link", { name: /Vào phòng chat/i })).toHaveAttribute("href", "/chat");
+  });
+
+  it.each(["/chat", "/c/abc"])("hides the chat button on %s", (path) => {
+    renderPublic(path);
+    expect(screen.queryByRole("link", { name: /Vào phòng chat/i })).not.toBeInTheDocument();
+  });
+
+  it("shows the account name and opens a menu with profile and logout", async () => {
     const user = userEvent.setup();
     renderPublic();
 
@@ -66,8 +78,8 @@ describe("PublicLayout account menu", () => {
 
     await user.click(trigger);
 
-    expect(await screen.findByRole("menuitem", { name: /Vào phòng chat/i })).toHaveAttribute("href", "/chat");
-    expect(screen.getByRole("menuitem", { name: /Hồ sơ cá nhân/i })).toHaveAttribute("href", "/profile");
+    expect(await screen.findByRole("menuitem", { name: /Hồ sơ cá nhân/i })).toHaveAttribute("href", "/profile");
+    expect(screen.queryByRole("menuitem", { name: /Vào phòng chat/i })).not.toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: /Đăng xuất/i })).toBeInTheDocument();
   });
 
