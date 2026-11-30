@@ -346,6 +346,44 @@
 
 .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 
+/* Agent effort slider: transparent native track over the styled fill, brand thumb. */
+.effort-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2.75rem;
+  background: transparent;
+  touch-action: none;
+}
+.effort-slider::-webkit-slider-runnable-track { height: 0.5rem; background: transparent; }
+.effort-slider::-moz-range-track { height: 0.5rem; background: transparent; }
+.effort-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: -0.5rem;
+  border-radius: 9999px;
+  border: 3px solid var(--elevated);
+  background: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand), 0 1px 4px rgb(0 0 0 / 0.3);
+  cursor: grab;
+  transition: transform 0.15s ease;
+}
+.effort-slider::-moz-range-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  border: 3px solid var(--elevated);
+  background: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand), 0 1px 4px rgb(0 0 0 / 0.3);
+  cursor: grab;
+}
+.effort-slider:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.12); }
+.effort-slider:active::-moz-range-thumb { cursor: grabbing; }
+.effort-slider:focus-visible { outline: none; }
+.effort-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--brand), 0 0 0 6px rgb(0 168 107 / 0.3); }
+.effort-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--brand), 0 0 0 6px rgb(0 168 107 / 0.3); }
+
 /*
  * Smooth, flash-free theme switch. next-themes disables transitions for the
  * frame the class flips; afterwards only color properties animate.

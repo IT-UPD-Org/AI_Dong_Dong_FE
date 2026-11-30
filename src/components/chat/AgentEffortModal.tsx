@@ -8,8 +8,6 @@ export interface AgentLevelConfig {
   label: string;
   descriptionVi: string;
   descriptionEn: string;
-  subAgents: string;
-  managerAgent: string;
   usageMultiplier: string;
 }
 
@@ -19,8 +17,6 @@ export const AGENT_LEVEL_CONFIGS: Record<AgentLevel, AgentLevelConfig> = {
     label: "Instant",
     descriptionVi: "Trả lời nhanh, súc tích",
     descriptionEn: "Fast, concise responses",
-    subAgents: "None",
-    managerAgent: "Gemini + Mistral 3 8B",
     usageMultiplier: "1x Token",
   },
   L2: {
@@ -28,8 +24,6 @@ export const AGENT_LEVEL_CONFIGS: Record<AgentLevel, AgentLevelConfig> = {
     label: "Standard",
     descriptionVi: "Cân bằng tốc độ và chi tiết",
     descriptionEn: "Balanced speed and detail",
-    subAgents: "Mistral 3 8B + Gemini",
-    managerAgent: "LLM 27-120B",
     usageMultiplier: "1.5x Token",
   },
   L3: {
@@ -37,8 +31,6 @@ export const AGENT_LEVEL_CONFIGS: Record<AgentLevel, AgentLevelConfig> = {
     label: "Detail",
     descriptionVi: "Phân tích sâu, đầy đủ với suy luận nâng cao",
     descriptionEn: "In-depth analysis with advanced reasoning",
-    subAgents: "Mistral 3 8B + Gemini",
-    managerAgent: "LLM 27-120B (High Reasoning)",
     usageMultiplier: "2x Token",
   },
 };
@@ -138,36 +130,25 @@ export function AgentEffortModal({
             ))}
           </div>
 
+          {/* Native range input: drag, click and arrow keys all snap to the 3 levels. */}
           <div className="relative flex h-11 items-center">
-            {/* Track Line */}
-            <div className="h-2 w-full rounded-full bg-muted">
+            <div className="pointer-events-none absolute inset-x-2.5 h-2 rounded-full bg-muted">
               <div
-                className="h-2 rounded-full bg-brand transition-all duration-300"
-                style={{ width: `${(currentIndex / 2) * 100}%` }}
+                className="h-2 rounded-full bg-brand transition-[width] duration-150"
+                style={{ width: `${(currentIndex / (LEVEL_KEYS.length - 1)) * 100}%` }}
               />
             </div>
-
-            {/* Clickable Dots with 44px touch targets */}
-            <div className="absolute inset-0 flex justify-between items-center">
-              {LEVEL_KEYS.map((key, index) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-label={AGENT_LEVEL_CONFIGS[key].label}
-                  aria-pressed={level === key}
-                  onClick={() => onLevelChange(key)}
-                  className="flex size-11 items-center justify-center rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-brand"
-                >
-                  <span
-                    className={`size-5 rounded-full border-2 transition-all ${
-                      index <= currentIndex
-                        ? "border-brand bg-elevated ring-2 ring-brand/20"
-                        : "border-border bg-elevated"
-                    } ${level === key ? "scale-125 bg-brand" : ""}`}
-                  />
-                </button>
-              ))}
-            </div>
+            <input
+              type="range"
+              min={0}
+              max={LEVEL_KEYS.length - 1}
+              step={1}
+              value={currentIndex}
+              onChange={(event) => onLevelChange(LEVEL_KEYS[Number(event.target.value)])}
+              aria-label={t("effortTitle")}
+              aria-valuetext={currentConfig.label}
+              className="effort-slider relative z-10 w-full cursor-pointer"
+            />
           </div>
         </div>
 
@@ -187,20 +168,8 @@ export function AgentEffortModal({
               {language === "vi" ? currentConfig.descriptionVi : currentConfig.descriptionEn}
             </p>
           </div>
-          <div className="pt-2 border-t border-border-subtle space-y-2">
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-muted-foreground shrink-0">{t("managerModelLabel")}</span>
-              <span className="font-medium text-foreground text-right [overflow-wrap:anywhere]">
-                {currentConfig.managerAgent}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-muted-foreground shrink-0">{t("subAgentsLabel")}</span>
-              <span className="font-medium text-foreground text-right [overflow-wrap:anywhere]">
-                {currentConfig.subAgents}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-3 pt-1">
+          <div className="pt-2 border-t border-border-subtle">
+            <div className="flex items-center justify-between gap-3">
               <span className="text-muted-foreground shrink-0">{t("tokenMultiplierLabel")}</span>
               <span className="inline-flex shrink-0 items-center rounded-md bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-text ring-1 ring-inset ring-brand/20">
                 {currentConfig.usageMultiplier}

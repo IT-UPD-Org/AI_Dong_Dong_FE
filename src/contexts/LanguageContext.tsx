@@ -90,8 +90,6 @@ const translations: Record<Language, Translations> = {
     effortStandardDesc: "Cân bằng tốc độ và chi tiết",
     effortDetail: "Detail (Chuyên sâu)",
     effortDetailDesc: "Phân tích sâu, đầy đủ với suy luận nâng cao",
-    subAgentsLabel: "Sub-agents:",
-    managerModelLabel: "Mô hình quản lý:",
     tokenMultiplierLabel: "Mức tiêu thụ:",
 
     // Settings Page
@@ -193,8 +191,6 @@ const translations: Record<Language, Translations> = {
     effortStandardDesc: "Balanced speed and detail",
     effortDetail: "Detail",
     effortDetailDesc: "In-depth analysis with advanced reasoning",
-    subAgentsLabel: "Sub-agents:",
-    managerModelLabel: "Manager Model:",
     tokenMultiplierLabel: "Token rate:",
 
     // Settings Page

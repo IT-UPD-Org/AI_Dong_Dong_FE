@@ -76,7 +76,13 @@ describe("Redesigned chat presentation", () => {
     const dialog = screen.getByRole("dialog");
     expect(container.querySelector("form")).not.toContainElement(dialog);
     expect(screen.getByRole("heading", { name: "Cấu hình Agent Effort" })).toHaveClass("font-display");
-    fireEvent.click(screen.getByRole("button", { name: "Detail", pressed: false }));
+    const slider = screen.getByRole("slider", { name: "Cấu hình Agent Effort" });
+    expect(slider).toHaveValue("1");
+    expect(slider).toHaveAttribute("aria-valuetext", "Standard");
+    fireEvent.change(slider, { target: { value: "2" } });
     expect(onLevelChange).toHaveBeenCalledWith("L3");
+    fireEvent.click(screen.getByRole("button", { name: "Instant" }));
+    expect(onLevelChange).toHaveBeenCalledWith("L1");
+    expect(screen.queryByText(/Sub-agents|Mô hình quản lý/)).not.toBeInTheDocument();
   });
 });
