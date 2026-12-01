@@ -16,7 +16,10 @@ Sentry.init({
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter>
+    {/* Render navigations as urgent updates. In transition mode the landing
+        page's per-frame 3D illustration updates kept interrupting the route
+        render, so /chat could sit unrendered for seconds with no requests. */}
+    <BrowserRouter useTransitions={false}>
       <App />
     </BrowserRouter>
     <Toaster position="top-right" />
