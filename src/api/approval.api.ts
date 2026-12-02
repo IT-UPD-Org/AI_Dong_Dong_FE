@@ -41,6 +41,11 @@ export interface StorageRequest extends RequestBase {
   reason: string;
 }
 
+export interface TokenRequest extends RequestBase {
+  max_credits: number;
+  reason: string;
+}
+
 export interface BugReportInput {
   title: string;
   description: string;
@@ -77,6 +82,18 @@ export const requestApi = {
         body: JSON.stringify({ storage_mb, reason }),
       }),
     );
+  },
+
+  /** The user's recurring token-limit requests, newest first. */
+  async listToken(): Promise<TokenRequest[]> {
+    return (await apiClient<TokenRequest[]>("/api/request/token")).map(withStringId);
+  },
+
+  async createToken(max_credits: number, reason: string): Promise<TokenRequest> {
+    return withStringId(await apiClient<TokenRequest>("/api/request/token", {
+      method: "POST",
+      body: JSON.stringify({ max_credits, reason }),
+    }));
   },
 
   /**

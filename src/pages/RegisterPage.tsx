@@ -41,7 +41,7 @@ export function RegisterPage() {
             Đăng nhập bằng Email nhà trường <ArrowRight size={16} className="shrink-0" />
           </Link>
           <Link
-            to="/approve"
+            to="/request"
             className="flex min-h-11 items-center justify-center rounded-xl border border-border px-4 py-2.5 text-xs font-medium text-fg-secondary hover:border-brand-bright hover:text-brand-text transition-colors"
           >
             Cấp phép tài khoản

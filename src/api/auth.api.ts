@@ -16,6 +16,7 @@ export function toUser(user: BEUser): User {
     display_name: user.display_name?.trim() || user.name?.trim() || user.email.split('@')[0],
     role: user.role,
     credits: user.credits,
+    max_credits: user.max_credits ?? 1000,
     storage_used: user.storage_used,
     storage_limit: user.storage_limit,
     first_use: user.first_use,

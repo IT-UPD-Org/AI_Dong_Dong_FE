@@ -37,9 +37,9 @@ const navigation: NavGroup[] = [
   {
     title: "Dịch vụ & Cấp phép",
     links: [
-      { label: "Cấp phép tài khoản", href: "/approve" },
-      { label: "Yêu cầu tăng dung lượng", href: "/approve?type=storage_increase" },
-      { label: "Báo lỗi hệ thống", href: "/approve?type=bug_report" },
+      { label: "Cấp phép tài khoản", href: "/request" },
+      { label: "Yêu cầu tăng dung lượng", href: "/request?type=storage_increase" },
+      { label: "Tăng token", href: "/request?type=token_increase" },
       { label: "Đóng góp phát triển", href: "/donate" },
     ],
   },
@@ -118,7 +118,7 @@ export function LandingFooter() {
 
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap md:justify-end">
               <Link
-                to="/approve"
+                to="/request"
                 className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-brand-foreground transition-all hover:bg-brand-hover hover:shadow-lg hover:shadow-brand/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
               >
                 <ShieldCheck size={16} className="shrink-0" />

@@ -370,7 +370,7 @@ export function LoginPage() {
           <span>
             Chưa có tài khoản?{" "}
             <Link
-              to="/approve"
+              to="/request"
               className="font-semibold text-brand-text hover:underline"
             >
               Cấp phép tài khoản

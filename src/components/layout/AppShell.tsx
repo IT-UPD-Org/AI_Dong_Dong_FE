@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type SVGProps } from "react";
 import { NavLink, Outlet, useLocation, useMatch, useNavigate } from "react-router-dom";
 import {
-  ChevronsUpDown,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -16,14 +15,6 @@ import type { Conversation } from "../../api/types";
 import { useDeleteChat } from "../../lib/deleteChat";
 import { DocumentProcessingNotifications } from "./DocumentProcessingNotifications";
 import { useLanguage } from "../../contexts/LanguageContext";
-import { ThemeToggle, LanguageToggle } from "../theme/ThemeToggle";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
 
 type IconProps = SVGProps<SVGSVGElement> & {
   size?: number;
@@ -110,13 +101,6 @@ const SettingsIcon = ({ size, ...props }: IconProps) => (
   <BaseIcon size={size} {...props}>
     <circle cx="12" cy="12" r="3" />
     <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.84l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1-.6 1.7 1.7 0 0 0-1.1.4l-.09.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H2.8a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0 .4-1.1V7.4a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 9.4 8.6a1.7 1.7 0 0 0 1 .6 1.7 1.7 0 0 0 1.1-.4l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 15 9.4a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4h.09a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.1.4 1.7 1.7 0 0 0-.4 1Z" />
-  </BaseIcon>
-);
-
-const UserRoundIcon = ({ size, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 20a8 8 0 0 1 16 0" />
   </BaseIcon>
 );
 
@@ -739,117 +723,74 @@ export function AppShell() {
         {/* Spacer when desktop rail is collapsed so user controls stay pinned at the bottom */}
         {sidebarCollapsed && <div className="hidden flex-1 md:block" />}
 
-        {/* User Card, Controls & Logout */}
-        <div className="mt-3 flex shrink-0 flex-col gap-2 border-t border-border pt-3">
+        {/* Account row: profile card (direct link), Settings gear, compact logout */}
+        <div
+          className={`mt-3 flex shrink-0 items-center gap-1 border-t border-border pt-3 ${
+            sidebarCollapsed ? "md:flex-col md:gap-1.5" : ""
+          }`}
+        >
           {user && (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                aria-label={`Menu tài khoản ${user.display_name || user.email}`}
-                className={`flex min-h-11 md:min-h-0 w-full items-center gap-2.5 rounded-xl bg-muted px-2 py-1.5 text-left outline-none transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-brand-soft cursor-pointer ${
-                  sidebarCollapsed ? "md:justify-center md:px-0" : ""
+            <NavLink
+              to="/profile"
+              onClick={() => setMobileDrawerOpen(false)}
+              title={t("profile")}
+              aria-label={`${t("profile")}: ${user.display_name || user.email}`}
+              className={({ isActive }) =>
+                `flex min-h-11 md:min-h-0 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 py-1.5 text-left outline-none transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-ring ${
+                  isActive ? "bg-brand-soft" : "bg-muted"
+                } ${
+                  sidebarCollapsed
+                    ? "md:size-9 md:flex-none md:justify-center md:p-0"
+                    : ""
+                }`
+              }
+            >
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-text font-bold text-xs">
+                {(user.display_name || user.email).charAt(0).toUpperCase()}
+              </div>
+              <div
+                className={`flex min-w-0 flex-1 flex-col ${
+                  sidebarCollapsed ? "md:hidden" : ""
                 }`}
               >
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-text font-bold text-xs">
-                  {(user.display_name || user.email).charAt(0).toUpperCase()}
-                </div>
-                <div
-                  className={`flex min-w-0 flex-1 flex-col ${
-                    sidebarCollapsed ? "md:hidden" : ""
-                  }`}
-                >
-                  <span className="truncate text-xs font-semibold text-foreground">
-                    {user.display_name || user.email}
-                  </span>
-                  <span className="truncate text-[10px] text-muted-foreground">
-                    {user.role === "teacher"
-                      ? t("roleTeacher")
-                      : user.role === "admin"
-                        ? t("roleAdmin")
-                        : t("roleStudent")}
-                  </span>
-                </div>
-                <ChevronsUpDown
-                  size={14}
-                  aria-hidden="true"
-                  className={`shrink-0 text-muted-foreground ${
-                    sidebarCollapsed ? "md:hidden" : ""
-                  }`}
-                />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                side="top"
-                align="start"
-                sideOffset={8}
-                className="w-56 rounded-xl border border-border bg-elevated p-1.5 shadow-xl text-foreground z-50"
-              >
-                <DropdownMenuItem
-                  render={<NavLink to="/profile" onClick={() => setMobileDrawerOpen(false)} />}
-                  className="gap-2.5 rounded-lg px-2 py-2 text-xs"
-                >
-                  <UserRoundIcon size={15} />
-                  {t("profile")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  render={<NavLink to="/settings" onClick={() => setMobileDrawerOpen(false)} />}
-                  className="gap-2.5 rounded-lg px-2 py-2 text-xs"
-                >
-                  <SettingsIcon size={15} />
-                  {t("settings")}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  variant="destructive"
-                  onClick={handleLogout}
-                  className="gap-2.5 rounded-lg px-2 py-2 text-xs"
-                >
-                  <LogOutIcon size={15} />
-                  {t("logout")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                <span className="truncate text-xs font-semibold text-foreground">
+                  {user.display_name || user.email}
+                </span>
+                <span className="truncate text-[10px] text-muted-foreground">
+                  {user.role === "teacher"
+                    ? t("roleTeacher")
+                    : user.role === "admin"
+                      ? t("roleAdmin")
+                      : t("roleStudent")}
+                </span>
+              </div>
+            </NavLink>
           )}
 
-          {/* Quick controls row: Language, Theme, Profile, Logout */}
-          <div
-            className={`flex items-center justify-between px-1 pt-0.5 ${
-              sidebarCollapsed ? "md:flex-col md:gap-1 md:px-0" : ""
-            }`}
+          <NavLink
+            to="/settings"
+            onClick={() => setMobileDrawerOpen(false)}
+            title={t("settings")}
+            aria-label={t("settings")}
+            className={({ isActive }) =>
+              `flex size-11 md:size-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                isActive
+                  ? "bg-brand-soft text-brand-text"
+                  : "text-fg-secondary hover:bg-hover hover:text-foreground"
+              }`
+            }
           >
-            <div
-              className={`flex items-center gap-1 ${
-                sidebarCollapsed ? "md:flex-col" : ""
-              }`}
-            >
-              <span className={sidebarCollapsed ? "md:hidden" : ""}>
-                <LanguageToggle />
-              </span>
-              <ThemeToggle />
-            </div>
-            <div
-              className={`flex items-center gap-1 ${
-                sidebarCollapsed ? "md:hidden" : ""
-              }`}
-            >
-              <NavLink
-                to="/profile"
-                onClick={() => setMobileDrawerOpen(false)}
-                className="flex size-10 md:size-9 items-center justify-center rounded-lg text-fg-secondary transition-colors hover:bg-hover hover:text-foreground"
-                title={t("profile")}
-                aria-label={t("profile")}
-              >
-                <UserRoundIcon size={16} />
-              </NavLink>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex size-10 md:size-9 items-center justify-center rounded-lg text-fg-secondary transition-colors hover:bg-destructive/10 hover:text-destructive cursor-pointer"
-                title={t("logout")}
-                aria-label={t("logout")}
-              >
-                <LogOutIcon size={16} />
-              </button>
-            </div>
-          </div>
+            <SettingsIcon size={16} />
+          </NavLink>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex size-11 md:size-9 shrink-0 items-center justify-center rounded-lg text-fg-secondary transition-colors hover:bg-destructive/10 hover:text-destructive cursor-pointer"
+            title={t("logout")}
+            aria-label={t("logout")}
+          >
+            <LogOutIcon size={16} />
+          </button>
         </div>
       </aside>
 

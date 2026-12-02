@@ -41,7 +41,7 @@ const english: Record<string, string> = {
   "Hỗ trợ hành chính": "Administrative support",
   "Dịch vụ & Cấp phép": "Services & Access",
   "Yêu cầu tăng dung lượng": "Request more storage",
-  "Báo lỗi hệ thống": "Report a problem",
+  "Tăng token": "Request more tokens",
   "Đóng góp phát triển": "Contribute to development",
   "Nhà trường & Cộng đồng": "University & Community",
   "Đại học Phương Đông": "Phuong Dong University",

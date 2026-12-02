@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
+  Coins,
   HardDrive,
   LogIn,
   RefreshCw,
@@ -20,6 +21,7 @@ import {
   type StorageRequest,
   type StorageRequestSize,
   type StudentStatus,
+  type TokenRequest,
   STORAGE_REQUEST_SIZES_MB,
   requestApi,
 } from "../api/approval.api";
@@ -28,7 +30,8 @@ import { useAuth } from "../contexts/AuthContext";
 import { LandingFooter } from "../components/layout/LandingFooter";
 
 const MB = 1024 * 1024;
-type ActiveTab = "storage" | "bug";
+const DEFAULT_MAX_CREDITS = 1000;
+type ActiveTab = "storage" | "token";
 
 const STATUS_LABEL: Record<RequestStatus, string> = {
   pending: "Đang chờ duyệt",
@@ -93,7 +96,7 @@ function SignInPrompt() {
       </p>
       <button
         type="button"
-        onClick={() => navigate("/login", { state: { from: "/approve" } })}
+        onClick={() => navigate("/login", { state: { from: "/request" } })}
         className="mt-5 inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-brand-foreground hover:bg-brand-hover cursor-pointer"
       >
         <LogIn size={16} /> Đăng nhập bằng Microsoft
@@ -383,77 +386,117 @@ function StorageRequestPanel({ limit, used }: { limit: number; used: number }) {
   );
 }
 
-/** ACTIVE: report a bug through Sentry user feedback. */
-function BugReportPanel() {
-  const { user } = useAuth();
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [affectedPage, setAffectedPage] = useState("");
+/** ACTIVE: ask for a higher token (credit) limit. */
+function TokenRequestPanel({ maxCredits, credits }: { maxCredits: number; credits: number }) {
+  const [requests, setRequests] = useState<TokenRequest[]>([]);
+  const [amount, setAmount] = useState("");
+  const [reason, setReason] = useState("");
   const [error, setError] = useState("");
-  const [sentId, setSentId] = useState("");
+  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
 
-  function submit(e: FormEvent) {
+  const load = useCallback(() => {
+    requestApi.listToken().then(setRequests).catch(() => setRequests([]));
+  }, []);
+  useEffect(load, [load]);
+
+  const pending = requests.find((r) => r.status === "pending");
+
+  async function submit(e: FormEvent) {
     e.preventDefault();
     setError("");
-    if (title.trim().length < 5) return setError("Tiêu đề cần ít nhất 5 ký tự.");
-    if (description.trim().length < 10) return setError("Mô tả cần ít nhất 10 ký tự.");
+    const value = amount.trim();
+    if (!/^\d+$/.test(value)) return setError("Vui lòng nhập số token là số nguyên.");
+    const wanted = Number(value);
+    if (!Number.isSafeInteger(wanted) || wanted <= maxCredits)
+      return setError(`Giới hạn mới phải lớn hơn giới hạn hiện tại (${maxCredits.toLocaleString("vi-VN")} token).`);
+    if (reason.trim().length < 10) return setError("Lý do cần ít nhất 10 ký tự.");
+    setSending(true);
     try {
-      setSentId(requestApi.reportBug({
-          title: title.trim(),
-          description: description.trim(),
-          affectedPage: affectedPage.trim(),
-          name: user?.display_name,
-          email: user?.email,
-        }));
-      setTitle("");
-      setDescription("");
-      setAffectedPage("");
+      await requestApi.createToken(wanted, reason.trim());
+      setSent(true);
+      setAmount("");
+      setReason("");
+      load();
     } catch (err) {
-      setError(errorText(err, "Không thể gửi báo lỗi. Vui lòng thử lại."));
+      setError(errorText(err, "Không thể gửi yêu cầu. Vui lòng thử lại."));
+    } finally {
+      setSending(false);
     }
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5" noValidate>
-      {sentId && <Notice tone="success">Cảm ơn bạn! Báo lỗi đã được gửi (mã {sentId.slice(0, 8)}).</Notice>}
-      <div>
-        <label className={labelClass} htmlFor="bug-title">Tiêu đề *</label>
-        <input id="bug-title" className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} />
-      </div>
-      <div>
-        <label className={labelClass} htmlFor="bug-page">Trang gặp lỗi</label>
-        <input
-          id="bug-page"
-          className={inputClass}
-          value={affectedPage}
-          onChange={(e) => setAffectedPage(e.target.value)}
-          placeholder="Ví dụ: Trò chuyện, Tài liệu..."
-          maxLength={120}
-        />
-      </div>
-      <div>
-        <label className={labelClass} htmlFor="bug-desc">Mô tả lỗi *</label>
-        <textarea
-          id="bug-desc"
-          rows={5}
-          className={inputClass}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          maxLength={4000}
-          placeholder="Bạn đã làm gì, điều gì xảy ra, và bạn mong đợi điều gì?"
-        />
-      </div>
-      {error && <Notice tone="error">{error}</Notice>}
-      <SubmitButton sending={false} label="Gửi báo lỗi" />
-    </form>
+    <div className="space-y-5">
+      <p className="text-sm text-fg-secondary">
+        Còn <strong>{credits.toLocaleString("vi-VN")}</strong> token · giới hạn hiện tại{" "}
+        <strong>{maxCredits.toLocaleString("vi-VN")}</strong> token.
+      </p>
+      {sent && <Notice tone="success">Đã gửi yêu cầu. Quản trị viên sẽ xem xét sớm.</Notice>}
+      {pending ? (
+        <Notice tone="info">
+          Bạn đã có yêu cầu nâng giới hạn lên {pending.max_credits.toLocaleString("vi-VN")} token đang chờ duyệt (gửi lúc{" "}
+          {formatDate(pending.created_at)}).
+        </Notice>
+      ) : (
+        <form onSubmit={submit} className="space-y-5" noValidate>
+          <div>
+            <label className={labelClass} htmlFor="token-amount">Giới hạn token mong muốn *</label>
+            <input
+              id="token-amount"
+              inputMode="numeric"
+              autoComplete="off"
+              className={inputClass}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              maxLength={9}
+              placeholder={`Lớn hơn ${maxCredits.toLocaleString("vi-VN")}`}
+            />
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Khi được duyệt, số token hiện có của bạn cũng tăng thêm phần chênh lệch so với giới hạn hiện tại.
+            </p>
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="token-reason">Lý do *</label>
+            <textarea
+              id="token-reason"
+              rows={3}
+              className={inputClass}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              maxLength={2000}
+            />
+          </div>
+          {error && <Notice tone="error">{error}</Notice>}
+          <SubmitButton sending={sending} label="Gửi yêu cầu" />
+        </form>
+      )}
+      {requests.length > 0 && (
+        <div>
+          <h3 className="mb-2 text-sm font-semibold text-fg-secondary">Yêu cầu đã gửi</h3>
+          <ul className="divide-y divide-border rounded-xl border border-border">
+            {requests.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                <span className="min-w-0">
+                  {r.max_credits.toLocaleString("vi-VN")} token ·{" "}
+                  <span className="text-muted-foreground">{formatDate(r.created_at)}</span>
+                  {r.admin_note && <span className="block break-words text-xs text-muted-foreground">Ghi chú: {r.admin_note}</span>}
+                </span>
+                <StatusBadge status={r.status} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }
 
+const TAB_PARAM: Record<ActiveTab, string> = { token: "token_increase", storage: "storage_increase" };
 function ActiveRequests() {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab: ActiveTab = searchParams.get("type") === "bug_report" ? "bug" : "storage";
-  const select = (next: ActiveTab) => setSearchParams({ type: next === "bug" ? "bug_report" : "storage_increase" });
+  const tab: ActiveTab = searchParams.get("type") === "token_increase" ? "token" : "storage";
+  const select = (next: ActiveTab) => setSearchParams({ type: TAB_PARAM[next] });
   if (!user) return null;
 
   return (
@@ -462,7 +505,7 @@ function ActiveRequests() {
         {(
           [
             ["storage", "Tăng dung lượng lưu trữ", HardDrive],
-            ["bug", "Báo lỗi hệ thống", AlertTriangle],
+            ["token", "Tăng token", Coins],
           ] as const
         ).map(([key, label, Icon]) => (
           <button
@@ -477,7 +520,11 @@ function ActiveRequests() {
           </button>
         ))}
       </div>
-      {tab === "storage" ? <StorageRequestPanel limit={user.storage_limit} used={user.storage_used} /> : <BugReportPanel />}
+      {tab === "storage" ? (
+        <StorageRequestPanel limit={user.storage_limit} used={user.storage_used} />
+      ) : (
+        <TokenRequestPanel maxCredits={user.max_credits ?? DEFAULT_MAX_CREDITS} credits={user.credits} />
+      )}
     </Card>
   );
 }
@@ -545,14 +592,14 @@ export function ApprovePage() {
           <nav aria-label="Đường dẫn trang" className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <Link to="/" className="hover:text-brand-text">Trang chủ</Link>
             <ChevronRight size={14} className="opacity-40" />
-            <span className="font-semibold text-brand-text">Cấp phép tài khoản</span>
+            <span className="font-semibold text-brand-text">Yêu cầu tài khoản</span>
           </nav>
           <div className="mt-4 sm:mt-5 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-brand/20 bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-text">
             <ShieldCheck size={14} className="shrink-0" /> CỔNG TIẾP NHẬN YÊU CẦU UAI
           </div>
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl text-foreground">Cấp phép tài khoản UAI</h1>
+          <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl text-foreground">Yêu cầu tài khoản UAI</h1>
           <p className="mt-2.5 sm:mt-3 max-w-2xl text-sm text-fg-secondary sm:text-base">
-            Yêu cầu cấp quyền truy cập, tăng dung lượng lưu trữ hoặc báo lỗi khi sử dụng UAI.
+            Yêu cầu cấp quyền truy cập, tăng token hoặc tăng dung lượng lưu trữ khi sử dụng UAI.
           </p>
         </div>
       </section>

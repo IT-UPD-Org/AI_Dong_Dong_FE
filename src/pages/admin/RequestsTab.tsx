@@ -4,10 +4,11 @@ import {
   adminApi,
   type AdminAccountRequest,
   type AdminStorageRequest,
+  type AdminTokenRequest,
   type RequestKind,
 } from "../../api/admin.api";
 
-type AnyRequest = AdminAccountRequest | AdminStorageRequest;
+type AnyRequest = AdminAccountRequest | AdminStorageRequest | AdminTokenRequest;
 import type { RequestStatus } from "../../api/approval.api";
 import type { PageResponse } from "../../api/pagination";
 import { ListState, Pager, usePagedList } from "./shared";
@@ -19,7 +20,11 @@ const STATUS_STYLE: Record<RequestStatus, string> = {
   approved: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
   rejected: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300",
 };
-const KIND_LABEL: Record<RequestKind, string> = { account: "Cấp quyền truy cập", storage: "Tăng dung lượng" };
+const KIND_LABEL: Record<RequestKind, string> = {
+  account: "Cấp quyền truy cập",
+  token: "Tăng token",
+  storage: "Tăng dung lượng",
+};
 
 function AccountDetails({ request }: { request: AdminAccountRequest }) {
   const rows: [string, string | null][] = [
@@ -49,7 +54,11 @@ function AccountDetails({ request }: { request: AdminAccountRequest }) {
 function RequestList({ kind, status }: { kind: RequestKind; status: RequestStatus | null }) {
   const load = useCallback(
     (page: number): Promise<PageResponse<AnyRequest>> =>
-      kind === "account" ? adminApi.getAccountRequests(status, page) : adminApi.getStorageRequests(status, page),
+      kind === "account"
+        ? adminApi.getAccountRequests(status, page)
+        : kind === "token"
+          ? adminApi.getTokenRequests(status, page)
+          : adminApi.getStorageRequests(status, page),
     [kind, status],
   );
   const list = usePagedList(load, PAGE_SIZE);
@@ -63,9 +72,13 @@ function RequestList({ kind, status }: { kind: RequestKind; status: RequestStatu
       const updated: AnyRequest =
         kind === "account"
           ? await adminApi.reviewAccountRequest(request.id, approve, note)
-          : await adminApi.reviewStorageRequest(request.id, approve, note);
+          : kind === "token"
+            ? await adminApi.reviewTokenRequest(request.id, approve, note)
+            : await adminApi.reviewStorageRequest(request.id, approve, note);
       list.setItems((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
       toast.success(approve ? `Đã duyệt yêu cầu của ${request.user_name}.` : `Đã từ chối yêu cầu của ${request.user_name}.`);
+      // Reload so the list and page counts match the filter after the status change.
+      void list.reload();
     } catch (err) {
       toast.error((err as Error).message);
       void list.reload();
@@ -94,7 +107,11 @@ function RequestList({ kind, status }: { kind: RequestKind; status: RequestStatu
               </div>
 
               <div className="mt-3 space-y-2">
-                {"storage_mb" in request ? (
+                {"max_credits" in request ? (
+                  <p className="text-sm text-foreground">
+                    Xin nâng giới hạn lên <strong>{request.max_credits.toLocaleString("vi-VN")} token</strong>
+                  </p>
+                ) : "storage_mb" in request ? (
                   <p className="text-sm text-foreground">
                     Xin <strong>{request.storage_mb} MB</strong>
                   </p>

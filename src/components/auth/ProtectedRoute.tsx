@@ -20,10 +20,10 @@ export function ProtectedRoute() {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
-  // Accounts not yet approved can only use /approve (request access, see their request).
+  // Accounts not yet approved can only use /request (request access, see their request).
   // Admins keep access unless disabled; the backend enforces the same rule.
   if (user && user.role !== 'admin' && user.state !== 'active') {
-    return <Navigate to="/approve" replace />;
+    return <Navigate to="/request" replace />;
   }
 
   return <Outlet />;

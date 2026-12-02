@@ -9,6 +9,7 @@ import type { Session } from "../api/types";
 
 const MB = 1024 * 1024;
 const DEFAULT_LIMIT = 236 * MB;
+const DEFAULT_MAX_CREDITS = 1000;
 
 function formatMb(bytes: number): string {
   return `${(bytes / MB).toFixed(1)} MB`;
@@ -81,6 +82,7 @@ export function ProfilePage() {
   const roleName =
     user?.role === "teacher" ? t("roleTeacher") : user?.role === "admin" ? t("roleAdmin") : t("roleStudent");
 
+  const maxCredits = user?.max_credits ?? DEFAULT_MAX_CREDITS;
   const used = user?.storage_used ?? 0;
   const limit = user?.storage_limit || DEFAULT_LIMIT;
   const percent = Math.min(100, Math.round((used / limit) * 100));
@@ -173,7 +175,12 @@ export function ProfilePage() {
                 <Coins size={14} aria-hidden="true" className="shrink-0 text-brand-text" />
                 <span className="truncate">{isEn ? "AI Credits" : "Lượt dùng AI"}</span>
               </div>
-              <p className="mt-1.5 truncate text-base sm:text-lg font-bold text-foreground">{user?.credits ?? 0} credits</p>
+              <p className="mt-1.5 truncate text-base sm:text-lg font-bold text-foreground">
+                {(user?.credits ?? 0).toLocaleString(isEn ? "en-US" : "vi-VN")} / {maxCredits.toLocaleString(isEn ? "en-US" : "vi-VN")}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {isEn ? "credits left / token limit" : "còn lại / giới hạn token"}
+              </p>
             </div>
             <div className="min-w-0 rounded-2xl border border-border bg-surface p-3 sm:p-3.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -207,13 +214,22 @@ export function ProfilePage() {
             />
           </div>
           <p className="mt-1.5 text-xs text-muted-foreground">{percent}%</p>
-          <Link
-            to="/approve?type=storage_increase"
-            className="mt-5 inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-hover"
-          >
-            <HardDrive size={15} aria-hidden="true" />
-            {isEn ? "Request more storage" : "Yêu cầu thêm dung lượng"}
-          </Link>
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+            <Link
+              to="/request?type=token_increase"
+              className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-hover"
+            >
+              <Coins size={15} aria-hidden="true" />
+              {isEn ? "Request more tokens" : "Tăng token"}
+            </Link>
+            <Link
+              to="/request?type=storage_increase"
+              className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-hover"
+            >
+              <HardDrive size={15} aria-hidden="true" />
+              {isEn ? "Request more storage" : "Yêu cầu thêm dung lượng"}
+            </Link>
+          </div>
         </section>
       </div>
 

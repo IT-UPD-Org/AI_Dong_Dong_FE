@@ -74,7 +74,6 @@ export function PublicLayout() {
     { to: "/", label: t("home") },
     { to: "/map", label: t("navMap") },
     { to: "/donate", label: t("donate") },
-    { to: "/approve", label: t("approveAccount") },
   ];
 
   return (

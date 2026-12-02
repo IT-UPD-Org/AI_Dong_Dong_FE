@@ -17,7 +17,7 @@ import { MessageBubble } from "../components/chat/MessageBubble";
 import { MessageFeedbackPanel, type FeedbackMode } from "../components/chat/MessageFeedbackPanel";
 import { FilePreviewPanel } from "../components/chat/FilePreviewPanel";
 import { PreviewFile, getFileExtension } from "../lib/filePreviewUtils";
-import { buildApiUrl } from "../api/client";
+import { ApiError, buildApiUrl } from "../api/client";
 import { documentApi } from "../api/document.api";
 import { chatApi } from "../api/chat.api";
 import { wayfindingApi } from "../api/wayfinding.api";
@@ -227,8 +227,14 @@ export function ChatPage() {
           // chats are busy): follow it so the user sees it arrive.
           if (asyncStatus !== "none") void followRunningReply();
         })
-        .catch(() => {
-          if (!cancelled) setError(t("loadError"));
+        .catch((err: unknown) => {
+          if (cancelled) return;
+          if (err instanceof ApiError && err.status === 404) {
+            navigate("/chat", { replace: true });
+            window.dispatchEvent(new CustomEvent("chats:updated"));
+            return;
+          }
+          setError(t("loadError"));
         })
         .finally(() => {
           if (!cancelled) setLoading(false);
@@ -407,8 +413,15 @@ export function ChatPage() {
           try {
             const saved = await getConversationState(payload.conversationId);
             if (isCurrent()) setMsgs(saved.messages);
-          } catch {
-            if (isCurrent()) setError("Không thể tải lại cuộc trò chuyện. Vui lòng tải lại trang.");
+          } catch (err: unknown) {
+            if (isCurrent()) {
+              if (err instanceof ApiError && err.status === 404) {
+                navigate("/chat", { replace: true });
+                window.dispatchEvent(new CustomEvent("chats:updated"));
+              } else {
+                setError("Không thể tải lại cuộc trò chuyện. Vui lòng tải lại trang.");
+              }
+            }
           }
         }
         if (isCurrent()) {

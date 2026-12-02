@@ -21,6 +21,7 @@ export interface BEUser {
   first_use: string | null;
   state: UserState;
   credits: number;
+  max_credits?: number;
   storage_used: number;
   storage_limit: number;
   microsoft_tenant_id?: string | null;
@@ -34,6 +35,7 @@ export interface User {
   display_name: string;
   role: UserRole;
   credits: number;
+  max_credits?: number;
   storage_used: number;
   storage_limit: number;
   first_use: string | null;

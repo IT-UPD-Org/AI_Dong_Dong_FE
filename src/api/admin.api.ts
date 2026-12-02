@@ -2,7 +2,7 @@ import { apiClient } from './client';
 import type { PageResponse } from './pagination';
 import { toUser } from './auth.api';
 import { toConversation } from './chat.api';
-import type { AccountRequest, RequestStatus, StorageRequest } from './approval.api';
+import type { AccountRequest, RequestStatus, StorageRequest, TokenRequest } from './approval.api';
 import type {
   AdminConversation,
   AdminUserUpdate,
@@ -24,7 +24,7 @@ function withStringIds<T extends { id: string | number }>(item: T): T {
   return { ...item, id: String(item.id) };
 }
 
-export type RequestKind = 'account' | 'storage';
+export type RequestKind = 'account' | 'storage' | 'token';
 
 /** Who sent a request, shown in the admin queue. */
 interface RequestOwner {
@@ -34,6 +34,7 @@ interface RequestOwner {
 }
 export type AdminAccountRequest = AccountRequest & RequestOwner;
 export type AdminStorageRequest = StorageRequest & RequestOwner;
+export type AdminTokenRequest = TokenRequest & RequestOwner;
 
 /** Snowflake IDs can arrive as numbers; keep them as strings. */
 function withRequestIds<T extends { id: string; user_id: string }>(item: T): T {
@@ -84,6 +85,15 @@ export const adminApi = {
   async getStorageRequests(status: RequestStatus | null, page = 1): Promise<PageResponse<AdminStorageRequest>> {
     const data = await apiClient<PageResponse<AdminStorageRequest>>(requestsUrl('storage', status, page));
     return { ...data, items: data.items.map(withRequestIds) };
+  },
+
+  async getTokenRequests(status: RequestStatus | null, page = 1): Promise<PageResponse<AdminTokenRequest>> {
+    const data = await apiClient<PageResponse<AdminTokenRequest>>(requestsUrl('token', status, page));
+    return { ...data, items: data.items.map(withRequestIds) };
+  },
+
+  reviewTokenRequest(requestId: string, approve: boolean, note?: string): Promise<AdminTokenRequest> {
+    return apiClient<AdminTokenRequest>(reviewUrl('token', requestId), reviewBody(approve, note)).then(withRequestIds);
   },
 
   /** Approve (user becomes active) or reject (user can ask again) an access request. */

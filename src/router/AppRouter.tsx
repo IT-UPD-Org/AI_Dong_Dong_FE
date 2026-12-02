@@ -53,7 +53,6 @@ export function AppRouter() {
     <Routes>
       {/* PUBLIC ROUTES */}
       <Route element={<PublicLayout />}>
-        <Route path="/" element={<LandingPage />} />
         <Route
           path="/about"
           element={
@@ -65,7 +64,7 @@ export function AppRouter() {
           }
         />
         <Route path="/donate" element={<ProjectTeamPage />} />
-        <Route path="/approve" element={<ApprovePage />} />
+        <Route path="/request" element={<ApprovePage />} />
         <Route path="/contributors" element={<ContributorsPage />} />
 
         {/* MICROSOFT OAUTH REDIRECT: {origin}/callback is the default redirect URI.
@@ -79,6 +78,7 @@ export function AppRouter() {
 
         {/* CÁC ROUTE CHỈ CHO NGƯỜI CHƯA ĐĂNG NHẬP */}
         <Route element={<PublicRoute />}>
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
         </Route>
