@@ -219,7 +219,7 @@ export function AppShell() {
 
   const loadRecentChats = async () => {
     try {
-      const chats = await chatApi.getConversations(1);
+      const { items: chats } = await chatApi.getConversations(1);
       setRecentChats(chats);
 
       // Với các chat chưa có nội dung tiêu đề câu hỏi đầu tiên, tự động tìm và cập nhật

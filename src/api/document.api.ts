@@ -1,4 +1,5 @@
 import { ApiError, apiClient } from './client';
+import type { PageResponse } from './pagination';
 import { streamSse } from './sse';
 import type { BEFile, Document, DocumentStatus, FileType, StorageUsage } from './types';
 
@@ -67,9 +68,9 @@ export const documentApi = {
     };
   },
 
-  async listDocuments(page = 1, limit = 100): Promise<Document[]> {
-    const files = await apiClient<BEFile[]>(`/api/files?page=${page}&limit=${limit}`);
-    return files.map((file) => toDocument(file));
+  async listDocuments(page = 1, limit = 100): Promise<PageResponse<Document>> {
+    const files = await apiClient<PageResponse<BEFile>>(`/api/files?page=${page}&limit=${limit}`);
+    return { ...files, items: files.items.map((file) => toDocument(file)) };
   },
 
   async getDocument(documentId: string): Promise<Document> {

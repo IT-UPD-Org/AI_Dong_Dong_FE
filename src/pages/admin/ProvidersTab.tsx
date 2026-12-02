@@ -105,7 +105,7 @@ export function ProvidersTab() {
           </Table>
         </div>
       </ListState>
-      <Pager page={list.page} hasNext={list.hasNext} onChange={list.setPage} />
+      <Pager page={list.page} totalPages={list.totalPages} loading={list.loading} onChange={list.setPage} />
 
       <Dialog open={form !== null} onOpenChange={(open) => !open && setForm(null)}>
         <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto">

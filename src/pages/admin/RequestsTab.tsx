@@ -9,6 +9,7 @@ import {
 
 type AnyRequest = AdminAccountRequest | AdminStorageRequest;
 import type { RequestStatus } from "../../api/approval.api";
+import type { PageResponse } from "../../api/pagination";
 import { ListState, Pager, usePagedList } from "./shared";
 
 const PAGE_SIZE = 20;
@@ -47,7 +48,7 @@ function AccountDetails({ request }: { request: AdminAccountRequest }) {
 
 function RequestList({ kind, status }: { kind: RequestKind; status: RequestStatus | null }) {
   const load = useCallback(
-    (page: number): Promise<AnyRequest[]> =>
+    (page: number): Promise<PageResponse<AnyRequest>> =>
       kind === "account" ? adminApi.getAccountRequests(status, page) : adminApi.getStorageRequests(status, page),
     [kind, status],
   );
@@ -139,7 +140,7 @@ function RequestList({ kind, status }: { kind: RequestKind; status: RequestStatu
           ))}
         </ul>
       </ListState>
-      <Pager page={list.page} hasNext={list.hasNext} onChange={list.setPage} />
+      <Pager page={list.page} totalPages={list.totalPages} loading={list.loading} onChange={list.setPage} />
     </>
   );
 }

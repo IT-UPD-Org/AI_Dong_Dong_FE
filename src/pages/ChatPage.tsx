@@ -93,7 +93,7 @@ export function ChatPage() {
     let mounted = true;
     documentApi
       .listDocuments(1, 100)
-      .then((docs) => {
+      .then(({ items: docs }) => {
         if (!mounted) return;
         setDocsMap((prev) => {
           const next = { ...prev };
@@ -269,6 +269,7 @@ export function ChatPage() {
       attachmentIds?: string[];
       mentionedDocumentIds?: string[];
       userMsgId?: string;
+      editMessageId?: string;
     },
     assistantMsgId: string,
   ) {
@@ -295,9 +296,15 @@ export function ChatPage() {
             ]),
           ),
           modelLevel: level,
+          editMessageId: payload.editMessageId,
         },
         (chunk: ChatStreamChunk) => {
           if (!isCurrent()) return;
+          if (payload.editMessageId && chunk.error) setError(chunk.error);
+          if (chunk.userMessageId && payload.userMsgId) {
+            const savedUserId = chunk.userMessageId;
+            setMsgs((prev) => prev.map((msg) => msg.id === payload.userMsgId ? { ...msg, id: savedUserId } : msg));
+          }
           if (chunk.runInProgress) {
             // The message was not saved: drop the optimistic user message and
             // the empty reply placeholder, keep the text for a retry.
@@ -394,9 +401,21 @@ export function ChatPage() {
       );
     } finally {
       if (isCurrent()) {
-        setLoading(false);
-        streamControllerRef.current = null;
-        setStreaming(false);
+        if (payload.editMessageId && payload.conversationId) {
+          // The edit may have committed even if streaming/indexing failed.
+          // Reload Mongo's branch instead of restoring a stale optimistic tail.
+          try {
+            const saved = await getConversationState(payload.conversationId);
+            if (isCurrent()) setMsgs(saved.messages);
+          } catch {
+            if (isCurrent()) setError("Không thể tải lại cuộc trò chuyện. Vui lòng tải lại trang.");
+          }
+        }
+        if (isCurrent()) {
+          setLoading(false);
+          streamControllerRef.current = null;
+          setStreaming(false);
+        }
       }
     }
   }
@@ -632,6 +651,12 @@ export function ChatPage() {
 
   async function handleEdit(index: number, newContent: string) {
     if (loading || streamControllerRef.current) return;
+    const target = msgs[index];
+    const savedConversation = conversationIdRef.current;
+    if (!savedConversation || target?.role !== "user" || !/^\d+$/.test(target.id)) {
+      setError("Tin nhắn chưa được lưu. Hãy tải lại cuộc trò chuyện trước khi sửa.");
+      return;
+    }
     const assistantMsgId = crypto.randomUUID();
 
     setMsgs((m) => [
@@ -640,10 +665,11 @@ export function ChatPage() {
       { id: assistantMsgId, role: "assistant", content: "", status: "idle" },
     ]);
 
-    await runUserQuery(
+    await processStream(
       {
         message: newContent,
-        conversationId: conversationIdRef.current,
+        conversationId: savedConversation,
+        editMessageId: target.id,
       },
       assistantMsgId,
     );
@@ -651,25 +677,9 @@ export function ChatPage() {
 
   async function handleRegenerate(index: number) {
     if (loading || streamControllerRef.current) return;
-    const prevUserMsg = msgs
-      .slice(0, index)
-      .reverse()
-      .find((m) => m.role === "user");
-    if (!prevUserMsg) return;
-
-    const assistantMsgId = crypto.randomUUID();
-    setMsgs((m) => [
-      ...m.slice(0, index),
-      { id: assistantMsgId, role: "assistant", content: "", status: "idle" },
-    ]);
-
-    await runUserQuery(
-      {
-        message: prevUserMsg.content,
-        conversationId: conversationIdRef.current,
-      },
-      assistantMsgId,
-    );
+    const userIndex = msgs.slice(0, index).findLastIndex((message) => message.role === "user");
+    if (userIndex < 0) return;
+    await handleEdit(userIndex, msgs[userIndex].content);
   }
 
   function handleReaction(id: string, type: Reaction) {

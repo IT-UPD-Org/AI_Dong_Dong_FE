@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
 import { adminApi } from "../../api/admin.api";
+import { useDeleteChat } from "../../lib/deleteChat";
 import { formatSnowflakeDate } from "../../lib/snowflake";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
 import { ListState, Pager, adminTabUrl, usePagedList } from "./shared";
@@ -17,6 +19,13 @@ export function ChatsTab() {
   const userId = params.get("user_id");
   const load = useCallback((page: number) => adminApi.getAllChats(page, userId), [userId]);
   const list = usePagedList(load, CHATS_PAGE_SIZE, userId);
+  // Only runs after the server confirmed the delete, so the row stays until then. Reload the current page
+  // (keeping the user filter); if that was the last row of a later page, step back to the previous page instead.
+  const { requestDelete, dialog: deleteDialog } = useDeleteChat(() => {
+    toast.success("Đã xoá cuộc trò chuyện.");
+    if (list.page > 1 && list.items.length <= 1) list.setPage(list.page - 1);
+    else list.reload();
+  });
   // Look the filtered user up directly so the name is right even when they have no chats.
   const [filterUser, setFilterUser] = useState<{ id: string; name: string | null } | null>(null);
   useEffect(() => {
@@ -24,7 +33,7 @@ export function ChatsTab() {
     let current = true;
     adminApi
       .getUsers(1, userId)
-      .then((found) => current && setFilterUser({ id: userId, name: found[0]?.display_name ?? null }))
+      .then((found) => current && setFilterUser({ id: userId, name: found.items[0]?.display_name ?? null }))
       .catch(() => current && setFilterUser({ id: userId, name: null }));
     return () => {
       current = false;
@@ -97,12 +106,23 @@ export function ChatsTab() {
                     )}
                   </TableCell>
                   <TableCell className="px-3 sm:px-4 text-right">
-                    <Link
-                      to={`/c/${chat.id}`}
-                      className="inline-flex min-h-9 items-center gap-1 px-2 text-xs font-medium text-brand-text hover:underline"
-                    >
-                      Xem <ArrowRight size={13} />
-                    </Link>
+                    <div className="flex items-center justify-end gap-1">
+                      <Link
+                        to={`/c/${chat.id}`}
+                        className="inline-flex min-h-9 items-center gap-1 px-2 text-xs font-medium text-brand-text hover:underline"
+                      >
+                        Xem <ArrowRight size={13} />
+                      </Link>
+                      <button
+                        type="button"
+                        title="Xoá cuộc trò chuyện"
+                        aria-label={`Xoá cuộc trò chuyện ${chat.title}`}
+                        onClick={() => requestDelete(chat.id, chat.title)}
+                        className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -110,7 +130,8 @@ export function ChatsTab() {
           </Table>
         </div>
       </ListState>
-      <Pager page={list.page} hasNext={list.hasNext} onChange={list.setPage} />
+      <Pager page={list.page} totalPages={list.totalPages} loading={list.loading} onChange={list.setPage} />
+      {deleteDialog}
     </section>
   );
 }

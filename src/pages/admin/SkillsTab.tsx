@@ -44,6 +44,7 @@ export function SkillsTab() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
+  const [total, setTotal] = useState<number | null>(null);
   const [pageSize, setPageSize] = useState<number>(20);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeQuery, setActiveQuery] = useState("");
@@ -69,13 +70,20 @@ export function SkillsTab() {
     try {
       const data = await skillsApi.getSkills(page, pageSize, activeQuery || undefined);
       if (generation === fetchGenerationRef.current) {
-        setSkills(data);
+        setTotal(data.total);
         setError("");
+        const lastPage = Math.max(1, Math.ceil(data.total / pageSize));
+        if (page > lastPage) {
+          setPage(lastPage);
+          return;
+        }
+        setSkills(data.items);
       }
     } catch (err) {
       if (generation === fetchGenerationRef.current) {
         setError((err as Error).message || "Không thể tải danh sách skills.");
         setSkills([]);
+        setTotal(null);
       }
     } finally {
       if (generation === fetchGenerationRef.current) {
@@ -86,6 +94,7 @@ export function SkillsTab() {
 
   useEffect(() => {
     loadSkills();
+    return () => { fetchGenerationRef.current++; };
   }, [loadSkills]);
 
   const handleSearchSubmit = (e: FormEvent) => {
@@ -241,7 +250,8 @@ export function SkillsTab() {
     }
   };
 
-  const hasNext = skills.length >= pageSize;
+  const totalPages = total === null ? null : Math.max(1, Math.ceil(total / pageSize));
+  const hasNext = totalPages !== null && page < totalPages;
 
   return (
     <section className="min-w-0 space-y-4">
@@ -452,7 +462,7 @@ export function SkillsTab() {
           >
             Trước
           </button>
-          <span className="px-1 text-foreground font-medium">Trang {page}</span>
+          <span className="px-1 text-foreground font-medium" aria-live="polite">Trang {page}/{loading ? "—" : (totalPages ?? "—")}</span>
           <button
             type="button"
             onClick={() => setPage((p) => p + 1)}

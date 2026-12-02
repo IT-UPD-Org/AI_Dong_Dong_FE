@@ -50,7 +50,7 @@ export function FilesTab() {
           </Table>
         </div>
       </ListState>
-      <Pager page={list.page} hasNext={list.hasNext} onChange={list.setPage} />
+      <Pager page={list.page} totalPages={list.totalPages} loading={list.loading} onChange={list.setPage} />
     </section>
   );
 }

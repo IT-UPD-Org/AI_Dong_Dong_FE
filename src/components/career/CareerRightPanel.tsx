@@ -162,7 +162,7 @@ export function CareerRightPanel({
     setIsLoadingDocs(true);
     setDocsError(null);
     try {
-      const docs = await documentApi.listDocuments(1, 100);
+      const { items: docs } = await documentApi.listDocuments(1, 100);
       setExistingDocs(docs);
       setHasLoadedDocs(true);
     } catch (err: unknown) {

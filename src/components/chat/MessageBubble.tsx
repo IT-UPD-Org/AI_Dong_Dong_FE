@@ -65,7 +65,8 @@ export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
     }, [isEditing]);
 
     const handleSaveEdit = () => {
-      if (editContent.trim() && editContent !== message.content && onEdit) {
+      if (regenerateDisabled) return;
+      if (editContent.trim() && onEdit) {
         onEdit(editContent.trim());
       }
       setIsEditing(false);
@@ -118,10 +119,10 @@ export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
             <button
               type="button"
               onClick={handleSaveEdit}
-              disabled={!editContent.trim()}
+              disabled={!editContent.trim() || regenerateDisabled}
               className="min-h-[38px] rounded-lg bg-brand px-4 py-1.5 text-xs font-semibold text-brand-foreground hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
             >
-              {t("saveAndResend")}
+              {t("send")}
             </button>
           </div>
         </div>

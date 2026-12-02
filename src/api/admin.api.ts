@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import type { PageResponse } from './pagination';
 import { toUser } from './auth.api';
 import { toConversation } from './chat.api';
 import type { AccountRequest, RequestStatus, StorageRequest } from './approval.api';
@@ -56,11 +57,11 @@ function reviewBody(approve: boolean, note?: string): RequestInit {
 export const adminApi = {
   // ---- Users ----------------------------------------------------------------
   /** One page of users; `userId` narrows the list to that exact user (0 or 1 result). */
-  async getUsers(page = 1, userId?: string | null): Promise<User[]> {
+  async getUsers(page = 1, userId?: string | null): Promise<PageResponse<User>> {
     const query = new URLSearchParams({ p: String(page) });
     if (userId) query.set('user_id', userId);
-    const users = await apiClient<BEUser[]>(`/api/admin/users?${query}`);
-    return users.map(toUser);
+    const users = await apiClient<PageResponse<BEUser>>(`/api/admin/users?${query}`);
+    return { ...users, items: users.items.map(toUser) };
   },
 
   /** Edit any user (an admin cannot change their own role or state). Only the given fields change; a blank `display_name` clears it. */
@@ -75,12 +76,14 @@ export const adminApi = {
 
   // ---- Requests -------------------------------------------------------------
   /** Access requests, newest first, 20 per page; `status` null lists all. */
-  async getAccountRequests(status: RequestStatus | null, page = 1): Promise<AdminAccountRequest[]> {
-    return (await apiClient<AdminAccountRequest[]>(requestsUrl('account', status, page))).map(withRequestIds);
+  async getAccountRequests(status: RequestStatus | null, page = 1): Promise<PageResponse<AdminAccountRequest>> {
+    const data = await apiClient<PageResponse<AdminAccountRequest>>(requestsUrl('account', status, page));
+    return { ...data, items: data.items.map(withRequestIds) };
   },
 
-  async getStorageRequests(status: RequestStatus | null, page = 1): Promise<AdminStorageRequest[]> {
-    return (await apiClient<AdminStorageRequest[]>(requestsUrl('storage', status, page))).map(withRequestIds);
+  async getStorageRequests(status: RequestStatus | null, page = 1): Promise<PageResponse<AdminStorageRequest>> {
+    const data = await apiClient<PageResponse<AdminStorageRequest>>(requestsUrl('storage', status, page));
+    return { ...data, items: data.items.map(withRequestIds) };
   },
 
   /** Approve (user becomes active) or reject (user can ask again) an access request. */
@@ -94,15 +97,15 @@ export const adminApi = {
   },
 
   // ---- Files ----------------------------------------------------------------
-  async getFiles(page = 1, limit = 50): Promise<AdminFile[]> {
-    const files = await apiClient<AdminFile[]>(`/api/admin/files?page=${page}&limit=${limit}`);
-    return files.map((f) => ({ ...withStringIds(f), user_id: String(f.user_id) }));
+  async getFiles(page = 1, limit = 50): Promise<PageResponse<AdminFile>> {
+    const files = await apiClient<PageResponse<AdminFile>>(`/api/admin/files?page=${page}&limit=${limit}`);
+    return { ...files, items: files.items.map((f) => ({ ...withStringIds(f), user_id: String(f.user_id) })) };
   },
 
   // ---- Models ---------------------------------------------------------------
-  async getModels(page = 1): Promise<ModelInfo[]> {
-    const models = await apiClient<ModelInfo[]>(`/api/admin/models?p=${page}`);
-    return models.map((m) => ({ ...withStringIds(m), provider_id: String(m.provider_id) }));
+  async getModels(page = 1): Promise<PageResponse<ModelInfo>> {
+    const models = await apiClient<PageResponse<ModelInfo>>(`/api/admin/models?p=${page}`);
+    return { ...models, items: models.items.map((m) => ({ ...withStringIds(m), provider_id: String(m.provider_id) })) };
   },
 
   createModel(input: ModelInput): Promise<ModelInfo> {
@@ -118,9 +121,9 @@ export const adminApi = {
   },
 
   // ---- Providers ------------------------------------------------------------
-  async getProviders(page = 1): Promise<ProviderInfo[]> {
-    const providers = await apiClient<ProviderInfo[]>(`/api/admin/providers?p=${page}`);
-    return providers.map(withStringIds);
+  async getProviders(page = 1): Promise<PageResponse<ProviderInfo>> {
+    const providers = await apiClient<PageResponse<ProviderInfo>>(`/api/admin/providers?p=${page}`);
+    return { ...providers, items: providers.items.map(withStringIds) };
   },
 
   getProviderTypes(): Promise<ProviderTypeResponse[]> {
@@ -145,14 +148,17 @@ export const adminApi = {
 
   // ---- Chats ----------------------------------------------------------------
   /** Every user's conversations, newest first, 10 per page, with their owner. */
-  async getAllChats(page = 1, userId?: string | null): Promise<AdminConversation[]> {
+  async getAllChats(page = 1, userId?: string | null): Promise<PageResponse<AdminConversation>> {
     const query = new URLSearchParams({ p: String(page) });
     if (userId) query.set('user_id', userId);
-    const chats = await apiClient<AdminConversationSummary[]>(`/api/admin/chats?${query}`);
-    return chats.map((c) => ({
-      ...toConversation(c),
-      userId: String(c.user_id),
-      userName: c.user_name ?? null,
-    }));
+    const chats = await apiClient<PageResponse<AdminConversationSummary>>(`/api/admin/chats?${query}`);
+    return {
+      ...chats,
+      items: chats.items.map((c) => ({
+        ...toConversation(c),
+        userId: String(c.user_id),
+        userName: c.user_name ?? null,
+      })),
+    };
   },
 };

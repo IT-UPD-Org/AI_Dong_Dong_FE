@@ -104,6 +104,7 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
   const canManage = user?.role === "teacher" || user?.role === "admin";
 
   const [page, setPage] = useState(1);
+  const [total, setTotal] = useState<number | null>(null);
   const [pageSize, setPageSize] = useState<number>(20);
   const [documents, setDocuments] = useState<LibraryDocument[]>([]);
   const [loading, setLoading] = useState(true);
@@ -142,13 +143,20 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
     try {
       const data = await libraryApi.getDocuments(page, pageSize);
       if (generation === fetchGenerationRef.current) {
-        setDocuments(data);
+        setTotal(data.total);
         setError("");
+        const lastPage = Math.max(1, Math.ceil(data.total / pageSize));
+        if (page > lastPage) {
+          setPage(lastPage);
+          return;
+        }
+        setDocuments(data.items);
       }
     } catch (err) {
       if (generation === fetchGenerationRef.current) {
         setError((err as Error).message || "Không thể tải danh sách tài liệu.");
         setDocuments([]);
+        setTotal(null);
       }
     } finally {
       if (generation === fetchGenerationRef.current) {
@@ -174,7 +182,8 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
     );
   }, [documents, filterQuery]);
 
-  const hasNext = documents.length >= pageSize;
+  const totalPages = total === null ? null : Math.max(1, Math.ceil(total / pageSize));
+  const hasNext = totalPages !== null && page < totalPages;
 
   // Handle file selection in upload dialog
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -597,7 +606,7 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
             {isEn ? "Previous" : "Trước"}
           </button>
           <span className="px-1 text-foreground font-medium">
-            {isEn ? `Page ${page}` : `Trang ${page}`}
+            {isEn ? `Page ${page}/${loading ? "—" : (totalPages ?? "—")}` : `Trang ${page}/${loading ? "—" : (totalPages ?? "—")}`}
           </span>
           <button
             type="button"

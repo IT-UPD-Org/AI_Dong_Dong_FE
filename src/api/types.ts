@@ -232,12 +232,16 @@ export interface SendMessagePayload {
   modelLevel?: AgentLevel;
   modelType?: ModelTypeEnum;
   attachmentIds?: string[];
+  /** Replace this saved user turn instead of appending a new one. */
+  editMessageId?: string;
 }
 
 export interface ChatStreamChunk {
   delta?: string;
   done?: boolean;
   messageId?: string;
+  /** Persisted user ID, replacing the optimistic client UUID. */
+  userMessageId?: string;
   error?: string;
   status?: ChatStatus;
   conversationId?: string;

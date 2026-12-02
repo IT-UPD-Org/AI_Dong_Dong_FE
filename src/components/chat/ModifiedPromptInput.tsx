@@ -74,7 +74,7 @@ export function ModifiedPromptInput({
 
     documentApi
       .listDocuments()
-      .then((docs) => {
+      .then(({ items: docs }) => {
         if (!mountedRef.current) return;
         setAllDocs((current) => [
           ...current,

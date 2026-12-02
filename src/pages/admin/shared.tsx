@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 
-/**
- * Load one page of an admin list. The backend has no total count, so a page
- * shorter than `pageSize` is treated as the last page.
- */
-export function usePagedList<T>(load: (page: number) => Promise<T[]>, pageSize: number, resetKey?: string | null) {
+import type { PageResponse } from "../../api/pagination";
+
+/** Load one page and its server-filtered total; stale requests cannot replace newer results. */
+export function usePagedList<T>(load: (page: number) => Promise<PageResponse<T>>, pageSize: number, resetKey?: string | null) {
   const [page, setPage] = useState(1);
-  // A new filter starts again from page 1 (adjusted while rendering, so no request is made for the old page).
+  const [total, setTotal] = useState<number | null>(null);
+  // Reset counts alongside the page so another filter's total is never displayed.
   const [seenKey, setSeenKey] = useState(resetKey);
   if (seenKey !== resetKey) {
     setSeenKey(resetKey);
     setPage(1);
+    setTotal(null);
   }
   const [items, setItems] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,16 +27,23 @@ export function usePagedList<T>(load: (page: number) => Promise<T[]>, pageSize: 
     try {
       const result = await load(page);
       if (request !== latest.current) return;
-      setItems(result);
+      const lastPage = Math.max(1, Math.ceil(result.total / pageSize));
+      setTotal(result.total);
       setError("");
+      if (page > lastPage) {
+        setPage(lastPage);
+        return;
+      }
+      setItems(result.items);
     } catch (err) {
       if (request !== latest.current) return;
       setError((err as Error).message);
       setItems([]);
+      setTotal(null);
     } finally {
       if (request === latest.current) setLoading(false);
     }
-  }, [load, page]);
+  }, [load, page, pageSize]);
 
   useEffect(() => {
     reload();
@@ -52,7 +60,8 @@ export function usePagedList<T>(load: (page: number) => Promise<T[]>, pageSize: 
     loading,
     error,
     reload,
-    hasNext: items.length >= pageSize,
+    total,
+    totalPages: total === null ? null : Math.max(1, Math.ceil(total / pageSize)),
   };
 }
 
@@ -65,11 +74,13 @@ export function adminTabUrl(tab: string, userId?: string | null): string {
 
 export function Pager({
   page,
-  hasNext,
+  totalPages,
+  loading = false,
   onChange,
 }: {
   page: number;
-  hasNext: boolean;
+  totalPages: number | null;
+  loading?: boolean;
   onChange: (page: number) => void;
 }) {
   return (
@@ -77,16 +88,16 @@ export function Pager({
       <button
         type="button"
         onClick={() => onChange(page - 1)}
-        disabled={page <= 1}
+        disabled={loading || page <= 1}
         className="flex min-h-10 items-center gap-1 rounded-lg border border-border px-3.5 py-1.5 text-foreground hover:bg-hover disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
       >
         <ChevronLeft size={15} /> Trước
       </button>
-      <span className="px-2 text-muted-foreground">Trang {page}</span>
+      <span className="px-2 text-muted-foreground" aria-live="polite">Trang {page}/{loading ? "—" : (totalPages ?? "—")}</span>
       <button
         type="button"
         onClick={() => onChange(page + 1)}
-        disabled={!hasNext}
+        disabled={loading || totalPages === null || page >= totalPages}
         className="flex min-h-10 items-center gap-1 rounded-lg border border-border px-3.5 py-1.5 text-foreground hover:bg-hover disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
       >
         Sau <ChevronRight size={15} />

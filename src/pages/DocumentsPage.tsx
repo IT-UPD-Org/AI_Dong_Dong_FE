@@ -65,7 +65,7 @@ export function DocumentsPage() {
         documentApi.listDocuments(),
         documentApi.getStorageUsage()
       ]);
-      setDocs(d);
+      setDocs(d.items);
       setStorage(s);
       setLoadError('');
     } catch (e) {

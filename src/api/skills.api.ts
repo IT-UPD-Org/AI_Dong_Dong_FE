@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import type { PageResponse } from './pagination';
 
 export interface Skill {
   id: string;
@@ -42,7 +43,7 @@ function normalizeSkill(raw: Skill): Skill {
 }
 
 export const skillsApi = {
-  async getSkills(page = 1, limit = 20, q?: string): Promise<Skill[]> {
+  async getSkills(page = 1, limit = 20, q?: string): Promise<PageResponse<Skill>> {
     const params = new URLSearchParams();
     params.set('page', String(Math.max(1, page)));
     params.set('limit', String(Math.min(100, Math.max(1, limit))));
@@ -50,8 +51,8 @@ export const skillsApi = {
       params.set('q', q.trim());
     }
 
-    const data = await apiClient<Skill[]>(`/api/admin/skills?${params.toString()}`);
-    return (data || []).map(normalizeSkill);
+    const data = await apiClient<PageResponse<Skill>>(`/api/admin/skills?${params.toString()}`);
+    return { ...data, items: data.items.map(normalizeSkill) };
   },
 
   async getSkill(id: string): Promise<Skill> {

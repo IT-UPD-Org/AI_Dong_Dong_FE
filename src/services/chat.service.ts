@@ -2,7 +2,7 @@ import { chatApi, convertBEMessageToChatMessage } from "../api/chat.api";
 import type { AsyncStatus, ChatMessage, ChatStreamChunk, Conversation, SendMessagePayload } from "../api/types";
 
 export async function getConversations(page: number = 1): Promise<Conversation[]> {
-  return await chatApi.getConversations(page);
+  return (await chatApi.getConversations(page)).items;
 }
 
 export async function getConversationMessages(conversationId: string): Promise<ChatMessage[]> {

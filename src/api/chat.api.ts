@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import type { PageResponse } from './pagination';
 import { streamSse, streamSseGet, type SseEvent } from './sse';
 import type {
   AgentLevel,
@@ -80,9 +81,9 @@ interface StreamPayload {
 
 export const chatApi = {
   /** The current user's own conversations. Admins list everyone's with `adminApi.getAllChats`. */
-  async getConversations(page = 1): Promise<Conversation[]> {
-    const data = await apiClient<ConversationSummary[]>(`/api/chats?page=${page}`);
-    return data.map(toConversation);
+  async getConversations(page = 1): Promise<PageResponse<Conversation>> {
+    const data = await apiClient<PageResponse<ConversationSummary>>(`/api/chats?page=${page}`);
+    return { ...data, items: data.items.map(toConversation) };
   },
 
   getConversation(conversationId: string): Promise<ConversationDetail> {
@@ -135,13 +136,18 @@ export const chatApi = {
     onError?: (error: Error) => void,
     signal?: AbortSignal,
   ): Promise<void> {
-    const endpoint = payload.conversationId ? `/api/chats/${payload.conversationId}/send` : '/api/chats/create';
+    if (payload.editMessageId && !payload.conversationId) {
+      throw new Error('Editing a message requires a saved conversation.');
+    }
+    const endpoint = payload.editMessageId
+      ? `/api/chats/${payload.conversationId}/edit`
+      : payload.conversationId ? `/api/chats/${payload.conversationId}/send` : '/api/chats/create';
     const body = JSON.stringify({
       content: payload.message,
       model_type: payload.modelType || mapLevelToModelType(payload.modelLevel),
-      files: payload.attachmentIds ?? [],
+      ...(payload.editMessageId ? { id: payload.editMessageId } : { files: payload.attachmentIds ?? [] }),
     });
-    return readReply(streamSse(endpoint, body, signal), onChunk, onFinish, onError);
+    return readReply(streamSse(endpoint, body, signal), onChunk, onFinish, onError, Boolean(payload.editMessageId));
   },
 };
 
@@ -160,6 +166,7 @@ async function readReply(
   onChunk: (chunk: ChatStreamChunk) => void,
   onFinish: (completeMessage: ChatMessage) => void,
   onError?: (error: Error) => void,
+  edit = false,
 ): Promise<void> {
   let fullText = '';
   let assistantId: string | undefined;
@@ -188,6 +195,8 @@ async function readReply(
         continue;
       }
       if (evt.event === 'user_message_id') {
+        const data = evt.data as { id: string | number };
+        onChunk({ userMessageId: String(data.id) });
         continue;
       }
       if (evt.event === 'run_in_progress') {
@@ -209,7 +218,9 @@ async function readReply(
       }
       if (evt.event === 'error') {
         const detail = (evt.data as { detail?: string } | null)?.detail;
-        throw new Error(detail || 'Trợ lý không thể trả lời. Vui lòng thử lại.');
+        throw new Error(edit
+          ? 'Không thể tạo lại câu trả lời hoặc đồng bộ lịch sử. Nội dung sửa có thể đã được lưu; hãy kiểm tra lịch sử bên dưới và thử lại.'
+          : detail || 'Trợ lý không thể trả lời. Vui lòng thử lại.');
       }
 
       const data = evt.data as StreamPayload;

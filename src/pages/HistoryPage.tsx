@@ -27,7 +27,7 @@ export function HistoryPage() {
   useEffect(() => {
     async function load() {
       try {
-        const chats = await chatApi.getConversations(1);
+        const { items: chats } = await chatApi.getConversations(1);
         setConversations(chats);
       } catch (err) {
         console.error("Failed to load history:", err);

@@ -21,8 +21,8 @@ async function loadAllProviders(): Promise<ProviderInfo[]> {
   const all: ProviderInfo[] = [];
   for (let page = 1; ; page++) {
     const batch = await adminApi.getProviders(page);
-    all.push(...batch);
-    if (batch.length < ADMIN_PAGE_SIZE) return all;
+    all.push(...batch.items);
+    if (page * ADMIN_PAGE_SIZE >= batch.total || batch.items.length === 0) return all;
   }
 }
 
@@ -122,7 +122,7 @@ export function ModelsTab() {
           </Table>
         </div>
       </ListState>
-      <Pager page={list.page} hasNext={list.hasNext} onChange={list.setPage} />
+      <Pager page={list.page} totalPages={list.totalPages} loading={list.loading} onChange={list.setPage} />
 
       <Dialog open={form !== null} onOpenChange={(open) => !open && setForm(null)}>
         <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto">

@@ -57,8 +57,8 @@ export function UsersTab() {
       .getUsers(1, openId)
       .then((found) => {
         if (!current) return;
-        setDetail(found[0] ?? null);
-        setDetailState(found[0] ? "idle" : "missing");
+        setDetail(found.items[0] ?? null);
+        setDetailState(found.items[0] ? "idle" : "missing");
       })
       .catch(() => current && setDetailState("error"));
     return () => {
@@ -194,7 +194,7 @@ export function UsersTab() {
           </Table>
         </div>
       </ListState>
-      <Pager page={list.page} hasNext={list.hasNext} onChange={list.setPage} />
+      <Pager page={list.page} totalPages={list.totalPages} loading={list.loading} onChange={list.setPage} />
 
       <Dialog open={Boolean(openId)} onOpenChange={(open) => !open && closeUser()}>
         <DialogContent className="sm:max-w-md max-h-[90dvh] overflow-y-auto">

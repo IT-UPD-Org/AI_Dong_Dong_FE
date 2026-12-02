@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import type { PageResponse } from './pagination';
 
 export interface LibraryDocument {
   id: string;
@@ -29,11 +30,11 @@ function normalizeDocument(raw: LibraryDocument): LibraryDocument {
 }
 
 export const libraryApi = {
-  async getDocuments(page = 1, limit = 20): Promise<LibraryDocument[]> {
-    const data = await apiClient<LibraryDocument[]>(
+  async getDocuments(page = 1, limit = 20): Promise<PageResponse<LibraryDocument>> {
+    const data = await apiClient<PageResponse<LibraryDocument>>(
       `/api/library/documents?page=${Math.max(1, page)}&limit=${Math.min(100, Math.max(1, limit))}`
     );
-    return (data || []).map(normalizeDocument);
+    return { ...data, items: data.items.map(normalizeDocument) };
   },
 
   async getDocument(id: string): Promise<LibraryDocument> {
