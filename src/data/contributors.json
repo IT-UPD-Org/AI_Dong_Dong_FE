@@ -1,0 +1,127 @@
+{
+  "main_dev": [
+    {
+      "id": "dev-001",
+      "name": "Thầy Nguyễn Mạnh Dũng",
+      "avatar": "",
+      "role": "manager",
+      "specialty": "Project Management & Product Direction",
+      "description": "Quản lý dự án, điều phối các thành viên và định hướng phát triển hệ sinh thái UPD AI.",
+      "department": "Khoa Công nghệ Thông tin",
+      "badges": ["Core Team", "Project Lead"],
+      "order": 1
+    },
+    {
+      "id": "dev-002",
+      "name": "Nguyễn Dương Tuấn",
+      "avatar": "/assets/images/dev-avt/BE1dev.jpg",
+      "role": "developer",
+      "specialty": "Backend & AI Systems",
+      "description": "Phát triển hệ thống Backend, kiến trúc API và tích hợp trí tuệ nhân tạo cho UPD AI.",
+      "department": "Khoa Công nghệ Thông tin",
+      "badges": ["Core Team", "Backend"],
+      "order": 2
+    },
+    {
+      "id": "dev-003",
+      "name": "Vương Đình Bình",
+      "avatar": "/assets/images/dev-avt/BE2dev.jpg",
+      "role": "developer",
+      "specialty": "Backend Engineering",
+      "description": "Phát triển các dịch vụ Backend, tối ưu hóa luồng xử lý và hiệu năng hệ thống.",
+      "department": "Khoa Công nghệ Thông tin",
+      "badges": ["Core Team", "Backend"],
+      "order": 3
+    },
+    {
+      "id": "dev-004",
+      "name": "Phan Thị Khánh Linh",
+      "avatar": "",
+      "role": "developer",
+      "specialty": "Backend Development",
+      "description": "Phát triển Backend và xây dựng các tính năng cốt lõi phục vụ cộng đồng UPD.",
+      "department": "Khoa Công nghệ Thông tin",
+      "badges": ["Core Team", "Backend"],
+      "order": 4
+    },
+    {
+      "id": "dev-005",
+      "name": "Chu Quốc Huy",
+      "avatar": "/assets/images/dev-avt/FE1dev.jpg",
+      "role": "developer",
+      "specialty": "Frontend & UI Architecture",
+      "description": "Thiết kế và phát triển giao diện người dùng hiện đại, trực quan cho nền tảng UPD AI.",
+      "department": "Khoa Công nghệ Thông tin",
+      "badges": ["Core Team", "Frontend"],
+      "order": 5
+    },
+    {
+      "id": "dev-006",
+      "name": "Phạm Thị Thu Trang",
+      "avatar": "/assets/images/dev-avt/DB1dev.jpg",
+      "role": "datalistor",
+      "specialty": "Database & Knowledge Base",
+      "description": "Phụ trách cơ sở dữ liệu, chuẩn hóa tri thức và quản lý nguồn dữ liệu của dự án.",
+      "department": "Khoa Công nghệ Thông tin",
+      "badges": ["Core Team", "Database"],
+      "order": 6
+    }
+  ],
+  "other_contributors": [
+    {
+      "id": "con-001",
+      "name": "Minh Anh",
+      "avatar": "",
+      "role": "visioner",
+      "specialty": "Product Direction",
+      "description": "Định hướng sản phẩm và kết nối nhu cầu học tập thực tế của cộng đồng sinh viên Phương Đông.",
+      "department": "Câu lạc bộ IT UPD",
+      "badges": ["Founding Advisor"],
+      "order": 1
+    },
+    {
+      "id": "con-002",
+      "name": "Tuấn Nguyễn",
+      "avatar": "",
+      "role": "idealer",
+      "specialty": "AI Research & Retrieval",
+      "description": "Đề xuất ý tưởng nghiên cứu AI và cải thiện hệ thống truy xuất thông tin học thuật.",
+      "department": "Nhóm Nghiên cứu AI",
+      "badges": ["Research"],
+      "order": 2
+    },
+    {
+      "id": "con-003",
+      "name": "Linh Phạm",
+      "avatar": "",
+      "role": "designer",
+      "specialty": "Interface & Experience Design",
+      "description": "Đóng góp thiết kế giao diện, trải nghiệm người dùng và ngôn ngữ thị giác cho UPD AI.",
+      "department": "Thiết kế & Truyền thông",
+      "badges": ["UI/UX"],
+      "order": 3
+    },
+    {
+      "id": "con-004",
+      "name": "Hà My",
+      "avatar": "",
+      "role": "datalistor",
+      "specialty": "University Knowledge Curation",
+      "description": "Biên tập và chuẩn hóa tài liệu học vụ, thư viện phục vụ kho tri thức UPD AI.",
+      "department": "Thư viện Đại học Phương Đông",
+      "badges": ["Knowledge Curator"],
+      "order": 4
+    },
+    {
+      "id": "con-005",
+      "name": "Duy Trần",
+      "avatar": "",
+      "role": "supporter",
+      "specialty": "Document Pipeline & Testing",
+      "description": "Hỗ trợ kiểm thử tài liệu, phản hồi chất lượng và đồng hành cùng hệ sinh thái UPD AI.",
+      "department": "Cộng đồng Sinh viên UPD",
+      "badges": ["Early Tester"],
+      "order": 5
+    }
+  ]
+}
