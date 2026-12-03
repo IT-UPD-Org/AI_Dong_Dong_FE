@@ -150,7 +150,7 @@ const SIDEBAR_COLLAPSED_KEY = "app_sidebar_collapsed";
 
 const MORE_NAV_PATHS = [
   "/map",
-  "/contributors",
+  "/chat/contributors",
   "/admin",
   "/knowledge",
   "/chat/career-universe",
@@ -361,7 +361,7 @@ export function AppShell() {
     if (location.pathname === "/history") return t("navHistory");
     if (location.pathname === "/documents") return t("navDocuments");
     if (location.pathname === "/knowledge") return t("navKnowledge");
-    if (location.pathname === "/contributors") return t("navContributors");
+    if (location.pathname === "/chat/contributors") return t("navContributors");
     if (location.pathname.startsWith("/admin")) return t("navAdmin");
     if (location.pathname === "/profile") return t("profile");
     if (location.pathname === "/settings") return t("settings");
@@ -569,7 +569,7 @@ export function AppShell() {
               </NavLink>
 
               <NavLink
-                to="/contributors"
+                to="/chat/contributors"
                 title={t("navContributors")}
                 onClick={() => setMobileDrawerOpen(false)}
                 className={sideNavClass}

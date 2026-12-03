@@ -13,7 +13,7 @@ import { ChatPage } from "../pages/ChatPage";
 import { HistoryPage } from "../pages/HistoryPage";
 import { KnowledgePage } from "../pages/KnowledgePage";
 import { DocumentsPage } from "../pages/DocumentsPage";
-import { ContributorsPage } from "../pages/ContributorsPage";
+import { ContributorsPage } from "../features/contributors/ContributorsPage";
 import { ProfilePage } from "../pages/ProfilePage";
 import { SettingsPage } from "../pages/SettingsPage";
 import { InfoPage } from "../pages/InfoPage";
@@ -44,7 +44,8 @@ function MapRoutePage() {
 function ChatEntry() {
   const [params] = useSearchParams();
   const legacyId = params.get("id");
-  if (legacyId) return <Navigate to={`/c/${encodeURIComponent(legacyId)}`} replace />;
+  if (legacyId)
+    return <Navigate to={`/c/${encodeURIComponent(legacyId)}`} replace />;
   return <ChatPage key="chat" />;
 }
 
@@ -64,7 +65,7 @@ export function AppRouter() {
           }
         />
         <Route path="/donate" element={<ProjectTeamPage />} />
-        <Route path="/request" element={<ApprovePage />} />
+        <Route path="/approve" element={<ApprovePage />} />
         <Route path="/contributors" element={<ContributorsPage />} />
 
         {/* MICROSOFT OAUTH REDIRECT: {origin}/callback is the default redirect URI.
@@ -96,11 +97,14 @@ export function AppRouter() {
               /chat to /c/:id mid-stream, and remounting would cancel the reply. */}
           <Route path="/chat" element={<ChatEntry />} />
           <Route path="/c/:id" element={<ChatEntry />} />
-          <Route path="/chat/career-universe" element={<CareerUniversePage />} />
+          <Route
+            path="/chat/career-universe"
+            element={<CareerUniversePage />}
+          />
+          <Route path="/chat/contributors" element={<ContributorsPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/knowledge" element={<KnowledgePage />} />
           <Route path="/documents" element={<DocumentsPage />} />
-          <Route path="/contributors" element={<ContributorsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route element={<AdminRoute />}>
@@ -108,6 +112,12 @@ export function AppRouter() {
           </Route>
         </Route>
       </Route>
+
+      {/* LEGACY REDIRECT */}
+      <Route
+        path="/contributors"
+        element={<Navigate to="/chat/contributors" replace />}
+      />
 
       {/* FALLBACK */}
       <Route path="*" element={<Navigate to="/" replace />} />

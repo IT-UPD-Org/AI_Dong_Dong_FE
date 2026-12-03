@@ -172,7 +172,7 @@ describe("AppShell sidebar account menu", () => {
       expect(sidebar().getByRole("link", { name: /Bản đồ trường/ })).toHaveAttribute("href", "/map");
       expect(sidebar().queryByRole("link", { name: /Kho tri thức/ })).not.toBeInTheDocument();
       expect(sidebar().getByRole("link", { name: /Cây Nghề Nghiệp/ })).toHaveAttribute("href", "/chat/career-universe");
-      expect(sidebar().getByRole("link", { name: /Người đóng góp/ })).toHaveAttribute("href", "/contributors");
+      expect(sidebar().getByRole("link", { name: /Người đóng góp/ })).toHaveAttribute("href", "/chat/contributors");
       expect(sidebar().queryByRole("link", { name: /Quản trị/ })).not.toBeInTheDocument();
       // The "More" trigger is gone; a small "Ẩn" sits at the end of the list instead.
       expect(sidebar().queryByRole("button", { name: /Thêm\.\.\./ })).not.toBeInTheDocument();
