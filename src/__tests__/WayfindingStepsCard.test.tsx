@@ -147,20 +147,20 @@ describe("buildWayfindingDatasets (rooms.json & stairs.json normalization)", () 
     expect(areaB?.floors).toEqual([]);
     expect(areaA!.inter_area_links).toEqual([]);
 
-    const lobby = areaA!.floors[0].rooms.find((r) => r.id === "A-F1-VP-SANH");
+    const lobby = areaA!.floors[0].rooms.find((r) => r.id === "10");
     expect(lobby?.aliases).toContain("Lối vào chính");
 
     const x01Matches = areaA!.floors
       .flatMap((f) => f.rooms)
       .filter((r) => r.aliases.includes("X01"))
-      .map((r) => r.id);
-    expect(x01Matches).toEqual(["A201", "A301", "A401"]);
+      .map((r) => r.code);
+    expect(x01Matches).toEqual(["A201", "A301", "A401", "A501"]);
 
     const stairsA = stairs.areas.find((a) => a.area_id === "A");
-    const f1MainStair = stairsA!.floors[0].stairs.find((s) => s.id === "A-F1-CT-CHINH");
+    const f1MainStair = stairsA!.floors[0].stairs.find((s) => s.id === "3");
     const f5Stairs = stairsA!.floors.find((f) => f.floor_level === 5)?.stairs ?? [];
-    expect(f1MainStair?.connects_to_floors).toEqual([1, 2, 3, 4, 6]);
-    expect(f5Stairs).toEqual([]);
+    expect(f1MainStair?.connects_to_floors).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(f5Stairs.map((s) => s.stair_group)).toEqual(["CT-CHINH", "CT-PHU"]);
   });
 });
 

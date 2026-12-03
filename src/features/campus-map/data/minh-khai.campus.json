@@ -17,22 +17,10 @@
   "disclaimer": "Sơ đồ mô phỏng tổng mặt bằng (2D & 2.5D) các khu vực Tòa A, Tòa B, Tòa D (đang hoàn thiện) và Nhà để xe tại Cơ sở Minh Khai (Số 4 ngõ Chùa Hưng Ký). Dữ liệu phòng chi tiết của Tòa B sẽ được bổ sung sau.",
   "ground": {
     "polygon": [
-      [
-        64.42,
-        203.48
-      ],
-      [
-        -47.8,
-        -26.61
-      ],
-      [
-        130.16,
-        -113.41
-      ],
-      [
-        242.38,
-        116.68
-      ]
+      [64.42, 203.48],
+      [-47.8, -26.61],
+      [130.16, -113.41],
+      [242.38, 116.68]
     ]
   },
   "buildings": [
@@ -59,22 +47,10 @@
             "zone": "wing_long",
             "label": "Cánh dài",
             "polygon": [
-              [
-                10,
-                0
-              ],
-              [
-                96,
-                0
-              ],
-              [
-                96,
-                20
-              ],
-              [
-                10,
-                20
-              ]
+              [10, 0],
+              [96, 0],
+              [96, 20],
+              [10, 20]
             ]
           },
           {
@@ -82,30 +58,12 @@
             "zone": "joint",
             "label": "Khu nối hai cánh",
             "polygon": [
-              [
-                0,
-                20
-              ],
-              [
-                10,
-                20
-              ],
-              [
-                10,
-                0
-              ],
-              [
-                8.08,
-                0
-              ],
-              [
-                6.7,
-                -1.33
-              ],
-              [
-                -7.19,
-                13.05
-              ]
+              [0, 20],
+              [10, 20],
+              [10, 0],
+              [8.08, 0],
+              [6.7, -1.33],
+              [-7.19, 13.05]
             ]
           },
           {
@@ -113,22 +71,10 @@
             "zone": "wing_short",
             "label": "Cánh ngắn",
             "polygon": [
-              [
-                -7.19,
-                13.05
-              ],
-              [
-                -44.6,
-                -23.07
-              ],
-              [
-                -30.71,
-                -37.46
-              ],
-              [
-                6.7,
-                -1.33
-              ]
+              [-7.19, 13.05],
+              [-44.6, -23.07],
+              [-30.71, -37.46],
+              [6.7, -1.33]
             ]
           },
           {
@@ -136,22 +82,10 @@
             "zone": "office_block",
             "label": "Khối văn phòng nhô ra",
             "polygon": [
-              [
-                32.5,
-                -13.5
-              ],
-              [
-                65,
-                -13.5
-              ],
-              [
-                65,
-                0
-              ],
-              [
-                32.5,
-                0
-              ]
+              [32.5, -13.5],
+              [65, -13.5],
+              [65, 0],
+              [32.5, 0]
             ]
           }
         ]
@@ -160,14 +94,8 @@
         {
           "entrance_id": "A-MAIN",
           "name": "Lối vào chính",
-          "point": [
-            48.75,
-            -13.5
-          ],
-          "direction": [
-            0,
-            -1
-          ]
+          "point": [48.75, -13.5],
+          "direction": [0, -1]
         }
       ],
       "floors": [
@@ -176,15 +104,10 @@
           "level": 1,
           "name": "Tầng 1",
           "plan_status": "simulated",
-          "parts": [
-            "A-WING-LONG",
-            "A-JOINT",
-            "A-WING-SHORT",
-            "A-OFFICE"
-          ],
+          "parts": ["A-WING-LONG", "A-JOINT", "A-WING-SHORT", "A-OFFICE"],
           "rooms": [
             {
-              "room_id": "A101",
+              "room_id": "1",
               "code": "A101",
               "name": "Phòng 101",
               "building_id": "A",
@@ -193,35 +116,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "101"
-              ],
+              "aliases": ["101"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    74.5,
-                    0
-                  ],
-                  [
-                    96,
-                    0
-                  ],
-                  [
-                    96,
-                    20
-                  ],
-                  [
-                    74.5,
-                    20
-                  ]
+                  [74.5, 0],
+                  [96, 0],
+                  [96, 20],
+                  [74.5, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A102",
+              "room_id": "2",
               "code": "A102",
               "name": "Phòng 102",
               "building_id": "A",
@@ -230,35 +139,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "102"
-              ],
+              "aliases": ["102"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    53,
-                    0
-                  ],
-                  [
-                    74.5,
-                    0
-                  ],
-                  [
-                    74.5,
-                    20
-                  ],
-                  [
-                    53,
-                    20
-                  ]
+                  [53, 0],
+                  [74.5, 0],
+                  [74.5, 20],
+                  [53, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F1-CT-CHINH",
+              "room_id": "3",
               "code": null,
               "name": "Cầu thang chính",
               "building_id": "A",
@@ -272,28 +167,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    45,
-                    0
-                  ],
-                  [
-                    53,
-                    0
-                  ],
-                  [
-                    53,
-                    20
-                  ],
-                  [
-                    45,
-                    20
-                  ]
+                  [45, 0],
+                  [53, 0],
+                  [53, 20],
+                  [45, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A103",
+              "room_id": "4",
               "code": "A103",
               "name": "Phòng 103",
               "building_id": "A",
@@ -302,35 +185,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "103"
-              ],
+              "aliases": ["103"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    31,
-                    0
-                  ],
-                  [
-                    45,
-                    0
-                  ],
-                  [
-                    45,
-                    20
-                  ],
-                  [
-                    31,
-                    20
-                  ]
+                  [31, 0],
+                  [45, 0],
+                  [45, 20],
+                  [31, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F1-STUDIO",
+              "room_id": "5",
               "code": null,
               "name": "Studio",
               "building_id": "A",
@@ -344,28 +213,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    17,
-                    0
-                  ],
-                  [
-                    31,
-                    0
-                  ],
-                  [
-                    31,
-                    20
-                  ],
-                  [
-                    17,
-                    20
-                  ]
+                  [17, 0],
+                  [31, 0],
+                  [31, 20],
+                  [17, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F1-WC",
+              "room_id": "6",
               "code": null,
               "name": "Nhà vệ sinh",
               "building_id": "A",
@@ -379,28 +236,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    10,
-                    0
-                  ],
-                  [
-                    17,
-                    0
-                  ],
-                  [
-                    17,
-                    20
-                  ],
-                  [
-                    10,
-                    20
-                  ]
+                  [10, 0],
+                  [17, 0],
+                  [17, 20],
+                  [10, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F1-CT-PHU",
+              "room_id": "7",
               "code": null,
               "name": "Cầu thang phụ",
               "building_id": "A",
@@ -414,36 +259,18 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    0,
-                    20
-                  ],
-                  [
-                    10,
-                    20
-                  ],
-                  [
-                    10,
-                    0
-                  ],
-                  [
-                    8.08,
-                    0
-                  ],
-                  [
-                    6.7,
-                    -1.33
-                  ],
-                  [
-                    -7.19,
-                    13.05
-                  ]
+                  [0, 20],
+                  [10, 20],
+                  [10, 0],
+                  [8.08, 0],
+                  [6.7, -1.33],
+                  [-7.19, 13.05]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F1-HT1",
+              "room_id": "8",
               "code": null,
               "name": "Hội trường lớn 1",
               "building_id": "A",
@@ -452,35 +279,21 @@
               "zone": "wing_short",
               "unit": null,
               "note": null,
-              "aliases": [
-                "HT1"
-              ],
+              "aliases": ["HT1"],
               "short_name": "Hội trường 1",
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    -7.19,
-                    13.05
-                  ],
-                  [
-                    -25.9,
-                    -5.01
-                  ],
-                  [
-                    -12,
-                    -19.39
-                  ],
-                  [
-                    6.7,
-                    -1.33
-                  ]
+                  [-7.19, 13.05],
+                  [-25.9, -5.01],
+                  [-12, -19.39],
+                  [6.7, -1.33]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F1-HT2",
+              "room_id": "9",
               "code": null,
               "name": "Hội trường lớn 2",
               "building_id": "A",
@@ -489,35 +302,21 @@
               "zone": "wing_short",
               "unit": null,
               "note": null,
-              "aliases": [
-                "HT2"
-              ],
+              "aliases": ["HT2"],
               "short_name": "Hội trường 2",
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    -25.9,
-                    -5.01
-                  ],
-                  [
-                    -44.6,
-                    -23.07
-                  ],
-                  [
-                    -30.71,
-                    -37.46
-                  ],
-                  [
-                    -12,
-                    -19.39
-                  ]
+                  [-25.9, -5.01],
+                  [-44.6, -23.07],
+                  [-30.71, -37.46],
+                  [-12, -19.39]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F1-VP-SANH",
+              "room_id": "10",
               "code": null,
               "name": "Sảnh",
               "building_id": "A",
@@ -531,28 +330,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    32.5,
-                    -13.5
-                  ],
-                  [
-                    52,
-                    -13.5
-                  ],
-                  [
-                    52,
-                    0
-                  ],
-                  [
-                    32.5,
-                    0
-                  ]
+                  [32.5, -13.5],
+                  [52, -13.5],
+                  [52, 0],
+                  [32.5, 0]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F1-VP-CT",
+              "room_id": "11",
               "code": null,
               "name": "Cầu thang (khối văn phòng)",
               "building_id": "A",
@@ -566,22 +353,10 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    52,
-                    -13.5
-                  ],
-                  [
-                    65,
-                    -13.5
-                  ],
-                  [
-                    65,
-                    0
-                  ],
-                  [
-                    52,
-                    0
-                  ]
+                  [52, -13.5],
+                  [65, -13.5],
+                  [65, 0],
+                  [52, 0]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
@@ -594,15 +369,10 @@
           "level": 2,
           "name": "Tầng 2",
           "plan_status": "simulated",
-          "parts": [
-            "A-WING-LONG",
-            "A-JOINT",
-            "A-WING-SHORT",
-            "A-OFFICE"
-          ],
+          "parts": ["A-WING-LONG", "A-JOINT", "A-WING-SHORT", "A-OFFICE"],
           "rooms": [
             {
-              "room_id": "A201",
+              "room_id": "12",
               "code": "A201",
               "name": "Phòng 201 – Phòng máy",
               "building_id": "A",
@@ -611,36 +381,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": null,
-              "aliases": [
-                "X01",
-                "201"
-              ],
+              "aliases": ["X01", "201"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    74.5,
-                    0
-                  ],
-                  [
-                    96,
-                    0
-                  ],
-                  [
-                    96,
-                    20
-                  ],
-                  [
-                    74.5,
-                    20
-                  ]
+                  [74.5, 0],
+                  [96, 0],
+                  [96, 20],
+                  [74.5, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A202",
+              "room_id": "13",
               "code": "A202",
               "name": "Phòng 202 – Phòng máy",
               "building_id": "A",
@@ -649,36 +404,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": null,
-              "aliases": [
-                "X02",
-                "202"
-              ],
+              "aliases": ["X02", "202"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    53,
-                    0
-                  ],
-                  [
-                    74.5,
-                    0
-                  ],
-                  [
-                    74.5,
-                    20
-                  ],
-                  [
-                    53,
-                    20
-                  ]
+                  [53, 0],
+                  [74.5, 0],
+                  [74.5, 20],
+                  [53, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F2-CT-CHINH",
+              "room_id": "14",
               "code": null,
               "name": "Cầu thang chính",
               "building_id": "A",
@@ -692,28 +432,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    45,
-                    0
-                  ],
-                  [
-                    53,
-                    0
-                  ],
-                  [
-                    53,
-                    20
-                  ],
-                  [
-                    45,
-                    20
-                  ]
+                  [45, 0],
+                  [53, 0],
+                  [53, 20],
+                  [45, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A203",
+              "room_id": "15",
               "code": "A203",
               "name": "Phòng 203",
               "building_id": "A",
@@ -722,36 +450,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X03",
-                "203"
-              ],
+              "aliases": ["X03", "203"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    31,
-                    0
-                  ],
-                  [
-                    45,
-                    0
-                  ],
-                  [
-                    45,
-                    20
-                  ],
-                  [
-                    31,
-                    20
-                  ]
+                  [31, 0],
+                  [45, 0],
+                  [45, 20],
+                  [31, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A204",
+              "room_id": "16",
               "code": "A204",
               "name": "Phòng 204",
               "building_id": "A",
@@ -760,36 +473,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X04",
-                "204"
-              ],
+              "aliases": ["X04", "204"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    17,
-                    0
-                  ],
-                  [
-                    31,
-                    0
-                  ],
-                  [
-                    31,
-                    20
-                  ],
-                  [
-                    17,
-                    20
-                  ]
+                  [17, 0],
+                  [31, 0],
+                  [31, 20],
+                  [17, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F2-WC",
+              "room_id": "17",
               "code": null,
               "name": "Nhà vệ sinh",
               "building_id": "A",
@@ -803,28 +501,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    10,
-                    0
-                  ],
-                  [
-                    17,
-                    0
-                  ],
-                  [
-                    17,
-                    20
-                  ],
-                  [
-                    10,
-                    20
-                  ]
+                  [10, 0],
+                  [17, 0],
+                  [17, 20],
+                  [10, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F2-CT-PHU",
+              "room_id": "18",
               "code": null,
               "name": "Cầu thang phụ",
               "building_id": "A",
@@ -838,36 +524,18 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    0,
-                    20
-                  ],
-                  [
-                    10,
-                    20
-                  ],
-                  [
-                    10,
-                    0
-                  ],
-                  [
-                    8.08,
-                    0
-                  ],
-                  [
-                    6.7,
-                    -1.33
-                  ],
-                  [
-                    -7.19,
-                    13.05
-                  ]
+                  [0, 20],
+                  [10, 20],
+                  [10, 0],
+                  [8.08, 0],
+                  [6.7, -1.33],
+                  [-7.19, 13.05]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A205",
+              "room_id": "19",
               "code": "A205",
               "name": "Phòng 205",
               "building_id": "A",
@@ -876,36 +544,21 @@
               "zone": "wing_short",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X05",
-                "205"
-              ],
+              "aliases": ["X05", "205"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    -7.19,
-                    13.05
-                  ],
-                  [
-                    -19.66,
-                    1.01
-                  ],
-                  [
-                    -5.77,
-                    -13.37
-                  ],
-                  [
-                    6.7,
-                    -1.33
-                  ]
+                  [-7.19, 13.05],
+                  [-19.66, 1.01],
+                  [-5.77, -13.37],
+                  [6.7, -1.33]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A206",
+              "room_id": "20",
               "code": "A206",
               "name": "Phòng 206",
               "building_id": "A",
@@ -914,36 +567,21 @@
               "zone": "wing_short",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X06",
-                "206"
-              ],
+              "aliases": ["X06", "206"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    -19.66,
-                    1.01
-                  ],
-                  [
-                    -32.13,
-                    -11.03
-                  ],
-                  [
-                    -18.24,
-                    -25.42
-                  ],
-                  [
-                    -5.77,
-                    -13.37
-                  ]
+                  [-19.66, 1.01],
+                  [-32.13, -11.03],
+                  [-18.24, -25.42],
+                  [-5.77, -13.37]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A207",
+              "room_id": "21",
               "code": "A207",
               "name": "Phòng 207",
               "building_id": "A",
@@ -952,36 +590,21 @@
               "zone": "wing_short",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X07",
-                "207"
-              ],
+              "aliases": ["X07", "207"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    -32.13,
-                    -11.03
-                  ],
-                  [
-                    -44.6,
-                    -23.07
-                  ],
-                  [
-                    -30.71,
-                    -37.46
-                  ],
-                  [
-                    -18.24,
-                    -25.42
-                  ]
+                  [-32.13, -11.03],
+                  [-44.6, -23.07],
+                  [-30.71, -37.46],
+                  [-18.24, -25.42]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F2-VP-01",
+              "room_id": "22",
               "code": null,
               "name": "Văn phòng nghỉ giảng viên",
               "building_id": "A",
@@ -995,28 +618,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    32.5,
-                    -13.5
-                  ],
-                  [
-                    43.33,
-                    -13.5
-                  ],
-                  [
-                    43.33,
-                    0
-                  ],
-                  [
-                    32.5,
-                    0
-                  ]
+                  [32.5, -13.5],
+                  [43.33, -13.5],
+                  [43.33, 0],
+                  [32.5, 0]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F2-VP-02",
+              "room_id": "23",
               "code": null,
               "name": "Văn phòng Khoa Cơ điện tử (1)",
               "building_id": "A",
@@ -1030,28 +641,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    43.33,
-                    -13.5
-                  ],
-                  [
-                    54.17,
-                    -13.5
-                  ],
-                  [
-                    54.17,
-                    0
-                  ],
-                  [
-                    43.33,
-                    0
-                  ]
+                  [43.33, -13.5],
+                  [54.17, -13.5],
+                  [54.17, 0],
+                  [43.33, 0]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F2-VP-03",
+              "room_id": "24",
               "code": null,
               "name": "Văn phòng Khoa Cơ điện tử (2)",
               "building_id": "A",
@@ -1065,22 +664,10 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    54.17,
-                    -13.5
-                  ],
-                  [
-                    65,
-                    -13.5
-                  ],
-                  [
-                    65,
-                    0
-                  ],
-                  [
-                    54.17,
-                    0
-                  ]
+                  [54.17, -13.5],
+                  [65, -13.5],
+                  [65, 0],
+                  [54.17, 0]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
@@ -1093,15 +680,10 @@
           "level": 3,
           "name": "Tầng 3",
           "plan_status": "simulated",
-          "parts": [
-            "A-WING-LONG",
-            "A-JOINT",
-            "A-WING-SHORT",
-            "A-OFFICE"
-          ],
+          "parts": ["A-WING-LONG", "A-JOINT", "A-WING-SHORT", "A-OFFICE"],
           "rooms": [
             {
-              "room_id": "A301",
+              "room_id": "25",
               "code": "A301",
               "name": "Phòng 301 – Phòng máy",
               "building_id": "A",
@@ -1110,36 +692,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": null,
-              "aliases": [
-                "X01",
-                "301"
-              ],
+              "aliases": ["X01", "301"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    74.5,
-                    0
-                  ],
-                  [
-                    96,
-                    0
-                  ],
-                  [
-                    96,
-                    20
-                  ],
-                  [
-                    74.5,
-                    20
-                  ]
+                  [74.5, 0],
+                  [96, 0],
+                  [96, 20],
+                  [74.5, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A302",
+              "room_id": "26",
               "code": "A302",
               "name": "Phòng 302 – Phòng máy",
               "building_id": "A",
@@ -1148,36 +715,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": null,
-              "aliases": [
-                "X02",
-                "302"
-              ],
+              "aliases": ["X02", "302"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    53,
-                    0
-                  ],
-                  [
-                    74.5,
-                    0
-                  ],
-                  [
-                    74.5,
-                    20
-                  ],
-                  [
-                    53,
-                    20
-                  ]
+                  [53, 0],
+                  [74.5, 0],
+                  [74.5, 20],
+                  [53, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F3-CT-CHINH",
+              "room_id": "27",
               "code": null,
               "name": "Cầu thang chính",
               "building_id": "A",
@@ -1191,28 +743,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    45,
-                    0
-                  ],
-                  [
-                    53,
-                    0
-                  ],
-                  [
-                    53,
-                    20
-                  ],
-                  [
-                    45,
-                    20
-                  ]
+                  [45, 0],
+                  [53, 0],
+                  [53, 20],
+                  [45, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A303",
+              "room_id": "28",
               "code": "A303",
               "name": "Phòng 303",
               "building_id": "A",
@@ -1221,36 +761,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X03",
-                "303"
-              ],
+              "aliases": ["X03", "303"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    31,
-                    0
-                  ],
-                  [
-                    45,
-                    0
-                  ],
-                  [
-                    45,
-                    20
-                  ],
-                  [
-                    31,
-                    20
-                  ]
+                  [31, 0],
+                  [45, 0],
+                  [45, 20],
+                  [31, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A304",
+              "room_id": "29",
               "code": "A304",
               "name": "Phòng 304",
               "building_id": "A",
@@ -1259,36 +784,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X04",
-                "304"
-              ],
+              "aliases": ["X04", "304"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    17,
-                    0
-                  ],
-                  [
-                    31,
-                    0
-                  ],
-                  [
-                    31,
-                    20
-                  ],
-                  [
-                    17,
-                    20
-                  ]
+                  [17, 0],
+                  [31, 0],
+                  [31, 20],
+                  [17, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F3-WC",
+              "room_id": "30",
               "code": null,
               "name": "Nhà vệ sinh",
               "building_id": "A",
@@ -1302,28 +812,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    10,
-                    0
-                  ],
-                  [
-                    17,
-                    0
-                  ],
-                  [
-                    17,
-                    20
-                  ],
-                  [
-                    10,
-                    20
-                  ]
+                  [10, 0],
+                  [17, 0],
+                  [17, 20],
+                  [10, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F3-CT-PHU",
+              "room_id": "31",
               "code": null,
               "name": "Cầu thang phụ",
               "building_id": "A",
@@ -1337,36 +835,18 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    0,
-                    20
-                  ],
-                  [
-                    10,
-                    20
-                  ],
-                  [
-                    10,
-                    0
-                  ],
-                  [
-                    8.08,
-                    0
-                  ],
-                  [
-                    6.7,
-                    -1.33
-                  ],
-                  [
-                    -7.19,
-                    13.05
-                  ]
+                  [0, 20],
+                  [10, 20],
+                  [10, 0],
+                  [8.08, 0],
+                  [6.7, -1.33],
+                  [-7.19, 13.05]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A305",
+              "room_id": "32",
               "code": "A305",
               "name": "Phòng 305",
               "building_id": "A",
@@ -1375,36 +855,21 @@
               "zone": "wing_short",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X05",
-                "305"
-              ],
+              "aliases": ["X05", "305"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    -7.19,
-                    13.05
-                  ],
-                  [
-                    -19.66,
-                    1.01
-                  ],
-                  [
-                    -5.77,
-                    -13.37
-                  ],
-                  [
-                    6.7,
-                    -1.33
-                  ]
+                  [-7.19, 13.05],
+                  [-19.66, 1.01],
+                  [-5.77, -13.37],
+                  [6.7, -1.33]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A306",
+              "room_id": "33",
               "code": "A306",
               "name": "Phòng 306",
               "building_id": "A",
@@ -1413,36 +878,21 @@
               "zone": "wing_short",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X06",
-                "306"
-              ],
+              "aliases": ["X06", "306"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    -19.66,
-                    1.01
-                  ],
-                  [
-                    -32.13,
-                    -11.03
-                  ],
-                  [
-                    -18.24,
-                    -25.42
-                  ],
-                  [
-                    -5.77,
-                    -13.37
-                  ]
+                  [-19.66, 1.01],
+                  [-32.13, -11.03],
+                  [-18.24, -25.42],
+                  [-5.77, -13.37]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A307",
+              "room_id": "34",
               "code": "A307",
               "name": "Phòng 307",
               "building_id": "A",
@@ -1451,36 +901,21 @@
               "zone": "wing_short",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X07",
-                "307"
-              ],
+              "aliases": ["X07", "307"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    -32.13,
-                    -11.03
-                  ],
-                  [
-                    -44.6,
-                    -23.07
-                  ],
-                  [
-                    -30.71,
-                    -37.46
-                  ],
-                  [
-                    -18.24,
-                    -25.42
-                  ]
+                  [-32.13, -11.03],
+                  [-44.6, -23.07],
+                  [-30.71, -37.46],
+                  [-18.24, -25.42]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F3-VP-01",
+              "room_id": "35",
               "code": null,
               "name": "Văn phòng Khoa Kiến trúc (1)",
               "building_id": "A",
@@ -1494,28 +929,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    32.5,
-                    -13.5
-                  ],
-                  [
-                    43.33,
-                    -13.5
-                  ],
-                  [
-                    43.33,
-                    0
-                  ],
-                  [
-                    32.5,
-                    0
-                  ]
+                  [32.5, -13.5],
+                  [43.33, -13.5],
+                  [43.33, 0],
+                  [32.5, 0]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F3-VP-02",
+              "room_id": "36",
               "code": null,
               "name": "Văn phòng Khoa Kiến trúc (2)",
               "building_id": "A",
@@ -1529,28 +952,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    43.33,
-                    -13.5
-                  ],
-                  [
-                    54.17,
-                    -13.5
-                  ],
-                  [
-                    54.17,
-                    0
-                  ],
-                  [
-                    43.33,
-                    0
-                  ]
+                  [43.33, -13.5],
+                  [54.17, -13.5],
+                  [54.17, 0],
+                  [43.33, 0]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F3-VP-03",
+              "room_id": "37",
               "code": null,
               "name": "Văn phòng Khoa Kiến trúc (3)",
               "building_id": "A",
@@ -1564,22 +975,10 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    54.17,
-                    -13.5
-                  ],
-                  [
-                    65,
-                    -13.5
-                  ],
-                  [
-                    65,
-                    0
-                  ],
-                  [
-                    54.17,
-                    0
-                  ]
+                  [54.17, -13.5],
+                  [65, -13.5],
+                  [65, 0],
+                  [54.17, 0]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
@@ -1592,15 +991,10 @@
           "level": 4,
           "name": "Tầng 4",
           "plan_status": "simulated",
-          "parts": [
-            "A-WING-LONG",
-            "A-JOINT",
-            "A-WING-SHORT",
-            "A-OFFICE"
-          ],
+          "parts": ["A-WING-LONG", "A-JOINT", "A-WING-SHORT", "A-OFFICE"],
           "rooms": [
             {
-              "room_id": "A401",
+              "room_id": "38",
               "code": "A401",
               "name": "Phòng 401 – Phòng máy",
               "building_id": "A",
@@ -1609,36 +1003,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": null,
-              "aliases": [
-                "X01",
-                "401"
-              ],
+              "aliases": ["X01", "401"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    74.5,
-                    0
-                  ],
-                  [
-                    96,
-                    0
-                  ],
-                  [
-                    96,
-                    20
-                  ],
-                  [
-                    74.5,
-                    20
-                  ]
+                  [74.5, 0],
+                  [96, 0],
+                  [96, 20],
+                  [74.5, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A402",
+              "room_id": "39",
               "code": "A402",
               "name": "Phòng 402 – Phòng máy",
               "building_id": "A",
@@ -1647,36 +1026,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": null,
-              "aliases": [
-                "X02",
-                "402"
-              ],
+              "aliases": ["X02", "402"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    53,
-                    0
-                  ],
-                  [
-                    74.5,
-                    0
-                  ],
-                  [
-                    74.5,
-                    20
-                  ],
-                  [
-                    53,
-                    20
-                  ]
+                  [53, 0],
+                  [74.5, 0],
+                  [74.5, 20],
+                  [53, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F4-CT-CHINH",
+              "room_id": "40",
               "code": null,
               "name": "Cầu thang chính",
               "building_id": "A",
@@ -1690,28 +1054,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    45,
-                    0
-                  ],
-                  [
-                    53,
-                    0
-                  ],
-                  [
-                    53,
-                    20
-                  ],
-                  [
-                    45,
-                    20
-                  ]
+                  [45, 0],
+                  [53, 0],
+                  [53, 20],
+                  [45, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A403",
+              "room_id": "41",
               "code": "A403",
               "name": "Phòng 403",
               "building_id": "A",
@@ -1720,36 +1072,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X03",
-                "403"
-              ],
+              "aliases": ["X03", "403"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    31,
-                    0
-                  ],
-                  [
-                    45,
-                    0
-                  ],
-                  [
-                    45,
-                    20
-                  ],
-                  [
-                    31,
-                    20
-                  ]
+                  [31, 0],
+                  [45, 0],
+                  [45, 20],
+                  [31, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A404",
+              "room_id": "42",
               "code": "A404",
               "name": "Phòng 404",
               "building_id": "A",
@@ -1758,36 +1095,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X04",
-                "404"
-              ],
+              "aliases": ["X04", "404"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    17,
-                    0
-                  ],
-                  [
-                    31,
-                    0
-                  ],
-                  [
-                    31,
-                    20
-                  ],
-                  [
-                    17,
-                    20
-                  ]
+                  [17, 0],
+                  [31, 0],
+                  [31, 20],
+                  [17, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F4-WC",
+              "room_id": "43",
               "code": null,
               "name": "Nhà vệ sinh",
               "building_id": "A",
@@ -1801,28 +1123,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    10,
-                    0
-                  ],
-                  [
-                    17,
-                    0
-                  ],
-                  [
-                    17,
-                    20
-                  ],
-                  [
-                    10,
-                    20
-                  ]
+                  [10, 0],
+                  [17, 0],
+                  [17, 20],
+                  [10, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F4-CT-PHU",
+              "room_id": "44",
               "code": null,
               "name": "Cầu thang phụ",
               "building_id": "A",
@@ -1836,36 +1146,18 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    0,
-                    20
-                  ],
-                  [
-                    10,
-                    20
-                  ],
-                  [
-                    10,
-                    0
-                  ],
-                  [
-                    8.08,
-                    0
-                  ],
-                  [
-                    6.7,
-                    -1.33
-                  ],
-                  [
-                    -7.19,
-                    13.05
-                  ]
+                  [0, 20],
+                  [10, 20],
+                  [10, 0],
+                  [8.08, 0],
+                  [6.7, -1.33],
+                  [-7.19, 13.05]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A405",
+              "room_id": "45",
               "code": "A405",
               "name": "Phòng 405",
               "building_id": "A",
@@ -1874,36 +1166,21 @@
               "zone": "wing_short",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X05",
-                "405"
-              ],
+              "aliases": ["X05", "405"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    -7.19,
-                    13.05
-                  ],
-                  [
-                    -19.66,
-                    1.01
-                  ],
-                  [
-                    -5.77,
-                    -13.37
-                  ],
-                  [
-                    6.7,
-                    -1.33
-                  ]
+                  [-7.19, 13.05],
+                  [-19.66, 1.01],
+                  [-5.77, -13.37],
+                  [6.7, -1.33]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A406",
+              "room_id": "46",
               "code": "A406",
               "name": "Phòng 406",
               "building_id": "A",
@@ -1912,36 +1189,21 @@
               "zone": "wing_short",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X06",
-                "406"
-              ],
+              "aliases": ["X06", "406"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    -19.66,
-                    1.01
-                  ],
-                  [
-                    -32.13,
-                    -11.03
-                  ],
-                  [
-                    -18.24,
-                    -25.42
-                  ],
-                  [
-                    -5.77,
-                    -13.37
-                  ]
+                  [-19.66, 1.01],
+                  [-32.13, -11.03],
+                  [-18.24, -25.42],
+                  [-5.77, -13.37]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A407",
+              "room_id": "47",
               "code": "A407",
               "name": "Phòng 407",
               "building_id": "A",
@@ -1950,36 +1212,21 @@
               "zone": "wing_short",
               "unit": null,
               "note": "Chưa có thông tin công năng.",
-              "aliases": [
-                "X07",
-                "407"
-              ],
+              "aliases": ["X07", "407"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    -32.13,
-                    -11.03
-                  ],
-                  [
-                    -44.6,
-                    -23.07
-                  ],
-                  [
-                    -30.71,
-                    -37.46
-                  ],
-                  [
-                    -18.24,
-                    -25.42
-                  ]
+                  [-32.13, -11.03],
+                  [-44.6, -23.07],
+                  [-30.71, -37.46],
+                  [-18.24, -25.42]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F4-VP-01",
+              "room_id": "48",
               "code": null,
               "name": "Văn phòng Khoa Công nghệ số và Truyền thông (1)",
               "building_id": "A",
@@ -1993,28 +1240,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    32.5,
-                    -13.5
-                  ],
-                  [
-                    43.33,
-                    -13.5
-                  ],
-                  [
-                    43.33,
-                    0
-                  ],
-                  [
-                    32.5,
-                    0
-                  ]
+                  [32.5, -13.5],
+                  [43.33, -13.5],
+                  [43.33, 0],
+                  [32.5, 0]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F4-VP-02",
+              "room_id": "49",
               "code": null,
               "name": "Văn phòng Khoa Công nghệ số và Truyền thông (2)",
               "building_id": "A",
@@ -2028,28 +1263,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    43.33,
-                    -13.5
-                  ],
-                  [
-                    54.17,
-                    -13.5
-                  ],
-                  [
-                    54.17,
-                    0
-                  ],
-                  [
-                    43.33,
-                    0
-                  ]
+                  [43.33, -13.5],
+                  [54.17, -13.5],
+                  [54.17, 0],
+                  [43.33, 0]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F4-VP-03",
+              "room_id": "50",
               "code": null,
               "name": "Văn phòng Khoa Công nghệ số và Truyền thông (3)",
               "building_id": "A",
@@ -2063,22 +1286,10 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    54.17,
-                    -13.5
-                  ],
-                  [
-                    65,
-                    -13.5
-                  ],
-                  [
-                    65,
-                    0
-                  ],
-                  [
-                    54.17,
-                    0
-                  ]
+                  [54.17, -13.5],
+                  [65, -13.5],
+                  [65, 0],
+                  [54.17, 0]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
@@ -2090,17 +1301,220 @@
           "floor_id": "A-F5",
           "level": 5,
           "name": "Tầng 5",
-          "plan_status": "no_data",
-          "plan_note": "Chưa có dữ liệu mặt bằng khối chính tầng 5. Chỉ có dữ liệu khối văn phòng.",
-          "parts": [
-            "A-WING-LONG",
-            "A-JOINT",
-            "A-WING-SHORT",
-            "A-OFFICE"
-          ],
+          "plan_status": "simulated",
+          "parts": ["A-WING-LONG", "A-JOINT", "A-WING-SHORT", "A-OFFICE"],
           "rooms": [
             {
-              "room_id": "A-F5-VP-CNTT",
+              "room_id": "51",
+              "code": "A501",
+              "name": "Phòng 501",
+              "building_id": "A",
+              "floor_id": "A-F5",
+              "room_type": "unspecified",
+              "zone": "wing_long",
+              "unit": null,
+              "note": "Chưa có thông tin công năng.",
+              "aliases": ["X01", "501"],
+              "short_name": null,
+              "geometry": {
+                "type": "polygon",
+                "points": [
+                  [74.5, 0],
+                  [96, 0],
+                  [96, 20],
+                  [74.5, 20]
+                ],
+                "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
+              }
+            },
+            {
+              "room_id": "52",
+              "code": "A502",
+              "name": "Phòng 502",
+              "building_id": "A",
+              "floor_id": "A-F5",
+              "room_type": "unspecified",
+              "zone": "wing_long",
+              "unit": null,
+              "note": "Chưa có thông tin công năng.",
+              "aliases": ["X02", "502"],
+              "short_name": null,
+              "geometry": {
+                "type": "polygon",
+                "points": [
+                  [53, 0],
+                  [74.5, 0],
+                  [74.5, 20],
+                  [53, 20]
+                ],
+                "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
+              }
+            },
+            {
+              "room_id": "53",
+              "code": null,
+              "name": "Cầu thang chính",
+              "building_id": "A",
+              "floor_id": "A-F5",
+              "room_type": "staircase",
+              "zone": "wing_long",
+              "unit": null,
+              "note": null,
+              "aliases": [],
+              "short_name": "CT chính",
+              "geometry": {
+                "type": "polygon",
+                "points": [
+                  [45, 0],
+                  [53, 0],
+                  [53, 20],
+                  [45, 20]
+                ],
+                "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
+              }
+            },
+            {
+              "room_id": "54",
+              "code": "A503",
+              "name": "Phòng 503",
+              "building_id": "A",
+              "floor_id": "A-F5",
+              "room_type": "unspecified",
+              "zone": "wing_long",
+              "unit": null,
+              "note": "Chưa có thông tin công năng.",
+              "aliases": ["X03", "503"],
+              "short_name": null,
+              "geometry": {
+                "type": "polygon",
+                "points": [
+                  [33.33, 0],
+                  [45, 0],
+                  [45, 20],
+                  [33.33, 20]
+                ],
+                "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
+              }
+            },
+            {
+              "room_id": "55",
+              "code": "A504",
+              "name": "Phòng 504",
+              "building_id": "A",
+              "floor_id": "A-F5",
+              "room_type": "unspecified",
+              "zone": "wing_long",
+              "unit": null,
+              "note": "Chưa có thông tin công năng.",
+              "aliases": ["X04", "504"],
+              "short_name": null,
+              "geometry": {
+                "type": "polygon",
+                "points": [
+                  [21.67, 0],
+                  [33.33, 0],
+                  [33.33, 20],
+                  [21.67, 20]
+                ],
+                "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
+              }
+            },
+            {
+              "room_id": "56",
+              "code": "A505",
+              "name": "Phòng 505",
+              "building_id": "A",
+              "floor_id": "A-F5",
+              "room_type": "unspecified",
+              "zone": "wing_long",
+              "unit": null,
+              "note": "Chưa có thông tin công năng.",
+              "aliases": ["X05", "505"],
+              "short_name": null,
+              "geometry": {
+                "type": "polygon",
+                "points": [
+                  [10, 0],
+                  [21.67, 0],
+                  [21.67, 20],
+                  [10, 20]
+                ],
+                "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
+              }
+            },
+            {
+              "room_id": "57",
+              "code": null,
+              "name": "Cầu thang phụ",
+              "building_id": "A",
+              "floor_id": "A-F5",
+              "room_type": "staircase",
+              "zone": "joint",
+              "unit": null,
+              "note": null,
+              "aliases": [],
+              "short_name": "CT phụ",
+              "geometry": {
+                "type": "polygon",
+                "points": [
+                  [0, 20],
+                  [10, 20],
+                  [10, 0],
+                  [8.08, 0],
+                  [6.7, -1.33],
+                  [-7.19, 13.05]
+                ],
+                "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
+              }
+            },
+            {
+              "room_id": "58",
+              "code": "A506",
+              "name": "Phòng 506",
+              "building_id": "A",
+              "floor_id": "A-F5",
+              "room_type": "unspecified",
+              "zone": "wing_short",
+              "unit": null,
+              "note": "Chưa có thông tin công năng.",
+              "aliases": ["X06", "506"],
+              "short_name": null,
+              "geometry": {
+                "type": "polygon",
+                "points": [
+                  [-7.19, 13.05],
+                  [-25.9, -5.01],
+                  [-12, -19.39],
+                  [6.7, -1.33]
+                ],
+                "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
+              }
+            },
+            {
+              "room_id": "59",
+              "code": "A507",
+              "name": "Phòng 507",
+              "building_id": "A",
+              "floor_id": "A-F5",
+              "room_type": "unspecified",
+              "zone": "wing_short",
+              "unit": null,
+              "note": "Chưa có thông tin công năng.",
+              "aliases": ["X07", "507"],
+              "short_name": null,
+              "geometry": {
+                "type": "polygon",
+                "points": [
+                  [-25.9, -5.01],
+                  [-44.6, -23.07],
+                  [-30.71, -37.46],
+                  [-12, -19.39]
+                ],
+                "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
+              }
+            },
+            {
+              "room_id": "60",
               "code": null,
               "name": "Phòng CNTT – Trung tâm CNTT",
               "building_id": "A",
@@ -2109,123 +1523,21 @@
               "zone": "office_block",
               "unit": "Trung tâm CNTT",
               "note": "Thuộc Trung tâm CNTT (không phải Khoa CNTT, không thuộc Khoa Công nghệ số và Truyền thông).",
-              "aliases": [
-                "CNTT",
-                "Trung tam CNTT"
-              ],
+              "aliases": ["CNTT", "Trung tam CNTT"],
               "short_name": "Phòng CNTT · Trung tâm CNTT",
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    32.5,
-                    -13.5
-                  ],
-                  [
-                    65,
-                    -13.5
-                  ],
-                  [
-                    65,
-                    0
-                  ],
-                  [
-                    32.5,
-                    0
-                  ]
+                  [32.5, -13.5],
+                  [65, -13.5],
+                  [65, 0],
+                  [32.5, 0]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             }
           ],
-          "unmapped_areas": [
-            {
-              "area_id": "A-F5-NODATA-WING-LONG",
-              "zone": "wing_long",
-              "note": "Chưa có dữ liệu mặt bằng",
-              "geometry": {
-                "type": "polygon",
-                "points": [
-                  [
-                    10,
-                    0
-                  ],
-                  [
-                    96,
-                    0
-                  ],
-                  [
-                    96,
-                    20
-                  ],
-                  [
-                    10,
-                    20
-                  ]
-                ]
-              }
-            },
-            {
-              "area_id": "A-F5-NODATA-JOINT",
-              "zone": "joint",
-              "note": "Chưa có dữ liệu mặt bằng",
-              "geometry": {
-                "type": "polygon",
-                "points": [
-                  [
-                    0,
-                    20
-                  ],
-                  [
-                    10,
-                    20
-                  ],
-                  [
-                    10,
-                    0
-                  ],
-                  [
-                    8.08,
-                    0
-                  ],
-                  [
-                    6.7,
-                    -1.33
-                  ],
-                  [
-                    -7.19,
-                    13.05
-                  ]
-                ]
-              }
-            },
-            {
-              "area_id": "A-F5-NODATA-WING-SHORT",
-              "zone": "wing_short",
-              "note": "Chưa có dữ liệu mặt bằng",
-              "geometry": {
-                "type": "polygon",
-                "points": [
-                  [
-                    -7.19,
-                    13.05
-                  ],
-                  [
-                    -44.6,
-                    -23.07
-                  ],
-                  [
-                    -30.71,
-                    -37.46
-                  ],
-                  [
-                    6.7,
-                    -1.33
-                  ]
-                ]
-              }
-            }
-          ]
+          "unmapped_areas": []
         },
         {
           "floor_id": "A-F6",
@@ -2233,14 +1545,10 @@
           "name": "Tầng 6",
           "plan_status": "simulated",
           "plan_note": "Tầng 6 không có khối văn phòng nhô ra.",
-          "parts": [
-            "A-WING-LONG",
-            "A-JOINT",
-            "A-WING-SHORT"
-          ],
+          "parts": ["A-WING-LONG", "A-JOINT", "A-WING-SHORT"],
           "rooms": [
             {
-              "room_id": "A601",
+              "room_id": "61",
               "code": "A601",
               "name": "Phòng 601 (phòng lớn)",
               "building_id": "A",
@@ -2249,35 +1557,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": "Phòng lớn. Chưa có thông tin công năng chi tiết.",
-              "aliases": [
-                "601"
-              ],
+              "aliases": ["601"],
               "short_name": null,
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    53,
-                    0
-                  ],
-                  [
-                    96,
-                    0
-                  ],
-                  [
-                    96,
-                    20
-                  ],
-                  [
-                    53,
-                    20
-                  ]
+                  [53, 0],
+                  [96, 0],
+                  [96, 20],
+                  [53, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F6-CT-CHINH",
+              "room_id": "62",
               "code": null,
               "name": "Cầu thang chính",
               "building_id": "A",
@@ -2291,28 +1585,16 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    45,
-                    0
-                  ],
-                  [
-                    53,
-                    0
-                  ],
-                  [
-                    53,
-                    20
-                  ],
-                  [
-                    45,
-                    20
-                  ]
+                  [45, 0],
+                  [53, 0],
+                  [53, 20],
+                  [45, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F6-THU-VIEN",
+              "room_id": "63",
               "code": null,
               "name": "Thư viện",
               "building_id": "A",
@@ -2321,36 +1603,21 @@
               "zone": "wing_long",
               "unit": null,
               "note": null,
-              "aliases": [
-                "Thu vien",
-                "Library"
-              ],
+              "aliases": ["Thu vien", "Library"],
               "short_name": "Thư viện",
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    10,
-                    0
-                  ],
-                  [
-                    45,
-                    0
-                  ],
-                  [
-                    45,
-                    20
-                  ],
-                  [
-                    10,
-                    20
-                  ]
+                  [10, 0],
+                  [45, 0],
+                  [45, 20],
+                  [10, 20]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F6-CT-PHU",
+              "room_id": "64",
               "code": null,
               "name": "Cầu thang phụ",
               "building_id": "A",
@@ -2364,36 +1631,18 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    0,
-                    20
-                  ],
-                  [
-                    10,
-                    20
-                  ],
-                  [
-                    10,
-                    0
-                  ],
-                  [
-                    8.08,
-                    0
-                  ],
-                  [
-                    6.7,
-                    -1.33
-                  ],
-                  [
-                    -7.19,
-                    13.05
-                  ]
+                  [0, 20],
+                  [10, 20],
+                  [10, 0],
+                  [8.08, 0],
+                  [6.7, -1.33],
+                  [-7.19, 13.05]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
             },
             {
-              "room_id": "A-F6-KHO",
+              "room_id": "65",
               "code": null,
               "name": "Kho",
               "building_id": "A",
@@ -2407,22 +1656,10 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    -7.19,
-                    13.05
-                  ],
-                  [
-                    -18.7,
-                    1.94
-                  ],
-                  [
-                    -4.81,
-                    -12.45
-                  ],
-                  [
-                    6.7,
-                    -1.33
-                  ]
+                  [-7.19, 13.05],
+                  [-18.7, 1.94],
+                  [-4.81, -12.45],
+                  [6.7, -1.33]
                 ],
                 "note": "Vị trí và kích thước phòng là mô phỏng, chưa theo bản vẽ kỹ thuật."
               }
@@ -2436,22 +1673,10 @@
               "geometry": {
                 "type": "polygon",
                 "points": [
-                  [
-                    -18.7,
-                    1.94
-                  ],
-                  [
-                    -44.6,
-                    -23.07
-                  ],
-                  [
-                    -30.71,
-                    -37.46
-                  ],
-                  [
-                    -4.81,
-                    -12.45
-                  ]
+                  [-18.7, 1.94],
+                  [-44.6, -23.07],
+                  [-30.71, -37.46],
+                  [-4.81, -12.45]
                 ]
               }
             }
@@ -2483,22 +1708,10 @@
             "zone": "wing_long",
             "label": "Khối chính Tòa B",
             "polygon": [
-              [
-                34.27,
-                -4.33
-              ],
-              [
-                118.96,
-                10.6
-              ],
-              [
-                121.92,
-                -6.14
-              ],
-              [
-                37.22,
-                -21.07
-              ]
+              [34.27, -4.33],
+              [118.96, 10.6],
+              [121.92, -6.14],
+              [37.22, -21.07]
             ]
           },
           {
@@ -2506,22 +1719,10 @@
             "zone": "wing_short",
             "label": "Đầu Bắc (phía Cổng chính)",
             "polygon": [
-              [
-                32.88,
-                3.55
-              ],
-              [
-                48.64,
-                6.32
-              ],
-              [
-                50.03,
-                -1.55
-              ],
-              [
-                34.27,
-                -4.33
-              ]
+              [32.88, 3.55],
+              [48.64, 6.32],
+              [50.03, -1.55],
+              [34.27, -4.33]
             ]
           },
           {
@@ -2529,22 +1730,10 @@
             "zone": "wing_short",
             "label": "Đầu Nam",
             "polygon": [
-              [
-                102.22,
-                -9.61
-              ],
-              [
-                121.92,
-                -6.14
-              ],
-              [
-                124.17,
-                -18.94
-              ],
-              [
-                104.48,
-                -22.42
-              ]
+              [102.22, -9.61],
+              [121.92, -6.14],
+              [124.17, -18.94],
+              [104.48, -22.42]
             ]
           }
         ]
@@ -2576,22 +1765,10 @@
             "zone": "placeholder",
             "label": "Khối công trình đang hoàn thiện",
             "polygon": [
-              [
-                124.36,
-                66.33
-              ],
-              [
-                138.86,
-                12.23
-              ],
-              [
-                155.28,
-                16.63
-              ],
-              [
-                140.78,
-                70.73
-              ]
+              [124.36, 66.33],
+              [138.86, 12.23],
+              [155.28, 16.63],
+              [140.78, 70.73]
             ]
           }
         ]
@@ -2623,22 +1800,10 @@
             "zone": "placeholder",
             "label": "Khu vực nhà để xe",
             "polygon": [
-              [
-                54.86,
-                84.65
-              ],
-              [
-                80.79,
-                130.97
-              ],
-              [
-                117.44,
-                133.12
-              ],
-              [
-                125.73,
-                109.05
-              ]
+              [54.86, 84.65],
+              [80.79, 130.97],
+              [117.44, 133.12],
+              [125.73, 109.05]
             ]
           }
         ]

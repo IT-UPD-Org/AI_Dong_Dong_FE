@@ -14,6 +14,11 @@ import type {
   SendMessagePayload,
 } from './types';
 import type { ReplyStep } from '../lib/groupMessages';
+import {
+  SEND_CAMPUS_CAPABILITIES_TO_BE,
+  buildCampusMapCapabilitiesPayload,
+} from '../features/campus-map/config/campusCapabilities';
+import type { ChatUIBlock } from '../features/campus-map/types/chatMap';
 
 export function mapLevelToModelType(level?: AgentLevel): ModelTypeEnum {
   switch (level) {
@@ -47,6 +52,7 @@ export function convertBEMessageToChatMessage(msg: BEMessage): ChatMessage {
       content: msg.content || '',
       status: msg.complete ? 'completed' : 'generating',
       toolCalls: msg.tool_calls,
+      ui_blocks: msg.ui_blocks,
     };
   }
   if (msg.type === 'user') {
@@ -70,13 +76,14 @@ export function toConversation(c: ConversationSummary): Conversation {
   };
 }
 
-/** Payload of the backend's `content` and `tool_calls` stream events. */
+/** Payload of the backend's `content`, `tool_calls`, and optional `ui_blocks` stream events. */
 interface StreamPayload {
-  type: 'content' | 'tool_calls';
+  type: 'content' | 'tool_calls' | 'ui_blocks';
   id: string;
   message_id: string;
   content?: string;
   tool_calls?: BEToolCall[];
+  ui_blocks?: ChatUIBlock[];
 }
 
 export const chatApi = {
@@ -146,6 +153,9 @@ export const chatApi = {
       content: payload.message,
       model_type: payload.modelType || mapLevelToModelType(payload.modelLevel),
       ...(payload.editMessageId ? { id: payload.editMessageId } : { files: payload.attachmentIds ?? [] }),
+      ...(SEND_CAMPUS_CAPABILITIES_TO_BE
+        ? { campus_map_capabilities: buildCampusMapCapabilitiesPayload() }
+        : {}),
     });
     return readReply(streamSse(endpoint, body, signal), onChunk, onFinish, onError, Boolean(payload.editMessageId));
   },
@@ -171,6 +181,7 @@ async function readReply(
   let fullText = '';
   let assistantId: string | undefined;
   let toolCalls: BEToolCall[] = [];
+  let uiBlocks: ChatUIBlock[] = [];
   // One entry per assistant message (tool round), in order, so the live view groups like the saved one.
   const steps: ReplyStep[] = [];
   const stepFor = (messageId: string | undefined): ReplyStep => {
@@ -234,6 +245,9 @@ async function readReply(
         toolCalls = [...toolCalls, ...data.tool_calls];
         stepFor(assistantId).toolCalls = data.tool_calls;
         onChunk({ status: 'searching', toolCalls, messageId: assistantId, steps: steps.map((s) => ({ ...s })) });
+      } else if (evt.event === 'ui_blocks' && Array.isArray(data.ui_blocks)) {
+        uiBlocks = [...uiBlocks, ...data.ui_blocks];
+        onChunk({ ui_blocks: uiBlocks, messageId: assistantId });
       }
     }
 
@@ -245,6 +259,7 @@ async function readReply(
       toolCalls: hidden || !toolCalls.length ? undefined : toolCalls,
       hidden: hidden || undefined,
       steps: hidden || steps.length < 2 ? undefined : steps,
+      ui_blocks: hidden || !uiBlocks.length ? undefined : uiBlocks,
     });
   } catch (err) {
     const error = err as Error;

@@ -1,4 +1,5 @@
 import type { ReplyStep } from '../lib/groupMessages';
+import type { ChatUIBlock } from '../features/campus-map/types/chatMap';
 
 // ---------------------------------------------------------------------------
 // Users & auth
@@ -135,6 +136,8 @@ export interface BEAgentMessage {
   /** Set when moderation flagged the reply; its content must not be shown. */
   hidden?: boolean;
   hidden_reason?: string | null;
+  /** Optional structured UI blocks (e.g. inline campus map) returned by BE. */
+  ui_blocks?: ChatUIBlock[];
 }
 
 export interface BESystemMessage {
@@ -226,6 +229,8 @@ export interface ChatMessage {
   steps?: ReplyStep[];
   /** Structured campus wayfinding route attached by BE deterministic pathfinding. */
   wayfinding?: WayfindingRoutePayload | null;
+  /** Structured UI blocks (e.g. inline campus map) attached to an assistant message. */
+  ui_blocks?: ChatUIBlock[];
 }
 
 export interface SendMessagePayload {
@@ -255,6 +260,8 @@ export interface ChatStreamChunk {
   runInProgress?: boolean;
   /** Moderation rejected the user's message; it was not saved. Holds the reason to show. */
   violation?: string;
+  /** Structured UI blocks streamed or finalized by BE. */
+  ui_blocks?: ChatUIBlock[];
 }
 
 /** Conversation summary for lists/sidebar. */

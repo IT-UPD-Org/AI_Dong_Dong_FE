@@ -14,12 +14,17 @@ describe('campus map search & wayfinding', () => {
     expect(byAlias.map((h) => h.ref.room.code)).toContain('A201');
 
     const byName = searchRooms('thu vien');
-    expect(byName[0]?.ref.room.room_id).toBe('A-F6-THU-VIEN');
+    expect(byName[0]?.ref.room.room_id).toBe('63');
+
+    const floor5Room = searchRooms('505');
+    expect(floor5Room[0]?.ref.room.room_id).toBe('56');
+    expect(floor5Room[0]?.ref.floor.level).toBe(5);
   });
 
   it('builds step-by-step route for upper-floor rooms', () => {
-    const ref = getRoomRef('A201');
+    const ref = getRoomRef('12');
     expect(ref).toBeDefined();
+    expect(ref?.room.code).toBe('A201');
     const route = buildRouteToRoom(ref!.building, ref!.floor, ref!.room);
     expect(route).not.toBeNull();
     expect(route!.segments.map((s) => s.level)).toEqual([1, 2]);

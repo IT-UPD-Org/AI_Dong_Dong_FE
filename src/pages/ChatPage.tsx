@@ -362,6 +362,7 @@ export function ChatPage() {
                     status: chunk.status || msg.status,
                     toolCalls: chunk.toolCalls ?? msg.toolCalls,
                     steps: chunk.steps ?? msg.steps,
+                    ui_blocks: chunk.ui_blocks ?? msg.ui_blocks,
                   }
                 : msg,
             ),
@@ -380,7 +381,8 @@ export function ChatPage() {
                     toolCalls: finalMsg.toolCalls,
                     status: finalMsg.status,
                     hidden: finalMsg.hidden,
-            steps: finalMsg.steps,
+                    steps: finalMsg.steps,
+                    ui_blocks: finalMsg.ui_blocks ?? msg.ui_blocks,
                   }
                 : msg,
             ),
@@ -630,7 +632,8 @@ export function ChatPage() {
             content: chunk.error !== undefined ? msg.content || `⚠️ ${chunk.error}` : msg.content + (chunk.delta ?? ""),
             status: chunk.status || msg.status,
             toolCalls: chunk.toolCalls ?? msg.toolCalls,
-                    steps: chunk.steps ?? msg.steps,
+            steps: chunk.steps ?? msg.steps,
+            ui_blocks: chunk.ui_blocks ?? msg.ui_blocks,
           }));
         },
         (finalMsg) => {
@@ -642,6 +645,7 @@ export function ChatPage() {
             status: finalMsg.status,
             hidden: finalMsg.hidden,
             steps: finalMsg.steps,
+            ui_blocks: finalMsg.ui_blocks ?? msg.ui_blocks,
           }));
           window.dispatchEvent(new CustomEvent("chats:updated"));
         },
@@ -766,15 +770,25 @@ export function ChatPage() {
                   </div>
                 )}
 
-                {groupMessages(msgs).map((item) => {
+                {groupMessages(msgs).map((item, itemIdx, allItems) => {
                   const { message } = item;
                   // Regenerating a reply replaces all of it, from its first message.
                   const idx = item.kind === "reply" ? item.firstIndex : item.index;
+                  let precedingUserPrompt: string | undefined;
+                  if (message.role === "assistant") {
+                    for (let j = itemIdx - 1; j >= 0; j -= 1) {
+                      if (allItems[j].message.role === "user") {
+                        precedingUserPrompt = allItems[j].message.content;
+                        break;
+                      }
+                    }
+                  }
                   return (
                   <Fragment key={message.id}>
                     <MessageBubble
                       message={message}
                       steps={item.kind === "reply" ? item.steps : undefined}
+                      userPrompt={precedingUserPrompt}
                       ref={
                         message.role === "user"
                           ? registerMessageRef(message.id)

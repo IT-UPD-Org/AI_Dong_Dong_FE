@@ -12,6 +12,9 @@ import { replyText } from "../../lib/groupMessages";
 import { ToolCallList } from "./ToolCallList";
 import { WayfindingStepsCard } from "./WayfindingStepsCard";
 import { useLanguage } from "../../contexts/LanguageContext";
+import { ChatMapCard } from "../../features/campus-map/components/chat/ChatMapCard";
+import { inferMockChatMapBlock } from "../../features/campus-map/utils/mockChatMapPreview";
+import type { ChatMapBlock } from "../../features/campus-map/types/chatMap";
 
 interface MessageBubbleProps {
   message: ChatMessage;
@@ -28,6 +31,8 @@ interface MessageBubbleProps {
   /** For an assistant reply: its steps (text, then the tools that step called), in order. */
   steps?: ReplyStep[];
   onSelectWayfindingCandidate?: (candidate: WayfindingCandidate) => void;
+  /** Nearest preceding user prompt (used only when FE mock map preview is enabled). */
+  userPrompt?: string;
 }
 
 export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
@@ -45,6 +50,7 @@ export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
       attachedFiles = [],
       steps,
       onSelectWayfindingCandidate,
+      userPrompt,
     },
     ref,
   ) {
@@ -76,6 +82,14 @@ export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
     const replySteps: ReplyStep[] = steps ?? [{ id: message.id, content: message.content, toolCalls: message.toolCalls ?? [] }];
     const fullText = isUser ? message.content : replyText(replySteps);
     const isRunning = Boolean(message.status && !["completed", "idle", "error", "stopped"].includes(message.status));
+    const realMapBlocks: ChatMapBlock[] =
+      !isUser && !message.hidden
+        ? (message.ui_blocks ?? []).filter((b): b is ChatMapBlock => b?.type === "campus_map")
+        : [];
+    const mockMapBlock: ChatMapBlock | null =
+      !isUser && !message.hidden && realMapBlocks.length === 0 && !isRunning
+        ? inferMockChatMapBlock(userPrompt)
+        : null;
 
     const handleCopyMessage = async () => {
       if (!fullText) return;
@@ -196,7 +210,7 @@ export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
               )}
             </>
           ) : /* AI replies: each step's text (SafeMarkdown), then the tools it called */
-          replySteps.some((step) => step.content || step.toolCalls.length) ? (
+          replySteps.some((step) => step.content || step.toolCalls.length) || realMapBlocks.length > 0 ? (
             <div className="flex w-full min-w-0 flex-col gap-1.5">
               {replySteps.map((step, i) => (
                 <div key={step.id} className="w-full min-w-0">
@@ -216,6 +230,10 @@ export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
                   onSelectCandidate={onSelectWayfindingCandidate}
                 />
               )}
+              {realMapBlocks.map((block, idx) => (
+                <ChatMapCard key={`${message.id}-campus-map-${idx}`} data={block} />
+              ))}
+              {mockMapBlock && <ChatMapCard data={mockMapBlock} isPreview />}
             </div>
           ) : (
             <span className="inline-flex items-center gap-1.5 py-1 text-muted-foreground">

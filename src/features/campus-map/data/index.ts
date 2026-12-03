@@ -30,14 +30,19 @@ export function getBuilding(id: string): Building | undefined {
 }
 
 const roomIndex = new Map<string, RoomRef>();
+const roomCodeIndex = new Map<string, RoomRef>();
 for (const building of campus.buildings) {
   for (const floor of building.floors) {
-    for (const room of floor.rooms) roomIndex.set(room.room_id, { room, floor, building });
+    for (const room of floor.rooms) {
+      const ref: RoomRef = { room, floor, building };
+      roomIndex.set(room.room_id, ref);
+      if (room.code) roomCodeIndex.set(room.code.toUpperCase(), ref);
+    }
   }
 }
 
-export function getRoomRef(roomId: string): RoomRef | undefined {
-  return roomIndex.get(roomId);
+export function getRoomRef(roomIdOrCode: string): RoomRef | undefined {
+  return roomIndex.get(roomIdOrCode) ?? roomCodeIndex.get(roomIdOrCode.toUpperCase());
 }
 
 export function allRooms(): RoomRef[] {

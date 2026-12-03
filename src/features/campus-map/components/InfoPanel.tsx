@@ -39,11 +39,11 @@ const ZONE_LABEL: Record<string, string> = {
 };
 
 const QUICK_SPOTS = [
-  { id: 'A-F1-VP-SANH', label: 'Sảnh Tòa A' },
-  { id: 'A101', label: 'Phòng A101' },
-  { id: 'A201', label: 'Phòng máy 201' },
-  { id: 'A-F5-VP-CNTT', label: 'Trung tâm CNTT (T5)' },
-  { id: 'A-F6-THU-VIEN', label: 'Thư viện (T6)' },
+  { id: '10', label: 'Sảnh Tòa A' },
+  { id: '1', label: 'Phòng A101' },
+  { id: '12', label: 'Phòng máy 201' },
+  { id: '60', label: 'Trung tâm CNTT (T5)' },
+  { id: '63', label: 'Thư viện (T6)' },
 ];
 
 const BUILDING_DESCRIPTIONS: Record<string, { badge: string; badgeClass: string; desc: string }> = {

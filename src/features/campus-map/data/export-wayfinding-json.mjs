@@ -22,9 +22,16 @@ const BUILDING_ALIASES = {
 
 function inferStairGroup(stairRoom) {
   const id = stairRoom.room_id || '';
-  if (id.includes('CT-CHINH')) return 'CT-CHINH';
-  if (id.includes('CT-PHU')) return 'CT-PHU';
-  if (id.includes('VP-CT')) return 'VP-CT';
+  const name = (stairRoom.name || '').toLowerCase();
+  if (id.includes('VP-CT') || stairRoom.zone === 'office_block' || name.includes('văn phòng')) {
+    return 'VP-CT';
+  }
+  if (id.includes('CT-PHU') || stairRoom.zone === 'joint' || name.includes('phụ')) {
+    return 'CT-PHU';
+  }
+  if (id.includes('CT-CHINH') || stairRoom.zone === 'wing_long' || name.includes('chính')) {
+    return 'CT-CHINH';
+  }
   return id;
 }
 
@@ -147,12 +154,18 @@ export function buildWayfindingDatasets(campus) {
     });
   }
 
+  const defaultLobbyRoom = (campus.buildings ?? [])
+    .flatMap((b) => b.floors ?? [])
+    .filter((f) => f.level === 1)
+    .flatMap((f) => f.rooms ?? [])
+    .find((r) => r.room_type === 'lobby');
+
   return {
     rooms: {
       schema_version: 1,
       campus_id: campus.campus_id,
       campus_name: campus.name,
-      default_start_room_id: 'A-F1-VP-SANH',
+      default_start_room_id: defaultLobbyRoom?.room_id ?? '10',
       areas: roomsAreas,
     },
     stairs: {

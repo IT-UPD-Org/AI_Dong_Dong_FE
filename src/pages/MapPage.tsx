@@ -1,24 +1,42 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, Box, Eye, EyeOff, Map as MapIcon } from 'lucide-react';
-import { campus, getBuilding, getRoomRef } from '../features/campus-map/data';
-import type { RoomType } from '../features/campus-map/types/campus';
-import { MapCanvas, type MapCanvasHandle } from '../features/campus-map/components/MapCanvas';
-import { Campus } from '../features/campus-map/components/Campus';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Box,
+  Eye,
+  EyeOff,
+  Map as MapIcon,
+} from "lucide-react";
+import { campus, getBuilding, getRoomRef } from "../features/campus-map/data";
+import type { RoomType } from "../features/campus-map/types/campus";
+import {
+  MapCanvas,
+  type MapCanvasHandle,
+} from "../features/campus-map/components/MapCanvas";
+import { Campus } from "../features/campus-map/components/Campus";
 import {
   BuildingScene,
   EXPLODE_GAP,
   floorBaseZ,
   sceneCenter,
   type FloorMode,
-} from '../features/campus-map/components/BuildingScene';
-import { buildingHeight, buildingWorldPoints } from '../features/campus-map/components/Building';
-import { ROOM_WALL, SLAB } from '../features/campus-map/components/Floor';
-import { CampusLegend, FloorBar, Legend, ViewControls } from '../features/campus-map/components/Controls';
-import { InfoPanel } from '../features/campus-map/components/InfoPanel';
-import { SearchBox } from '../features/campus-map/components/SearchBox';
-import { useTween } from '../features/campus-map/hooks/useTween';
-import { centroid } from '../features/campus-map/maps/geometry';
+} from "../features/campus-map/components/BuildingScene";
+import {
+  buildingHeight,
+  buildingWorldPoints,
+} from "../features/campus-map/components/Building";
+import { ROOM_WALL, SLAB } from "../features/campus-map/components/Floor";
+import {
+  CampusLegend,
+  FloorBar,
+  Legend,
+  ViewControls,
+} from "../features/campus-map/components/Controls";
+import { InfoPanel } from "../features/campus-map/components/InfoPanel";
+import { SearchBox } from "../features/campus-map/components/SearchBox";
+import { useTween } from "../features/campus-map/hooks/useTween";
+import { centroid } from "../features/campus-map/maps/geometry";
 import {
   localToWorld,
   project,
@@ -27,24 +45,24 @@ import {
   uvToWorld,
   type Camera,
   type ProjectionMode,
-} from '../features/campus-map/maps/projection';
-import { buildRouteToRoom } from '../features/campus-map/maps/wayfinding';
-import '../features/campus-map/campus-map.css';
+} from "../features/campus-map/maps/projection";
+import { buildRouteToRoom } from "../features/campus-map/maps/wayfinding";
+import "../features/campus-map/campus-map.css";
 
 /** Góc nhìn mặc định: khớp với Sơ đồ tổng mặt bằng (2D) & Phối cảnh tổng thể (2.5D). */
 const DEFAULT_PHI = 71;
 
-type View = 'campus' | 'building';
+type View = "campus" | "building";
 
 export function MapPage({ embedded = false }: { embedded?: boolean }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [view, setView] = useState<View>('campus');
+  const [view, setView] = useState<View>("campus");
   const [buildingId, setBuildingId] = useState<string | null>(null);
-  const [mode, setMode] = useState<FloorMode>('floor');
+  const [mode, setMode] = useState<FloorMode>("floor");
   const [level, setLevel] = useState(1);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [phiTarget, setPhiTarget] = useState(DEFAULT_PHI);
-  const [projection, setProjection] = useState<ProjectionMode>('iso');
+  const [projection, setProjection] = useState<ProjectionMode>("iso");
   const [showReference, setShowReference] = useState(false);
   const [showRoute, setShowRoute] = useState(true);
   const [mobileSheetExpanded, setMobileSheetExpanded] = useState(false);
@@ -53,11 +71,15 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
   const canvas = useRef<MapCanvasHandle>(null);
 
   const phi = useTween(phiTarget, 700);
-  const explode = useTween(view === 'building' && mode === 'exploded' ? 1 : 0, 650);
+  const explode = useTween(
+    view === "building" && mode === "exploded" ? 1 : 0,
+    650,
+  );
 
-  const building = buildingId ? getBuilding(buildingId) ?? null : null;
-  const detailBuilding = view === 'building' && building?.detail_available ? building : null;
-  const roomRef = selectedRoomId ? getRoomRef(selectedRoomId) ?? null : null;
+  const building = buildingId ? (getBuilding(buildingId) ?? null) : null;
+  const detailBuilding =
+    view === "building" && building?.detail_available ? building : null;
+  const roomRef = selectedRoomId ? (getRoomRef(selectedRoomId) ?? null) : null;
 
   // ---- camera & khung nhìn ----
   const { cam, viewBox } = useMemo(() => {
@@ -65,7 +87,8 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
       const [cx, cy] = sceneCenter(detailBuilding);
       const r = sceneRadius(buildingWorldPoints(detailBuilding), cx, cy) + 3;
       const n = detailBuilding.floors.length;
-      const zMax = n * detailBuilding.floor_height + (n - 1) * EXPLODE_GAP * explode + 4;
+      const zMax =
+        n * detailBuilding.floor_height + (n - 1) * EXPLODE_GAP * explode + 4;
       return {
         cam: { phi, cx, cy, mode: projection } as Camera,
         viewBox: stableViewBox(r, zMax, 4, projection),
@@ -99,8 +122,8 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
-          if (roomId) next.set('room', roomId);
-          else next.delete('room');
+          if (roomId) next.set("room", roomId);
+          else next.delete("room");
           return next;
         },
         { replace: true },
@@ -111,7 +134,7 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
 
   // ---- hành động ----
   const goCampus = useCallback(() => {
-    setView('campus');
+    setView("campus");
     selectRoom(null);
     setBuildingId(null);
     canvas.current?.reset(false);
@@ -121,26 +144,26 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
     (id: string) => {
       const b = getBuilding(id);
       if (!b) return;
-      if (b.status === 'under_construction') {
+      if (b.status === "under_construction") {
         setBuildingId(id);
-        setView('campus');
+        setView("campus");
         setToast(`${b.name} đang hoàn thiện – chưa mở xem chi tiết.`);
         return;
       }
       if (!b.detail_available) {
         setBuildingId(id);
-        setView('campus');
+        setView("campus");
         setToast(
-          b.building_id === 'B'
-            ? 'Tòa B: Thông tin chi tiết các phòng sẽ được bổ sung sau.'
+          b.building_id === "B"
+            ? "Tòa B: Thông tin chi tiết các phòng sẽ được bổ sung sau."
             : `${b.name}: Khu vực trên sơ đồ tổng mặt bằng.`,
         );
         return;
       }
       setToast(null);
       setBuildingId(id);
-      setView('building');
-      setMode('floor');
+      setView("building");
+      setMode("floor");
       setLevel(1);
       selectRoom(null);
       canvas.current?.reset(false);
@@ -157,7 +180,7 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
 
   const pickLevel = useCallback((l: number) => {
     setLevel(l);
-    setMode((m) => (m === 'exploded' ? 'exploded' : 'floor'));
+    setMode((m) => (m === "exploded" ? "exploded" : "floor"));
     setSelectedRoomId((id) => {
       const r = id ? getRoomRef(id) : undefined;
       if (r && r.floor.level === l) return id;
@@ -171,8 +194,8 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
       if (!ref) return;
       setToast(null);
       setBuildingId(ref.building.building_id);
-      setView('building');
-      setMode('floor');
+      setView("building");
+      setMode("floor");
       setLevel(ref.floor.level);
       selectRoom(roomId);
       setShowRoute(true);
@@ -182,10 +205,11 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
   );
 
   // Mở thẳng phòng nếu có ?room=... trên URL
-  const initialRoomParam = searchParams.get('room');
+  const initialRoomParam = searchParams.get("room");
   const handledRoomParamRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!initialRoomParam || handledRoomParamRef.current === initialRoomParam) return;
+    if (!initialRoomParam || handledRoomParamRef.current === initialRoomParam)
+      return;
     const ref = getRoomRef(initialRoomParam);
     if (ref) {
       handledRoomParamRef.current = initialRoomParam;
@@ -197,12 +221,19 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
   useEffect(() => {
     if (!focusReq || !roomRef || !detailBuilding) return;
     const t = setTimeout(() => {
-      const c = localToWorld(centroid(roomRef.room.geometry.points), detailBuilding.placement);
+      const c = localToWorld(
+        centroid(roomRef.room.geometry.points),
+        detailBuilding.placement,
+      );
       const z =
-        floorBaseZ(roomRef.floor.level, detailBuilding.floor_height, mode === 'exploded' ? 1 : 0) +
+        floorBaseZ(
+          roomRef.floor.level,
+          detailBuilding.floor_height,
+          mode === "exploded" ? 1 : 0,
+        ) +
         SLAB +
         ROOM_WALL;
-      const [sx, sy] = project(c, projection === 'top' ? 0 : z, cam);
+      const [sx, sy] = project(c, projection === "top" ? 0 : z, cam);
       canvas.current?.focus(sx, sy, 2.3);
     }, 60);
     return () => clearTimeout(t);
@@ -212,21 +243,21 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
   // Esc bỏ chọn
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         selectRoom(null);
-        if (view === 'campus') setBuildingId(null);
+        if (view === "campus") setBuildingId(null);
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [selectRoom, view]);
 
   // Chú giải loại phòng đang hiển thị
   const legendTypes = useMemo<RoomType[]>(() => {
-    if (!detailBuilding || mode === 'whole') return [];
+    if (!detailBuilding || mode === "whole") return [];
     const seen = new Set<RoomType>();
     const list =
-      mode === 'exploded'
+      mode === "exploded"
         ? detailBuilding.floors
         : detailBuilding.floors.filter((f) => f.level === level);
     for (const f of list) for (const r of f.rooms) seen.add(r.room_type);
@@ -239,13 +270,13 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
     <div
       className={`flex w-full min-w-0 flex-col overflow-hidden bg-white ${
         embedded
-          ? 'h-full min-h-0 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm'
-          : 'h-[calc(100dvh-var(--public-header-height)-env(safe-area-inset-top,0px)-1px)] min-h-0'
+          ? "h-full min-h-0 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm"
+          : "h-[calc(100dvh-var(--public-header-height)-env(safe-area-inset-top,0px)-1px)] min-h-0"
       }`}
     >
       {/* Thanh công cụ trên cùng */}
       <header className="relative z-20 flex shrink-0 flex-nowrap items-center gap-1.5 border-b border-slate-200 bg-white px-2 py-1.5 md:flex-wrap md:gap-2.5 md:px-4 md:py-2.5">
-        {view === 'building' && (
+        {view === "building" && (
           <button
             type="button"
             onClick={goCampus}
@@ -256,22 +287,31 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
           </button>
         )}
 
-        <nav className="hidden min-w-0 flex-wrap items-center gap-1.5 text-xs text-slate-500 md:flex md:text-sm" aria-label="Vị trí hiện tại">
-          <span className={`truncate ${view === 'campus' ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>
+        <nav
+          className="hidden min-w-0 flex-wrap items-center gap-1.5 text-xs text-slate-500 md:flex md:text-sm"
+          aria-label="Vị trí hiện tại"
+        >
+          <span
+            className={`truncate ${view === "campus" ? "font-semibold text-slate-900" : "text-slate-500"}`}
+          >
             {campus.name}
           </span>
           {detailBuilding && (
             <>
               <span className="text-slate-300">/</span>
-              <span className={`truncate ${mode === 'whole' ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>
+              <span
+                className={`truncate ${mode === "whole" ? "font-semibold text-slate-900" : "text-slate-500"}`}
+              >
                 {detailBuilding.name}
               </span>
             </>
           )}
-          {detailBuilding && mode !== 'whole' && activeFloor && (
+          {detailBuilding && mode !== "whole" && activeFloor && (
             <>
               <span className="text-slate-300">/</span>
-              <span className="truncate font-semibold text-[#04714a]">{activeFloor.name}</span>
+              <span className="truncate font-semibold text-[#04714a]">
+                {activeFloor.name}
+              </span>
             </>
           )}
         </nav>
@@ -282,9 +322,11 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
         <div className="hidden items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 md:inline-flex">
           <button
             type="button"
-            onClick={() => setProjection('top')}
+            onClick={() => setProjection("top")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-              projection === 'top' ? 'bg-white text-[#04714a] shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              projection === "top"
+                ? "bg-white text-[#04714a] shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <MapIcon className="h-3.5 w-3.5" />
@@ -292,9 +334,11 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
           </button>
           <button
             type="button"
-            onClick={() => setProjection('iso')}
+            onClick={() => setProjection("iso")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-              projection === 'iso' ? 'bg-white text-[#04714a] shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              projection === "iso"
+                ? "bg-white text-[#04714a] shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <Box className="h-3.5 w-3.5" />
@@ -302,19 +346,23 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
           </button>
         </div>
 
-        {view === 'campus' && (
+        {view === "campus" && (
           <button
             type="button"
             className={`hidden items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition lg:inline-flex ${
               showReference
-                ? 'border-[#04714a]/40 bg-[#e8f7ef] text-[#04714a]'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                ? "border-[#04714a]/40 bg-[#e8f7ef] text-[#04714a]"
+                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
             }`}
             aria-pressed={showReference}
             onClick={() => setShowReference((v) => !v)}
             title="Phủ ảnh footprint tham chiếu của Tòa A lên mặt đất"
           >
-            {showReference ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            {showReference ? (
+              <EyeOff className="h-3.5 w-3.5" />
+            ) : (
+              <Eye className="h-3.5 w-3.5" />
+            )}
             Ảnh tham chiếu Tòa A
           </button>
         )}
@@ -328,7 +376,7 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
           ref={canvas}
           viewBox={viewBox}
           onBackgroundClick={() => {
-            if (view === 'campus') setBuildingId(null);
+            if (view === "campus") setBuildingId(null);
             else selectRoom(null);
           }}
         >
@@ -367,11 +415,15 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
             projection={projection}
             onLevel={pickLevel}
             onWhole={() => {
-              setMode('whole');
+              setMode("whole");
               selectRoom(null);
             }}
-            onToggleExplode={() => setMode((m) => (m === 'exploded' ? 'floor' : 'exploded'))}
-            onToggleProjection={() => setProjection((p) => (p === 'iso' ? 'top' : 'iso'))}
+            onToggleExplode={() =>
+              setMode((m) => (m === "exploded" ? "floor" : "exploded"))
+            }
+            onToggleProjection={() =>
+              setProjection((p) => (p === "iso" ? "top" : "iso"))
+            }
           />
         )}
 
@@ -390,19 +442,21 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
           onMobileExpandedChange={setMobileSheetExpanded}
         />
 
-        {view === 'campus' ? <CampusLegend /> : <Legend types={legendTypes} />}
+        {view === "campus" ? <CampusLegend /> : <Legend types={legendTypes} />}
 
         <ViewControls
           projection={projection}
           phi={phiTarget}
           hiddenOnMobile={mobileSheetExpanded}
-          onToggleProjection={() => setProjection((p) => (p === 'iso' ? 'top' : 'iso'))}
+          onToggleProjection={() =>
+            setProjection((p) => (p === "iso" ? "top" : "iso"))
+          }
           onZoomIn={() => canvas.current?.zoomBy(1.35)}
           onZoomOut={() => canvas.current?.zoomBy(1 / 1.35)}
           onRotate={(d) => setPhiTarget((p) => p + d)}
           onReset={() => {
             setPhiTarget(DEFAULT_PHI);
-            setProjection('iso');
+            setProjection("iso");
             canvas.current?.reset();
           }}
         />
@@ -410,7 +464,7 @@ export function MapPage({ embedded = false }: { embedded?: boolean }) {
         {toast && (
           <div
             className={`pointer-events-none absolute left-1/2 z-20 max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-full bg-slate-900/90 px-4 py-2 text-center text-xs font-medium text-white shadow-lg ${
-              detailBuilding ? 'top-14 md:top-4' : 'top-3 md:top-4'
+              detailBuilding ? "top-14 md:top-4" : "top-3 md:top-4"
             }`}
             role="status"
           >
