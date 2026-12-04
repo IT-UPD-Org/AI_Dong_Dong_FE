@@ -146,6 +146,13 @@ const MapPinIcon = ({ size, ...props }: IconProps) => (
   </BaseIcon>
 );
 
+const CompassIcon = ({ size, ...props }: IconProps) => (
+  <BaseIcon size={size} {...props}>
+    <circle cx="12" cy="12" r="10" />
+    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+  </BaseIcon>
+);
+
 const SIDEBAR_COLLAPSED_KEY = "app_sidebar_collapsed";
 
 const MORE_NAV_PATHS = [
@@ -154,6 +161,7 @@ const MORE_NAV_PATHS = [
   "/admin",
   "/knowledge",
   "/chat/career-universe",
+  "/visionary",
 ] as const;
 
 function isGenericTitle(title?: string): boolean {
@@ -362,6 +370,7 @@ export function AppShell() {
     if (location.pathname === "/documents") return t("navDocuments");
     if (location.pathname === "/knowledge") return t("navKnowledge");
     if (location.pathname === "/chat/contributors") return t("navContributors");
+    if (location.pathname === "/visionary") return t("navVisionary");
     if (location.pathname.startsWith("/admin")) return t("navAdmin");
     if (location.pathname === "/profile") return t("profile");
     if (location.pathname === "/settings") return t("settings");
@@ -577,6 +586,18 @@ export function AppShell() {
                 <UsersIcon size={17} className="shrink-0" />
                 <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
                   {t("navContributors")}
+                </span>
+              </NavLink>
+
+              <NavLink
+                to="/visionary"
+                title={t("navVisionary")}
+                onClick={() => setMobileDrawerOpen(false)}
+                className={sideNavClass}
+              >
+                <CompassIcon size={17} className="shrink-0" />
+                <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
+                  {t("navVisionary")}
                 </span>
               </NavLink>
 

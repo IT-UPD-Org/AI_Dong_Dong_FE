@@ -21,6 +21,7 @@ import { ProjectTeamPage } from "../pages/ProjectTeamPage";
 import { CreateAccountPage } from "../pages/CreateAccountPage";
 import { ApprovePage } from "../pages/ApprovePage";
 import { CareerUniversePage } from "../pages/CareerUniversePage";
+import { VisionaryPage } from "../pages/VisionaryPage";
 import { MapPage } from "../pages/MapPage";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -102,6 +103,7 @@ export function AppRouter() {
             element={<CareerUniversePage />}
           />
           <Route path="/chat/contributors" element={<ContributorsPage />} />
+          <Route path="/visionary" element={<VisionaryPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/knowledge" element={<KnowledgePage />} />
           <Route path="/documents" element={<DocumentsPage />} />
