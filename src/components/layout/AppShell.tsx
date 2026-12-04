@@ -1,10 +1,25 @@
-import { useEffect, useRef, useState, type SVGProps } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useMatch, useNavigate } from "react-router-dom";
 import {
+  BookOpen as BookOpenIcon,
+  ChevronDown as ChevronDownIcon,
+  ChevronUp as ChevronUpIcon,
+  Compass as CompassIcon,
+  FileText as FileTextIcon,
+  History as HistoryIcon,
+  LogOut as LogOutIcon,
+  MapPin as MapPinIcon,
   Menu,
+  MoreHorizontal as MoreHorizontalIcon,
+  Orbit as OrbitIcon,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus as PlusIcon,
+  Settings as SettingsIcon,
+  ShieldCheck as ShieldCheckIcon,
   SquarePen,
+  Trash2 as Trash2Icon,
+  Users as UsersIcon,
   X,
 } from "lucide-react";
 
@@ -12,146 +27,15 @@ import { useAuth } from "../../contexts/AuthContext";
 import { BrandLogo } from "../brand/BrandLogo";
 import { chatApi } from "../../api/chat.api";
 import type { Conversation } from "../../api/types";
+import {
+  cachePromptSnippet,
+  getCachedPromptSnippet,
+  isGenericTitle,
+  resolveConversationTitle,
+} from "../../lib/chatTitle";
 import { useDeleteChat } from "../../lib/deleteChat";
 import { DocumentProcessingNotifications } from "./DocumentProcessingNotifications";
 import { useLanguage } from "../../contexts/LanguageContext";
-
-type IconProps = SVGProps<SVGSVGElement> & {
-  size?: number;
-};
-
-const BaseIcon = ({ size = 16, ...props }: IconProps) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    {...props}
-  />
-);
-
-const HistoryIcon = ({ size, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <path d="M3 12a9 9 0 1 0 3-6.7" />
-    <path d="M3 4v5h5" />
-    <path d="M12 7v5l3 2" />
-  </BaseIcon>
-);
-
-const BookOpenIcon = ({ size, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H20v15H4.5A2.5 2.5 0 0 0 2 20.5v-15Z" />
-    <path d="M2 18.5A2.5 2.5 0 0 1 4.5 16H20" />
-    <path d="M7 7h6" />
-    <path d="M7 11h10" />
-  </BaseIcon>
-);
-
-const FileTextIcon = ({ size, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-    <path d="M14 2v6h6" />
-    <path d="M9 13h6" />
-    <path d="M9 17h6" />
-  </BaseIcon>
-);
-
-const UsersIcon = ({ size, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <path d="M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1" />
-    <circle cx="10" cy="7" r="3" />
-    <path d="M22 19v-1a4 4 0 0 0-3-3.87" />
-    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-  </BaseIcon>
-);
-
-const ShieldCheckIcon = ({ size, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    <path d="m9 12 2 2 4-4" />
-  </BaseIcon>
-);
-
-const OrbitIcon = ({ size, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <circle cx="12" cy="12" r="3" />
-    <circle cx="19" cy="5" r="2" />
-    <circle cx="5" cy="19" r="2" />
-    <path d="M10.4 21.9a10 10 0 0 0 9.94-8.4" />
-    <path d="M13.6 2.1a10 10 0 0 0-9.94 8.4" />
-  </BaseIcon>
-);
-
-const Trash2Icon = ({ size, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <path d="M3 6h18" />
-    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-    <path d="M10 11v6" />
-    <path d="M14 11v6" />
-  </BaseIcon>
-);
-
-const SettingsIcon = ({ size, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <circle cx="12" cy="12" r="3" />
-    <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.84l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1-.6 1.7 1.7 0 0 0-1.1.4l-.09.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H2.8a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0 .4-1.1V7.4a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 9.4 8.6a1.7 1.7 0 0 0 1 .6 1.7 1.7 0 0 0 1.1-.4l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 15 9.4a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4h.09a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.1.4 1.7 1.7 0 0 0-.4 1Z" />
-  </BaseIcon>
-);
-
-const PlusIcon = ({ size, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <path d="M12 5v14" />
-    <path d="M5 12h14" />
-  </BaseIcon>
-);
-
-const LogOutIcon = ({ size, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-    <path d="M16 17l5-5-5-5" />
-    <path d="M21 12H9" />
-  </BaseIcon>
-);
-
-const ChevronDownIcon = ({ size = 14, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <path d="m6 9 6 6 6-6" />
-  </BaseIcon>
-);
-
-const ChevronUpIcon = ({ size = 14, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <path d="m18 15-6-6-6 6" />
-  </BaseIcon>
-);
-
-const MoreHorizontalIcon = ({ size = 16, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <circle cx="12" cy="12" r="1.5" />
-    <circle cx="19" cy="12" r="1.5" />
-    <circle cx="5" cy="12" r="1.5" />
-  </BaseIcon>
-);
-
-const MapPinIcon = ({ size, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-    <circle cx="12" cy="10" r="3" />
-  </BaseIcon>
-);
-
-const CompassIcon = ({ size, ...props }: IconProps) => (
-  <BaseIcon size={size} {...props}>
-    <circle cx="12" cy="12" r="10" />
-    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-  </BaseIcon>
-);
 
 const SIDEBAR_COLLAPSED_KEY = "app_sidebar_collapsed";
 
@@ -163,17 +47,6 @@ const MORE_NAV_PATHS = [
   "/chat/career-universe",
   "/visionary",
 ] as const;
-
-function isGenericTitle(title?: string): boolean {
-  if (!title) return true;
-  const lower = title.trim().toLowerCase();
-  return (
-    lower === "new conversation" ||
-    lower === "cuộc trò chuyện mới" ||
-    lower === "cuộc trò chuyện" ||
-    lower === "new chat"
-  );
-}
 
 export function AppShell() {
   const navigate = useNavigate();
@@ -196,6 +69,7 @@ export function AppShell() {
     }
   });
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
+  const loadGenRef = useRef(0);
 
   const toggleSidebarCollapsed = () => {
     setSidebarCollapsed((prev) => {
@@ -209,34 +83,31 @@ export function AppShell() {
     });
   };
 
-  const loadRecentChats = async () => {
+  const loadRecentChats = useCallback(async () => {
+    const gen = ++loadGenRef.current;
     try {
       const { items: chats } = await chatApi.getConversations(1);
+      if (gen !== loadGenRef.current) return;
       setRecentChats(chats);
 
-      // Với các chat chưa có nội dung tiêu đề câu hỏi đầu tiên, tự động tìm và cập nhật
+      // Batch locally cached first-prompt snippets in one state update; backfill generic titles.
+      const cachedUpdates: Record<string, string> = {};
       chats.forEach((chat) => {
-        const cached = localStorage.getItem(`chat_first_prompt_${chat.id}`);
+        const cached = getCachedPromptSnippet(chat.id);
         if (cached) {
-          setPromptSnippets((prev) => ({ ...prev, [chat.id]: cached }));
+          cachedUpdates[chat.id] = cached;
         } else if (isGenericTitle(chat.title)) {
           chatApi
             .getConversation(chat.id)
             .then((detail) => {
-              const userMsg = detail.messages?.find((m: any) => {
-                if (m.type === "user" && m.content) return true;
-                if (m.role === "user" && m.content) return true;
-                return false;
+              if (gen !== loadGenRef.current) return;
+              const userMsg = detail.messages?.find((m) => {
+                const msg = m as { role?: string; type?: string; content?: string };
+                return (msg.type === "user" || msg.role === "user") && Boolean(msg.content);
               });
-              if (userMsg && userMsg.content) {
-                const cleaned = userMsg.content.trim().replace(/\s+/g, " ");
-                const snippet =
-                  cleaned.length > 40 ? cleaned.slice(0, 40) + "..." : cleaned;
-                try {
-                  localStorage.setItem(`chat_first_prompt_${chat.id}`, snippet);
-                } catch {
-                  // ignore
-                }
+              if (userMsg?.content) {
+                const snippet = cachePromptSnippet(chat.id, userMsg.content);
+                if (!snippet) return;
                 setPromptSnippets((prev) => ({ ...prev, [chat.id]: snippet }));
                 chatApi.patchTitle(chat.id, snippet).catch(() => {});
               }
@@ -244,15 +115,18 @@ export function AppShell() {
             .catch(() => {});
         }
       });
+      if (Object.keys(cachedUpdates).length > 0) {
+        setPromptSnippets((prev) => ({ ...prev, ...cachedUpdates }));
+      }
     } catch {
-      setRecentChats([]);
+      if (gen === loadGenRef.current) setRecentChats([]);
     } finally {
-      setLoadingRecentChats(false);
+      if (gen === loadGenRef.current) setLoadingRecentChats(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadRecentChats();
+    void loadRecentChats();
 
     const handleChatsUpdated = (e: Event) => {
       const custom = e as CustomEvent<{
@@ -260,29 +134,23 @@ export function AppShell() {
         prompt?: string;
       }>;
       if (custom.detail?.conversationId && custom.detail?.prompt) {
-        const cleaned = custom.detail.prompt.trim().replace(/\s+/g, " ");
-        const snippet =
-          cleaned.length > 40 ? cleaned.slice(0, 40) + "..." : cleaned;
-        try {
-          localStorage.setItem(
-            `chat_first_prompt_${custom.detail.conversationId}`,
-            snippet,
-          );
-        } catch {
-          // ignore
+        const snippet = cachePromptSnippet(custom.detail.conversationId, custom.detail.prompt);
+        if (snippet) {
+          setPromptSnippets((prev) => ({
+            ...prev,
+            [custom.detail!.conversationId!]: snippet,
+          }));
         }
-        setPromptSnippets((prev) => ({
-          ...prev,
-          [custom.detail!.conversationId!]: snippet,
-        }));
       }
-      loadRecentChats();
+      void loadRecentChats();
     };
 
     window.addEventListener("chats:updated", handleChatsUpdated);
-    return () =>
+    return () => {
+      loadGenRef.current++;
       window.removeEventListener("chats:updated", handleChatsUpdated);
-  }, []);
+    };
+  }, [loadRecentChats]);
 
   const location = useLocation();
   const isMapRoute = location.pathname === "/map";
@@ -696,18 +564,12 @@ export function AppShell() {
             ) : (
               recentChats.map((conversation) => {
                 const isCurrent = currentChatId === conversation.id;
-                const cachedSnippet =
-                  promptSnippets[conversation.id] ||
-                  (typeof window !== "undefined"
-                    ? localStorage.getItem(
-                        `chat_first_prompt_${conversation.id}`,
-                      )
-                    : null);
-                const displayTitle =
-                  cachedSnippet ||
-                  (!isGenericTitle(conversation.title)
-                    ? conversation.title
-                    : t("newChat"));
+                const displayTitle = resolveConversationTitle(
+                  conversation.id,
+                  conversation.title,
+                  t("newChat"),
+                  promptSnippets[conversation.id],
+                );
 
                 return (
                   <div key={conversation.id} className="group relative">
@@ -824,13 +686,15 @@ export function AppShell() {
               : "relative flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden safe-bottom"
           }
         >
-          {isMapRoute ? (
-            <div className="h-full min-h-0 w-full min-w-0 p-2 sm:p-3 md:p-4">
+          <Suspense fallback={null}>
+            {isMapRoute ? (
+              <div className="h-full min-h-0 w-full min-w-0 p-0 md:p-2">
+                <Outlet />
+              </div>
+            ) : (
               <Outlet />
-            </div>
-          ) : (
-            <Outlet />
-          )}
+            )}
+          </Suspense>
         </main>
       </div>
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   FileText,
   FileSpreadsheet,
@@ -7,9 +7,11 @@ import {
   Download,
   Loader2,
   Check,
+  type LucideIcon,
 } from "lucide-react";
 import {
-  PreviewFile,
+  type FileCategory,
+  type PreviewFile,
   getFileCategory,
   getFileExtension,
   formatBytes,
@@ -18,11 +20,77 @@ import {
 import { toast } from "sonner";
 import { useLanguage } from "../../contexts/LanguageContext";
 
+interface CategoryStyle {
+  badgeBg: string;
+  iconBg: string;
+  border: string;
+  iconClass: string;
+  Icon: LucideIcon;
+}
+
+const CATEGORY_STYLES: Record<FileCategory, CategoryStyle> = {
+  pdf: {
+    badgeBg: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20",
+    iconBg: "bg-red-500/10 text-red-600 dark:text-red-400",
+    border: "hover:border-red-500/40",
+    iconClass: "text-red-600 dark:text-red-400",
+    Icon: FileText,
+  },
+  word: {
+    badgeBg: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20",
+    iconBg: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+    border: "hover:border-blue-500/40",
+    iconClass: "text-blue-600 dark:text-blue-400",
+    Icon: FileText,
+  },
+  excel: {
+    badgeBg: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+    iconBg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    border: "hover:border-emerald-500/40",
+    iconClass: "text-emerald-600 dark:text-emerald-400",
+    Icon: FileSpreadsheet,
+  },
+  csv: {
+    badgeBg: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20",
+    iconBg: "bg-teal-500/10 text-teal-600 dark:text-teal-400",
+    border: "hover:border-teal-500/40",
+    iconClass: "text-teal-600 dark:text-teal-400",
+    Icon: FileSpreadsheet,
+  },
+  image: {
+    badgeBg: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
+    iconBg: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
+    border: "hover:border-purple-500/40",
+    iconClass: "text-purple-600 dark:text-purple-400",
+    Icon: FileGeneric,
+  },
+  archive: {
+    badgeBg: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
+    iconBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    border: "hover:border-amber-300",
+    iconClass: "text-amber-600 dark:text-amber-400",
+    Icon: FileGeneric,
+  },
+  code: {
+    badgeBg: "bg-muted text-foreground border-border",
+    iconBg: "bg-muted text-foreground",
+    border: "hover:border-border",
+    iconClass: "text-foreground",
+    Icon: FileGeneric,
+  },
+  other: {
+    badgeBg: "bg-muted text-muted-foreground border-border",
+    iconBg: "bg-muted text-muted-foreground",
+    border: "hover:border-border",
+    iconClass: "text-muted-foreground",
+    Icon: FileGeneric,
+  },
+};
+
 interface FileCardProps {
   file: PreviewFile;
   onPreview?: (file: PreviewFile) => void;
   onDownload?: (file: PreviewFile) => void;
-  compact?: boolean;
   className?: string;
 }
 
@@ -30,16 +98,24 @@ export function FileCard({
   file,
   onPreview,
   onDownload,
-  compact = false,
   className = "",
 }: FileCardProps) {
-  const { lang } = useLanguage();
-  const isEn = lang === "en";
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const [downloading, setDownloading] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    };
+  }, []);
 
   const ext = (file.extension || getFileExtension(file.name || file.url)).toLowerCase();
-  const category = getFileCategory(ext);
+  const scheme = CATEGORY_STYLES[getFileCategory(ext)] ?? CATEGORY_STYLES.other;
+  const Icon = scheme.Icon;
+  const sizeString = formatBytes(file.size);
 
   const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -54,7 +130,8 @@ export function FileCard({
       setDownloading(true);
       await downloadFileWithAuth(file.url, file.name);
       setDownloadSuccess(true);
-      setTimeout(() => setDownloadSuccess(false), 2000);
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = setTimeout(() => setDownloadSuccess(false), 2000);
       toast.success(isEn ? `Started downloading ${file.name}` : `Đã bắt đầu tải xuống ${file.name}`);
     } catch (err) {
       toast.error(isEn ? `Failed to download: ${(err as Error).message}` : `Không thể tải xuống: ${(err as Error).message}`);
@@ -65,65 +142,8 @@ export function FileCard({
 
   const handlePreview = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (onPreview) {
-      onPreview(file);
-    }
+    onPreview?.(file);
   };
-
-  // Color schemes based on file category
-  const colorMap = {
-    pdf: {
-      badgeBg: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20",
-      iconBg: "bg-red-500/10 text-red-600 dark:text-red-400",
-      border: "hover:border-red-500/40",
-      icon: <FileText size={20} className="text-red-600 dark:text-red-400" />,
-    },
-    word: {
-      badgeBg: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20",
-      iconBg: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-      border: "hover:border-blue-500/40",
-      icon: <FileText size={20} className="text-blue-600 dark:text-blue-400" />,
-    },
-    excel: {
-      badgeBg: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
-      iconBg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-      border: "hover:border-emerald-500/40",
-      icon: <FileSpreadsheet size={20} className="text-emerald-600 dark:text-emerald-400" />,
-    },
-    csv: {
-      badgeBg: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20",
-      iconBg: "bg-teal-500/10 text-teal-600 dark:text-teal-400",
-      border: "hover:border-teal-500/40",
-      icon: <FileSpreadsheet size={20} className="text-teal-600 dark:text-teal-400" />,
-    },
-    image: {
-      badgeBg: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
-      iconBg: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
-      border: "hover:border-purple-500/40",
-      icon: <FileGeneric size={20} className="text-purple-600 dark:text-purple-400" />,
-    },
-    archive: {
-      badgeBg: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
-      iconBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-      border: "hover:border-amber-300",
-      icon: <FileGeneric size={20} className="text-amber-600 dark:text-amber-400" />,
-    },
-    code: {
-      badgeBg: "bg-muted text-foreground border-border",
-      iconBg: "bg-muted text-foreground",
-      border: "hover:border-border",
-      icon: <FileGeneric size={20} className="text-foreground" />,
-    },
-    other: {
-      badgeBg: "bg-muted text-muted-foreground border-border",
-      iconBg: "bg-muted text-muted-foreground",
-      border: "hover:border-border",
-      icon: <FileGeneric size={20} className="text-muted-foreground" />,
-    },
-  };
-
-  const scheme = colorMap[category] || colorMap.other;
-  const sizeString = formatBytes(file.size);
 
   return (
     <span
@@ -134,7 +154,7 @@ export function FileCard({
         <span
           className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg transition-transform group-hover/card:scale-105 ${scheme.iconBg}`}
         >
-          {scheme.icon}
+          <Icon size={20} className={scheme.iconClass} />
         </span>
 
         <span className="min-w-0 flex-1 block overflow-hidden">

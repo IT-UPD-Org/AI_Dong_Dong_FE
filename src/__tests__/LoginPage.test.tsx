@@ -172,11 +172,11 @@ describe("LoginPage", () => {
     });
   });
 
-  it("links to /approve", async () => {
+  it("links to the account request page (/request)", async () => {
     await renderLoginPage();
 
     const approveLink = screen.getByRole("link", { name: /Cấp phép tài khoản/i });
-    expect(approveLink).toHaveAttribute("href", "/approve");
+    expect(approveLink).toHaveAttribute("href", "/request");
   });
 
   it("renders Microsoft login button when microsoft is available from backend methods", async () => {

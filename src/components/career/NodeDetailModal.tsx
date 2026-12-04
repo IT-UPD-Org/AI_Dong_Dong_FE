@@ -1,4 +1,3 @@
-import React from "react";
 import {
   GraduationCap,
   Code2,
@@ -7,37 +6,30 @@ import {
   BookOpen,
   FolderGit2,
   AlertTriangle,
-  Layers,
   Sparkles,
-  X,
   Target,
   Trophy,
 } from "lucide-react";
 import { CareerNode } from "../../types/careerUniverse";
 import { BACHELOR_STATS } from "../../data/careerUniverseData";
+import { readStudentRecord, type StudentAcademicRecord } from "../../services/careerScoring.service";
 import { useLanguage } from "../../contexts/LanguageContext";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "../ui/dialog";
+import { Dialog, DialogContent } from "../ui/dialog";
 
 interface NodeDetailModalProps {
   node: CareerNode | null;
   isOpen: boolean;
   onClose: () => void;
+  studentRecord?: StudentAcademicRecord;
 }
 
-export function NodeDetailModal({ node, isOpen, onClose }: NodeDetailModalProps) {
+export function NodeDetailModal({ node, isOpen, onClose, studentRecord }: NodeDetailModalProps) {
   const { language } = useLanguage();
   if (!node) return null;
 
   const isBachelor = node.type === "bachelor";
   const isDomain = node.type === "domain";
   const isOccupation = node.type === "occupation";
-  const isSpecialization = node.type === "specialization";
 
   const nodeTitle = language === "vi" && node.vietnameseName ? node.vietnameseName : node.name;
 
@@ -96,15 +88,16 @@ export function NodeDetailModal({ node, isOpen, onClose }: NodeDetailModalProps)
                   Tiến Độ Đào Tạo Chương Trình Cử Nhân
                 </h3>
                 {(() => {
-                  const completed = Math.round(((node.academicFitScore ?? 0) * 52) / 100);
-                  const remaining = Math.max(0, 52 - completed);
+                  const totalCourses = BACHELOR_STATS.totalCourses;
+                  const completed = Math.round(((node.academicFitScore ?? 0) * totalCourses) / 100);
+                  const remaining = Math.max(0, totalCourses - completed);
                   const progressPct = (node.academicFitScore ?? 0).toFixed(1);
                   return (
                     <>
                       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                         <div className="rounded-lg bg-surface p-2.5 text-center border border-border">
                           <span className="text-[10px] text-muted-foreground block">Tổng số môn</span>
-                          <span className="text-base font-extrabold text-foreground">52</span>
+                          <span className="text-base font-extrabold text-foreground">{totalCourses}</span>
                         </div>
                         <div className="rounded-lg bg-brand-soft/40 p-2.5 text-center border border-brand/20">
                           <span className="text-[10px] text-brand-text block">Đã tích lũy</span>
@@ -142,15 +135,7 @@ export function NodeDetailModal({ node, isOpen, onClose }: NodeDetailModalProps)
               <div className="space-y-2">
                 <span className="font-bold text-foreground block">Các môn cơ sở đã hoàn thành:</span>
                 {(() => {
-                  let storedCodes: string[] = [];
-                  try {
-                    const stored = localStorage.getItem("career_student_record");
-                    if (stored) {
-                      storedCodes = JSON.parse(stored).completedCourseCodes || [];
-                    }
-                  } catch {
-                    // ignore
-                  }
+                  const storedCodes = (studentRecord ?? readStudentRecord())?.completedCourseCodes ?? [];
 
                   if (storedCodes.length === 0) {
                     return (

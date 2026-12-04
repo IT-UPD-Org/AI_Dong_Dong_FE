@@ -1,9 +1,13 @@
 import type { LabelItem } from './Floor';
 
+interface LabelsProps {
+  items: LabelItem[];
+}
+
 /** Lớp nhãn chữ (luôn vẽ sau cùng). Chữ có viền trắng để đọc rõ trên nền màu. */
-export function Labels({ items, dim }: { items: LabelItem[]; dim?: boolean }) {
+export function Labels({ items }: LabelsProps) {
   return (
-    <g className={`labels${dim ? ' is-dim' : ''}`} pointerEvents="none">
+    <g className="labels" pointerEvents="none">
       {items.map((it) => (
         <text
           key={it.key}
@@ -30,22 +34,19 @@ export function Labels({ items, dim }: { items: LabelItem[]; dim?: boolean }) {
   );
 }
 
-/** Nhãn dạng "viên thuốc" cho tên tòa nhà / tầng / cổng chính. */
-export function Pill({
-  x,
-  y,
-  text,
-  sub,
-  tone = 'default',
-  size = 2.2,
-}: {
+export type PillTone = 'default' | 'warn' | 'accent' | 'muted' | 'blue' | 'route';
+
+interface PillProps {
   x: number;
   y: number;
   text: string;
   sub?: string;
-  tone?: 'default' | 'warn' | 'accent' | 'muted' | 'gate' | 'blue';
+  tone?: PillTone;
   size?: number;
-}) {
+}
+
+/** Nhãn dạng "viên thuốc" cho tên tòa nhà / tầng / chặng leo cầu thang. */
+export function Pill({ x, y, text, sub, tone = 'default', size = 2.2 }: PillProps) {
   const content = sub ? `${text} · ${sub}` : text;
   const w = content.length * size * 0.56 + size * 1.6;
   const h = size * 1.7;
@@ -61,8 +62,14 @@ export function Pill({
   );
 }
 
+interface PinProps {
+  x: number;
+  y: number;
+  size?: number;
+}
+
 /** Ghim vị trí phòng đang chọn (có hiệu ứng nảy). */
-export function Pin({ x, y, size = 3 }: { x: number; y: number; size?: number }) {
+export function Pin({ x, y, size = 3 }: PinProps) {
   const s = size;
   return (
     <g className="pin" transform={`translate(${x} ${y})`} pointerEvents="none">

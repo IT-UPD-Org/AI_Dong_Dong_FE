@@ -31,7 +31,7 @@ export const CAMPUS_REGISTRY: Record<CampusId, CampusCapabilityMeta> = {
 export const DEFAULT_CAMPUS_ID: CampusId = 'MINH_KHAI';
 
 export function getAvailableCampusIds(): CampusId[] {
-  return (Object.values(CAMPUS_REGISTRY) as CampusCapabilityMeta[])
+  return Object.values(CAMPUS_REGISTRY)
     .filter((c) => c.available)
     .map((c) => c.id);
 }
@@ -54,7 +54,7 @@ export const SEND_CAMPUS_CAPABILITIES_TO_BE = false;
 export function buildCampusMapCapabilitiesPayload() {
   return {
     available_campuses: getAvailableCampusIds(),
-    unavailable_campuses: (Object.values(CAMPUS_REGISTRY) as CampusCapabilityMeta[])
+    unavailable_campuses: Object.values(CAMPUS_REGISTRY)
       .filter((c) => !c.available)
       .map((c) => c.id),
     default_campus: DEFAULT_CAMPUS_ID,

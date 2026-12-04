@@ -43,7 +43,7 @@ describe("user display name", () => {
 
 describe("admin filters", () => {
   it("adds user_id to the users and chats requests only when given", async () => {
-    client.mockResolvedValue([]);
+    client.mockResolvedValue({ items: [], total: 0 });
     await adminApi.getUsers(2);
     await adminApi.getUsers(1, "42");
     await adminApi.getAllChats(3, "42");
@@ -57,11 +57,15 @@ describe("admin filters", () => {
   });
 
   it("keeps the owner name, with null for a deleted user", async () => {
-    client.mockResolvedValue([
-      { id: "1", title: "a", disabled: false, async_status: "none", user_id: "5", user_name: "Alice" },
-      { id: "2", title: "b", disabled: false, async_status: "none", user_id: "6", user_name: null },
-    ]);
+    client.mockResolvedValue({
+      items: [
+        { id: "1", title: "a", disabled: false, async_status: "none", user_id: "5", user_name: "Alice" },
+        { id: "2", title: "b", disabled: false, async_status: "none", user_id: "6", user_name: null },
+      ],
+      total: 2,
+    });
     const chats = await adminApi.getAllChats();
-    expect(chats.map((c) => c.userName)).toEqual(["Alice", null]);
+    expect(chats.items.map((c) => c.userName)).toEqual(["Alice", null]);
+    expect(chats.total).toBe(2);
   });
 });

@@ -5,6 +5,15 @@ import { useLanguage } from "../../contexts/LanguageContext";
 
 const TRANSITION_CLASS = "theme-transition";
 const TRANSITION_MS = 300;
+let transitionTimer: number | null = null;
+
+const LANGUAGES = [
+  { flag: "🇻🇳", label: "Tiếng Việt", value: "vi", locked: false },
+  { flag: "🇬🇧", label: "English",    value: "en", locked: false },
+  { flag: "🇨🇳", label: "Tiếng Trung", value: "zh", locked: true  },
+  { flag: "🇯🇵", label: "Tiếng Nhật",  value: "ja", locked: true  },
+  { flag: "🇰🇷", label: "Tiếng Hàn",  value: "ko", locked: true  },
+] as const;
 
 /** Animate only colors, and only for the moment the theme flips. */
 function withThemeTransition(apply: () => void) {
@@ -12,7 +21,11 @@ function withThemeTransition(apply: () => void) {
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   if (!reduceMotion) root.classList.add(TRANSITION_CLASS);
   apply();
-  window.setTimeout(() => root.classList.remove(TRANSITION_CLASS), TRANSITION_MS);
+  if (transitionTimer !== null) window.clearTimeout(transitionTimer);
+  transitionTimer = window.setTimeout(() => {
+    root.classList.remove(TRANSITION_CLASS);
+    transitionTimer = null;
+  }, TRANSITION_MS);
 }
 
 function useMounted() {
@@ -99,24 +112,17 @@ export function LanguageToggle() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!open) return;
     function handleClickOutside(e: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     }
-    if (open) document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [open]);
 
-  const languages = [
-    { flag: "🇻🇳", label: "Tiếng Việt", value: "vi", locked: false },
-    { flag: "🇬🇧", label: "English",    value: "en", locked: false },
-    { flag: "🇨🇳", label: "Tiếng Trung", value: "zh", locked: true  },
-    { flag: "🇯🇵", label: "Tiếng Nhật",  value: "ja", locked: true  },
-    { flag: "🇰🇷", label: "Tiếng Hàn",  value: "ko", locked: true  },
-  ] as const;
-
-  const current = languages.find((l) => l.value === language) ?? languages[0];
+  const current = LANGUAGES.find((l) => l.value === language) ?? LANGUAGES[0];
 
   return (
     <div ref={containerRef} className="relative">
@@ -140,7 +146,7 @@ export function LanguageToggle() {
 
       {open && (
         <div className="absolute bottom-full left-0 mb-1 z-50 min-w-[160px] rounded-xl border border-border bg-elevated shadow-lg py-1">
-          {languages.map(({ flag, label, value, locked }) => {
+          {LANGUAGES.map(({ flag, label, value, locked }) => {
             const isSelected = language === value;
             return (
               <button

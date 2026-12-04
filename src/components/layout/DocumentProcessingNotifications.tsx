@@ -15,25 +15,31 @@ export function DocumentProcessingNotifications() {
   const [docs, setDocs] = useState<Document[]>([]);
 
   useEffect(() => {
-    const timers = new Set<ReturnType<typeof setTimeout>>();
+    const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
     const unsubscribe = documentApi.subscribe((update) => {
       setDocs((prev) => applyDocumentUpdate(prev, update));
 
-      // Dismiss finished uploads after a short delay.
+      // Dismiss finished uploads after a short delay (resetting any prior timer for the same doc).
       const { doc } = update;
+      const existing = timers.get(doc.document_id);
+      if (existing) {
+        clearTimeout(existing);
+        timers.delete(doc.document_id);
+      }
       if (doc.status === "ready" || doc.status === "error") {
         const timer = setTimeout(() => {
           setDocs((prev) => prev.filter((d) => d.document_id !== doc.document_id));
-          timers.delete(timer);
+          timers.delete(doc.document_id);
         }, doc.status === "error" ? 6000 : 3000);
-        timers.add(timer);
+        timers.set(doc.document_id, timer);
       }
     });
 
     return () => {
       unsubscribe();
       timers.forEach(clearTimeout);
+      timers.clear();
     };
   }, []);
 

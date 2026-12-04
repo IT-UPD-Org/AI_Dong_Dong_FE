@@ -83,7 +83,6 @@
 .upd-landing-button--primary:hover { background: #04714a; }
 .upd-landing-button--outline { border: 1px solid #121311; color: #121311; }
 .upd-landing-button--outline:hover { background: rgb(18 19 17 / .08); }
-.upd-hero :focus-visible { outline-color: #121311; }
 .upd-landing-kicker { margin: 0; font-size: 12px; line-height: 16px; text-transform: uppercase; letter-spacing: 0; color: var(--muted-foreground); }
 
 .upd-demo { overflow: hidden; border-top: 1px solid var(--border); padding: 64px 24px; scroll-margin-top: 96px; }
@@ -186,7 +185,6 @@
 @media (min-width: 1024px) and (max-width: 1199px) {
   .upd-public-header { padding-inline: 24px; }
   .upd-public-header__brand { gap: 10px; }
-  .upd-public-header__full-logo img { width: 180px; }
   .upd-public-header__nav { gap: 16px; font-size: 13px; }
 }
 @media (max-width: 374px) {

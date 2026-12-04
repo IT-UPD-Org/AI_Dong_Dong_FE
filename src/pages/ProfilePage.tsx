@@ -5,11 +5,15 @@ import { Coins, HardDrive, KeyRound, LogOut, Mail, Shield } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { authApi } from "../api/auth.api";
+import { STORAGE_QUOTA_BYTES } from "../api/document.api";
 import type { Session } from "../api/types";
 
 const MB = 1024 * 1024;
-const DEFAULT_LIMIT = 236 * MB;
 const DEFAULT_MAX_CREDITS = 1000;
+const DATE_FORMATS: Record<"vi" | "en", Intl.DateTimeFormat> = {
+  vi: new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short" }),
+  en: new Intl.DateTimeFormat("en-GB", { dateStyle: "short", timeStyle: "short" }),
+};
 
 function formatMb(bytes: number): string {
   return `${(bytes / MB).toFixed(1)} MB`;
@@ -84,10 +88,10 @@ export function ProfilePage() {
 
   const maxCredits = user?.max_credits ?? DEFAULT_MAX_CREDITS;
   const used = user?.storage_used ?? 0;
-  const limit = user?.storage_limit || DEFAULT_LIMIT;
+  const limit = user?.storage_limit || STORAGE_QUOTA_BYTES;
   const percent = Math.min(100, Math.round((used / limit) * 100));
   const nearlyFull = percent >= 90;
-  const dateFormat = new Intl.DateTimeFormat(isEn ? "en-GB" : "vi-VN", { dateStyle: "short", timeStyle: "short" });
+  const dateFormat = DATE_FORMATS[isEn ? "en" : "vi"];
 
   const card = "rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6";
 

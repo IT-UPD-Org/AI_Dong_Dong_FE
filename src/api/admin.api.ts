@@ -1,13 +1,13 @@
-import { apiClient } from './client';
+import { apiClient, withStringId } from './client';
 import type { PageResponse } from './pagination';
 import { toUser } from './auth.api';
 import { toConversation } from './chat.api';
 import type { AccountRequest, RequestStatus, StorageRequest, TokenRequest } from './approval.api';
 import type {
   AdminConversation,
-  AdminUserUpdate,
   AdminConversationSummary,
   AdminFile,
+  AdminUserUpdate,
   BEUser,
   ModelInfo,
   ModelInput,
@@ -19,10 +19,6 @@ import type {
 
 /** Admin endpoints page by 10 (`?p=`); files use `page`/`limit`. */
 export const ADMIN_PAGE_SIZE = 10;
-
-function withStringIds<T extends { id: string | number }>(item: T): T {
-  return { ...item, id: String(item.id) };
-}
 
 export type RequestKind = 'account' | 'storage' | 'token';
 
@@ -36,32 +32,32 @@ export type AdminAccountRequest = AccountRequest & RequestOwner;
 export type AdminStorageRequest = StorageRequest & RequestOwner;
 export type AdminTokenRequest = TokenRequest & RequestOwner;
 
+export interface AdminRequestMap {
+  account: AdminAccountRequest;
+  storage: AdminStorageRequest;
+  token: AdminTokenRequest;
+}
+
+export type AdminRequest = AdminRequestMap[RequestKind];
+
 /** Snowflake IDs can arrive as numbers; keep them as strings. */
 function withRequestIds<T extends { id: string; user_id: string }>(item: T): T {
   return { ...item, id: String(item.id), user_id: String(item.user_id) };
 }
 
-function requestsUrl(kind: RequestKind, status: RequestStatus | null, page: number): string {
+function adminPageQuery(page: number, userId?: string | null): URLSearchParams {
   const query = new URLSearchParams({ p: String(page) });
-  if (status) query.set('status', status);
-  return `/api/admin/requests/${kind}?${query}`;
-}
-
-function reviewUrl(kind: RequestKind, requestId: string): string {
-  return `/api/admin/requests/${kind}/${requestId}/review`;
-}
-
-function reviewBody(approve: boolean, note?: string): RequestInit {
-  return { method: 'POST', body: JSON.stringify({ approve, note: note?.trim() || null }) };
+  if (userId) query.set('user_id', userId);
+  return query;
 }
 
 export const adminApi = {
   // ---- Users ----------------------------------------------------------------
   /** One page of users; `userId` narrows the list to that exact user (0 or 1 result). */
   async getUsers(page = 1, userId?: string | null): Promise<PageResponse<User>> {
-    const query = new URLSearchParams({ p: String(page) });
-    if (userId) query.set('user_id', userId);
-    const users = await apiClient<PageResponse<BEUser>>(`/api/admin/users?${query}`);
+    const users = await apiClient<PageResponse<BEUser>>(
+      `/api/admin/users?${adminPageQuery(page, userId)}`,
+    );
     return { ...users, items: users.items.map(toUser) };
   },
 
@@ -76,46 +72,44 @@ export const adminApi = {
   },
 
   // ---- Requests -------------------------------------------------------------
-  /** Access requests, newest first, 20 per page; `status` null lists all. */
-  async getAccountRequests(status: RequestStatus | null, page = 1): Promise<PageResponse<AdminAccountRequest>> {
-    const data = await apiClient<PageResponse<AdminAccountRequest>>(requestsUrl('account', status, page));
+  /** Access/storage/token requests, newest first, 20 per page; `status` null lists all. */
+  async getRequests<K extends RequestKind>(
+    kind: K,
+    status: RequestStatus | null,
+    page = 1,
+  ): Promise<PageResponse<AdminRequestMap[K]>> {
+    const query = new URLSearchParams({ p: String(page) });
+    if (status) query.set('status', status);
+    const data = await apiClient<PageResponse<AdminRequestMap[K]>>(
+      `/api/admin/requests/${kind}?${query}`,
+    );
     return { ...data, items: data.items.map(withRequestIds) };
   },
 
-  async getStorageRequests(status: RequestStatus | null, page = 1): Promise<PageResponse<AdminStorageRequest>> {
-    const data = await apiClient<PageResponse<AdminStorageRequest>>(requestsUrl('storage', status, page));
-    return { ...data, items: data.items.map(withRequestIds) };
-  },
-
-  async getTokenRequests(status: RequestStatus | null, page = 1): Promise<PageResponse<AdminTokenRequest>> {
-    const data = await apiClient<PageResponse<AdminTokenRequest>>(requestsUrl('token', status, page));
-    return { ...data, items: data.items.map(withRequestIds) };
-  },
-
-  reviewTokenRequest(requestId: string, approve: boolean, note?: string): Promise<AdminTokenRequest> {
-    return apiClient<AdminTokenRequest>(reviewUrl('token', requestId), reviewBody(approve, note)).then(withRequestIds);
-  },
-
-  /** Approve (user becomes active) or reject (user can ask again) an access request. */
-  async reviewAccountRequest(requestId: string, approve: boolean, note?: string): Promise<AdminAccountRequest> {
-    return withRequestIds(await apiClient<AdminAccountRequest>(reviewUrl('account', requestId), reviewBody(approve, note)));
-  },
-
-  /** Approve (raises the user's storage limit) or reject a storage request. */
-  async reviewStorageRequest(requestId: string, approve: boolean, note?: string): Promise<AdminStorageRequest> {
-    return withRequestIds(await apiClient<AdminStorageRequest>(reviewUrl('storage', requestId), reviewBody(approve, note)));
+  /** Approve or reject a request of the given kind. */
+  async reviewRequest<K extends RequestKind>(
+    kind: K,
+    requestId: string,
+    approve: boolean,
+    note?: string,
+  ): Promise<AdminRequestMap[K]> {
+    const data = await apiClient<AdminRequestMap[K]>(
+      `/api/admin/requests/${kind}/${requestId}/review`,
+      { method: 'POST', body: JSON.stringify({ approve, note: note?.trim() || null }) },
+    );
+    return withRequestIds(data);
   },
 
   // ---- Files ----------------------------------------------------------------
   async getFiles(page = 1, limit = 50): Promise<PageResponse<AdminFile>> {
     const files = await apiClient<PageResponse<AdminFile>>(`/api/admin/files?page=${page}&limit=${limit}`);
-    return { ...files, items: files.items.map((f) => ({ ...withStringIds(f), user_id: String(f.user_id) })) };
+    return { ...files, items: files.items.map((f) => ({ ...withStringId(f), user_id: String(f.user_id) })) };
   },
 
   // ---- Models ---------------------------------------------------------------
   async getModels(page = 1): Promise<PageResponse<ModelInfo>> {
     const models = await apiClient<PageResponse<ModelInfo>>(`/api/admin/models?p=${page}`);
-    return { ...models, items: models.items.map((m) => ({ ...withStringIds(m), provider_id: String(m.provider_id) })) };
+    return { ...models, items: models.items.map((m) => ({ ...withStringId(m), provider_id: String(m.provider_id) })) };
   },
 
   createModel(input: ModelInput): Promise<ModelInfo> {
@@ -133,7 +127,7 @@ export const adminApi = {
   // ---- Providers ------------------------------------------------------------
   async getProviders(page = 1): Promise<PageResponse<ProviderInfo>> {
     const providers = await apiClient<PageResponse<ProviderInfo>>(`/api/admin/providers?p=${page}`);
-    return { ...providers, items: providers.items.map(withStringIds) };
+    return { ...providers, items: providers.items.map(withStringId) };
   },
 
   getProviderTypes(): Promise<ProviderTypeResponse[]> {
@@ -159,9 +153,9 @@ export const adminApi = {
   // ---- Chats ----------------------------------------------------------------
   /** Every user's conversations, newest first, 10 per page, with their owner. */
   async getAllChats(page = 1, userId?: string | null): Promise<PageResponse<AdminConversation>> {
-    const query = new URLSearchParams({ p: String(page) });
-    if (userId) query.set('user_id', userId);
-    const chats = await apiClient<PageResponse<AdminConversationSummary>>(`/api/admin/chats?${query}`);
+    const chats = await apiClient<PageResponse<AdminConversationSummary>>(
+      `/api/admin/chats?${adminPageQuery(page, userId)}`,
+    );
     return {
       ...chats,
       items: chats.items.map((c) => ({

@@ -10,7 +10,7 @@ export interface MapCanvasHandle {
   focus: (x: number, y: number, k: number) => void;
 }
 
-interface Props {
+interface MapCanvasProps {
   viewBox: [number, number, number, number];
   children: ReactNode;
   onBackgroundClick?: () => void;
@@ -18,7 +18,7 @@ interface Props {
 }
 
 /** Khung SVG chứa mô hình 2.5D / 2D, zoom/pan mượt bằng d3-zoom. */
-export function MapCanvas({ viewBox, children, onBackgroundClick, ref }: Props) {
+export function MapCanvas({ viewBox, children, onBackgroundClick, ref }: MapCanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const gRef = useRef<SVGGElement>(null);
   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
@@ -26,7 +26,9 @@ export function MapCanvas({ viewBox, children, onBackgroundClick, ref }: Props) 
   vbRef.current = viewBox;
 
   useEffect(() => {
-    const svg = select(svgRef.current!);
+    const svgEl = svgRef.current;
+    if (!svgEl) return;
+    const svg = select(svgEl);
     const z = d3zoom<SVGSVGElement, unknown>()
       .scaleExtent([0.45, 8])
       .on('zoom', (ev) => {
@@ -41,20 +43,28 @@ export function MapCanvas({ viewBox, children, onBackgroundClick, ref }: Props) 
 
   useImperativeHandle(ref, () => ({
     reset(animate = true) {
-      const svg = select(svgRef.current!);
-      const z = zoomRef.current!;
+      const svgEl = svgRef.current;
+      const z = zoomRef.current;
+      if (!svgEl || !z) return;
+      const svg = select(svgEl);
       if (animate) svg.transition().duration(550).call(z.transform, zoomIdentity);
       else svg.call(z.transform, zoomIdentity);
     },
     zoomBy(k: number) {
-      select(svgRef.current!).transition().duration(300).call(zoomRef.current!.scaleBy, k);
+      const svgEl = svgRef.current;
+      const z = zoomRef.current;
+      if (!svgEl || !z) return;
+      select(svgEl).transition().duration(300).call(z.scaleBy, k);
     },
     focus(x: number, y: number, k: number) {
+      const svgEl = svgRef.current;
+      const z = zoomRef.current;
+      if (!svgEl || !z) return;
       const [vx, vy, vw, vh] = vbRef.current;
       const cx = vx + vw / 2;
       const cy = vy + vh / 2;
       const t = zoomIdentity.translate(cx, cy).scale(k).translate(-x, -y);
-      select(svgRef.current!).transition().duration(700).call(zoomRef.current!.transform, t);
+      select(svgEl).transition().duration(700).call(z.transform, t);
     },
   }));
 

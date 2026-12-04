@@ -24,24 +24,25 @@ export function searchRooms(query: string, limit = 12): SearchHit[] {
 
   for (const ref of allRooms()) {
     const r = ref.room;
+    const code = normalize(r.code ?? '');
+    const aliases = r.aliases.map(normalize);
     const fields = [
-      r.code ?? '',
-      ...r.aliases,
-      r.name,
-      r.unit ?? '',
-      r.short_name ?? '',
-      ref.floor.name,
-      ref.building.name,
-    ].map(normalize);
+      code,
+      ...aliases,
+      normalize(r.name),
+      normalize(r.unit ?? ''),
+      normalize(r.short_name ?? ''),
+      normalize(ref.floor.name),
+      normalize(ref.building.name),
+    ];
 
     const joined = fields.join(' ');
     if (!terms.every((t) => joined.includes(t))) continue;
 
     let score = 10;
-    const code = normalize(r.code ?? '');
     if (code === q) score = 100;
-    else if (r.aliases.some((a) => normalize(a) === q)) score = 95;
-    else if (code.startsWith(q) || r.aliases.some((a) => normalize(a).startsWith(q))) score = 80;
+    else if (aliases.some((a) => a === q)) score = 95;
+    else if (code.startsWith(q) || aliases.some((a) => a.startsWith(q))) score = 80;
     else if (fields.some((f) => f.includes(q))) score = 50;
 
     hits.push({ ref, score });

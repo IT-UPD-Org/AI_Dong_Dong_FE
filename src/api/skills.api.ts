@@ -20,13 +20,7 @@ export interface SkillCreateInput {
   enabled?: boolean;
 }
 
-export interface SkillUpdateInput {
-  slug?: string;
-  name?: string;
-  description?: string;
-  instructions?: string;
-  enabled?: boolean;
-}
+export type SkillUpdateInput = Partial<SkillCreateInput>;
 
 function normalizeSkill(raw: Skill): Skill {
   return {
@@ -53,11 +47,6 @@ export const skillsApi = {
 
     const data = await apiClient<PageResponse<Skill>>(`/api/admin/skills?${params.toString()}`);
     return { ...data, items: data.items.map(normalizeSkill) };
-  },
-
-  async getSkill(id: string): Promise<Skill> {
-    const data = await apiClient<Skill>(`/api/admin/skills/${encodeURIComponent(id)}`);
-    return normalizeSkill(data);
   },
 
   async createSkill(input: SkillCreateInput): Promise<Skill> {

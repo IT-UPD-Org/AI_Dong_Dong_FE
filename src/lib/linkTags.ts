@@ -53,8 +53,7 @@ function isPartialTag(tail: string): boolean {
 }
 
 /** While a reply streams, drop a trailing tag that is not finished yet. */
-export function hidePartialTag(content: string): string {
-  const ranges = codeRanges(content);
+function hidePartialTagWithRanges(content: string, ranges: Range[]): string {
   for (const needle of ["<Link", "<"]) {
     const index = content.lastIndexOf(needle);
     if (index === -1 || inside(ranges, index)) continue;
@@ -63,12 +62,19 @@ export function hidePartialTag(content: string): string {
   return content;
 }
 
+export function hidePartialTag(content: string): string {
+  if (!content.includes("<")) return content;
+  return hidePartialTagWithRanges(content, codeRanges(content));
+}
+
 /** Split reply markdown into markdown pieces and link tags, in order. */
 export function splitLinkTags(content: string): LinkSegment[] {
-  const text = hidePartialTag(content);
+  if (!content.includes("<")) return content ? [{ type: "markdown", text: content }] : [];
+
+  const ranges = codeRanges(content);
+  const text = hidePartialTagWithRanges(content, ranges);
   if (!text.includes("<Link")) return text ? [{ type: "markdown", text }] : [];
 
-  const ranges = codeRanges(text);
   const segments: LinkSegment[] = [];
   let last = 0;
   for (const m of text.matchAll(TAG)) {

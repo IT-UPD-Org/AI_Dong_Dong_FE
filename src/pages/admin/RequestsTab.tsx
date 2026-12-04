@@ -3,12 +3,9 @@ import { toast } from "sonner";
 import {
   adminApi,
   type AdminAccountRequest,
-  type AdminStorageRequest,
-  type AdminTokenRequest,
+  type AdminRequest,
   type RequestKind,
 } from "../../api/admin.api";
-
-type AnyRequest = AdminAccountRequest | AdminStorageRequest | AdminTokenRequest;
 import type { RequestStatus } from "../../api/approval.api";
 import type { PageResponse } from "../../api/pagination";
 import { ListState, Pager, usePagedList } from "./shared";
@@ -53,31 +50,19 @@ function AccountDetails({ request }: { request: AdminAccountRequest }) {
 
 function RequestList({ kind, status }: { kind: RequestKind; status: RequestStatus | null }) {
   const load = useCallback(
-    (page: number): Promise<PageResponse<AnyRequest>> =>
-      kind === "account"
-        ? adminApi.getAccountRequests(status, page)
-        : kind === "token"
-          ? adminApi.getTokenRequests(status, page)
-          : adminApi.getStorageRequests(status, page),
+    (page: number): Promise<PageResponse<AdminRequest>> =>
+      adminApi.getRequests(kind, status, page),
     [kind, status],
   );
   const list = usePagedList(load, PAGE_SIZE);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
 
-  async function review(request: AnyRequest, approve: boolean) {
+  async function review(request: AdminRequest, approve: boolean) {
     setBusyId(request.id);
     try {
-      const note = notes[request.id];
-      const updated: AnyRequest =
-        kind === "account"
-          ? await adminApi.reviewAccountRequest(request.id, approve, note)
-          : kind === "token"
-            ? await adminApi.reviewTokenRequest(request.id, approve, note)
-            : await adminApi.reviewStorageRequest(request.id, approve, note);
-      list.setItems((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+      await adminApi.reviewRequest(kind, request.id, approve, notes[request.id]);
       toast.success(approve ? `Đã duyệt yêu cầu của ${request.user_name}.` : `Đã từ chối yêu cầu của ${request.user_name}.`);
-      // Reload so the list and page counts match the filter after the status change.
       void list.reload();
     } catch (err) {
       toast.error((err as Error).message);

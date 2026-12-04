@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
+import type * as THREE from "three";
 import { useTheme } from "next-themes";
+
+type ThreeModule = typeof import("three");
 
 export interface MonochromePalette {
   primary: number;
@@ -9,33 +11,37 @@ export interface MonochromePalette {
   isDark: boolean;
 }
 
+export interface WireframeSceneProps {
+  className?: string;
+  surfaceTone?: "dark" | "auto";
+  caption?: string;
+}
+
 export interface SceneBuildContext {
+  THREE: ThreeModule;
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   palette: MonochromePalette;
   isMobile: boolean;
-  dotTexture: THREE.CanvasTexture;
+  lineMat: (color: number, opacity: number) => THREE.LineBasicMaterial;
+  dotMat: (color: number, size: number, opacity?: number) => THREE.PointsMaterial;
+  posGeo: (positions: Float32Array | number[]) => THREE.BufferGeometry;
 }
 
 export interface SceneUpdateState {
   /** Smoothly accumulated continuous loop time in seconds (never resets). */
   elapsed: number;
-  /** Clamped frame delta in seconds. */
-  delta: number;
   /** Normalized pointer X (-1..1), smoothly lerped to 0 on leave. */
   pointerX: number;
   /** Normalized pointer Y (-1..1), smoothly lerped to 0 on leave. */
   pointerY: number;
-  /** Hover intensity (0..1), smoothly lerped. */
-  hover: number;
-  isMobile: boolean;
 }
 
-export type SceneBuilder = (
+type SceneBuilder = (
   ctx: SceneBuildContext,
 ) => (state: SceneUpdateState) => void;
 
-export interface WireframeModelProps {
+interface WireframeModelProps {
   buildScene: SceneBuilder;
   label: string;
   caption?: string;
@@ -45,6 +51,8 @@ export interface WireframeModelProps {
   fov?: number;
   className?: string;
 }
+
+const DEFAULT_CAMERA_POSITION: [number, number, number] = [0, 0, 5.2];
 
 const DARK_PALETTE: MonochromePalette = {
   primary: 0xffffff,
@@ -61,7 +69,7 @@ const LIGHT_PALETTE: MonochromePalette = {
 };
 
 /** Creates a crisp monochrome circular sprite texture for vertex nodes. */
-function createMonochromeDotTexture(): THREE.CanvasTexture {
+function createMonochromeDotTexture(THREE: ThreeModule): THREE.CanvasTexture {
   const size = 64;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -80,18 +88,22 @@ function createMonochromeDotTexture(): THREE.CanvasTexture {
 }
 
 function disposeObjectTree(root: THREE.Object3D): void {
+  const geometries = new Set<THREE.BufferGeometry>();
+  const materials = new Set<THREE.Material>();
+
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
-    if (mesh.geometry) {
-      mesh.geometry.dispose();
-    }
+    if (mesh.geometry) geometries.add(mesh.geometry);
     const material = mesh.material;
     if (Array.isArray(material)) {
-      material.forEach((m) => m.dispose());
+      material.forEach((m) => materials.add(m));
     } else if (material) {
-      material.dispose();
+      materials.add(material);
     }
   });
+
+  geometries.forEach((g) => g.dispose());
+  materials.forEach((m) => m.dispose());
 }
 
 function WireframeFallbackSvg({ isDark }: { isDark: boolean }) {
@@ -138,7 +150,7 @@ export function WireframeModel({
   label,
   caption,
   surfaceTone = "auto",
-  cameraPosition = [0, 0, 5.2],
+  cameraPosition = DEFAULT_CAMERA_POSITION,
   fov = 38,
   className = "",
 }: WireframeModelProps) {
@@ -149,9 +161,12 @@ export function WireframeModel({
   const [hasEnteredViewport, setHasEnteredViewport] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
   const isVisibleRef = useRef(true);
+  const resumeLoopRef = useRef<(() => void) | null>(null);
 
   const pointerTargetRef = useRef({ x: 0, y: 0, hover: 0 });
   const pointerSmoothRef = useRef({ x: 0, y: 0, hover: 0 });
+
+  const [camX, camY, camZ] = cameraPosition;
 
   // IntersectionObserver for lazy mounting + pausing off-screen render loops.
   useEffect(() => {
@@ -169,6 +184,7 @@ export function WireframeModel({
         isVisibleRef.current = entry.isIntersecting;
         if (entry.isIntersecting) {
           setHasEnteredViewport(true);
+          resumeLoopRef.current?.();
         }
       },
       { rootMargin: "140px 0px", threshold: 0.01 },
@@ -178,137 +194,176 @@ export function WireframeModel({
     return () => observer.disconnect();
   }, []);
 
-  // Three.js lifecycle: mount, continuous clock-based animation loop, resize, cleanup.
+  // Dynamically load Three.js on first viewport entry, then manage WebGL lifecycle.
   useEffect(() => {
     if (!hasEnteredViewport || webglFailed) return;
     const container = containerRef.current;
     if (!container) return;
 
-    const isMobile = window.innerWidth < 768;
-    const reducedMotion =
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    let cancelled = false;
+    let cleanup: (() => void) | null = null;
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        powerPreference: "high-performance",
+    void import("three")
+      .then((THREE) => {
+        if (cancelled) return;
+
+        const isMobile = window.innerWidth < 768;
+        const reducedMotion =
+          window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+        let renderer: THREE.WebGLRenderer;
+        try {
+          renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true,
+            powerPreference: "high-performance",
+          });
+        } catch {
+          setWebglFailed(true);
+          return;
+        }
+
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+        renderer.setPixelRatio(dpr);
+        renderer.setClearColor(0x000000, 0);
+
+        const width = container.clientWidth || 320;
+        const height = container.clientHeight || 260;
+        renderer.setSize(width, height, false);
+        renderer.domElement.style.width = "100%";
+        renderer.domElement.style.height = "100%";
+        renderer.domElement.style.display = "block";
+        container.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(fov, width / height, 0.1, 100);
+        camera.position.set(camX, camY, camZ);
+        camera.lookAt(0, 0, 0);
+
+        const dotTexture = createMonochromeDotTexture(THREE);
+        const palette = isDark ? DARK_PALETTE : LIGHT_PALETTE;
+        const updateScene = buildScene({
+          THREE,
+          scene,
+          camera,
+          palette,
+          isMobile,
+          lineMat: (color, opacity) =>
+            new THREE.LineBasicMaterial({ color, transparent: true, opacity }),
+          dotMat: (color, size, opacity = 1) =>
+            new THREE.PointsMaterial({
+              color,
+              size,
+              map: dotTexture,
+              transparent: true,
+              opacity,
+              alphaTest: 0.2,
+              depthWrite: false,
+            }),
+          posGeo: (positions) => {
+            const geo = new THREE.BufferGeometry();
+            const attr =
+              positions instanceof Float32Array
+                ? new THREE.BufferAttribute(positions, 3)
+                : new THREE.Float32BufferAttribute(positions, 3);
+            geo.setAttribute("position", attr);
+            return geo;
+          },
+        });
+
+        let resizeObserver: ResizeObserver | null = null;
+        if (typeof ResizeObserver !== "undefined") {
+          resizeObserver = new ResizeObserver((entries) => {
+            const entry = entries[0];
+            if (!entry) return;
+            const w = Math.max(1, Math.floor(entry.contentRect.width));
+            const h = Math.max(1, Math.floor(entry.contentRect.height));
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+          });
+          resizeObserver.observe(container);
+        }
+
+        let rafId = 0;
+        let lastTime = performance.now();
+        let elapsed = 0;
+
+        const scheduleNext = () => {
+          if (cancelled || rafId !== 0 || !isVisibleRef.current || document.hidden) {
+            return;
+          }
+          lastTime = performance.now();
+          rafId = window.requestAnimationFrame(animate);
+        };
+
+        const animate = (now: number) => {
+          rafId = 0;
+          if (cancelled || !isVisibleRef.current || document.hidden) {
+            lastTime = now;
+            return;
+          }
+
+          const rawDelta = Math.min((now - lastTime) / 1000, 0.05);
+          lastTime = now;
+
+          const target = pointerTargetRef.current;
+          const smooth = pointerSmoothRef.current;
+          const lerpAlpha = Math.min(1, rawDelta * 4.5);
+          smooth.x += (target.x - smooth.x) * lerpAlpha;
+          smooth.y += (target.y - smooth.y) * lerpAlpha;
+          smooth.hover += (target.hover - smooth.hover) * lerpAlpha;
+
+          const motionScale = reducedMotion
+            ? 0.15
+            : isMobile
+              ? 0.72
+              : 1 + smooth.hover * 0.35;
+          elapsed += rawDelta * motionScale;
+
+          updateScene({
+            elapsed,
+            pointerX: smooth.x,
+            pointerY: smooth.y,
+          });
+
+          renderer.render(scene, camera);
+          rafId = window.requestAnimationFrame(animate);
+        };
+
+        const onVisibilityChange = () => {
+          if (!document.hidden) scheduleNext();
+        };
+        document.addEventListener("visibilitychange", onVisibilityChange);
+        resumeLoopRef.current = scheduleNext;
+
+        // Initial render so the frame is immediately populated.
+        updateScene({ elapsed: 0, pointerX: 0, pointerY: 0 });
+        renderer.render(scene, camera);
+        scheduleNext();
+
+        cleanup = () => {
+          resumeLoopRef.current = null;
+          document.removeEventListener("visibilitychange", onVisibilityChange);
+          if (rafId) window.cancelAnimationFrame(rafId);
+          resizeObserver?.disconnect();
+          disposeObjectTree(scene);
+          dotTexture.dispose();
+          renderer.dispose();
+          if (renderer.domElement.parentNode === container) {
+            container.removeChild(renderer.domElement);
+          }
+        };
+      })
+      .catch(() => {
+        if (!cancelled) setWebglFailed(true);
       });
-    } catch {
-      setWebglFailed(true);
-      return;
-    }
-
-    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
-    renderer.setPixelRatio(dpr);
-    renderer.setClearColor(0x000000, 0);
-
-    const width = container.clientWidth || 320;
-    const height = container.clientHeight || 260;
-    renderer.setSize(width, height, false);
-    renderer.domElement.style.width = "100%";
-    renderer.domElement.style.height = "100%";
-    renderer.domElement.style.display = "block";
-    container.appendChild(renderer.domElement);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(fov, width / height, 0.1, 100);
-    camera.position.set(cameraPosition[0], cameraPosition[1], cameraPosition[2]);
-    camera.lookAt(0, 0, 0);
-
-    const dotTexture = createMonochromeDotTexture();
-    const palette = isDark ? DARK_PALETTE : LIGHT_PALETTE;
-    const updateScene = buildScene({
-      scene,
-      camera,
-      palette,
-      isMobile,
-      dotTexture,
-    });
-
-    // ResizeObserver keeps aspect ratio exact without thrashing layout.
-    let resizeObserver: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined") {
-      resizeObserver = new ResizeObserver((entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        const w = Math.max(1, Math.floor(entry.contentRect.width));
-        const h = Math.max(1, Math.floor(entry.contentRect.height));
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h, false);
-      });
-      resizeObserver.observe(container);
-    }
-
-    let rafId = 0;
-    let lastTime = performance.now();
-    let elapsed = 0;
-
-    const animate = (now: number) => {
-      rafId = window.requestAnimationFrame(animate);
-
-      // Pause GPU rendering when outside the viewport.
-      if (!isVisibleRef.current || document.hidden) {
-        lastTime = now;
-        return;
-      }
-
-      const rawDelta = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-
-      // Smoothly lerp pointer parallax and hover multiplier.
-      const target = pointerTargetRef.current;
-      const smooth = pointerSmoothRef.current;
-      const lerpAlpha = Math.min(1, rawDelta * 4.5);
-      smooth.x += (target.x - smooth.x) * lerpAlpha;
-      smooth.y += (target.y - smooth.y) * lerpAlpha;
-      smooth.hover += (target.hover - smooth.hover) * lerpAlpha;
-
-      const motionScale = reducedMotion
-        ? 0.15
-        : isMobile
-          ? 0.72
-          : 1 + smooth.hover * 0.35;
-      const scaledDelta = rawDelta * motionScale;
-      elapsed += scaledDelta;
-
-      updateScene({
-        elapsed,
-        delta: scaledDelta,
-        pointerX: smooth.x,
-        pointerY: smooth.y,
-        hover: smooth.hover,
-        isMobile,
-      });
-
-      renderer.render(scene, camera);
-    };
-
-    // Initial render so the frame is immediately populated.
-    updateScene({
-      elapsed: 0,
-      delta: 0,
-      pointerX: 0,
-      pointerY: 0,
-      hover: 0,
-      isMobile,
-    });
-    renderer.render(scene, camera);
-    rafId = window.requestAnimationFrame(animate);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
-      resizeObserver?.disconnect();
-      disposeObjectTree(scene);
-      dotTexture.dispose();
-      renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
+      cancelled = true;
+      cleanup?.();
     };
-  }, [hasEnteredViewport, webglFailed, buildScene, isDark, fov, cameraPosition]);
+  }, [hasEnteredViewport, webglFailed, buildScene, isDark, fov, camX, camY, camZ]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();

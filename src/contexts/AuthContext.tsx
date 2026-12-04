@@ -1,9 +1,9 @@
 import * as Sentry from '@sentry/react';
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { authApi } from '../api/auth.api';
 import { getStoredToken, removeStoredToken } from '../api/client';
 import type { User } from '../api/types';
-import { identifyUser } from '../lib/analytics';
+import { cancelIdentifyUser, identifyUser } from '../lib/analytics';
 
 interface AuthContextType {
   user: User | null;
@@ -31,6 +31,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // gets the opaque ID and role.
   useEffect(() => {
     if (!user) {
+      cancelIdentifyUser();
       Sentry.setUser(null);
       trackedUserId.current = null;
       return;
@@ -46,7 +47,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const clearSession = useCallback(() => {
     removeStoredToken();
-    localStorage.removeItem('dev_mock_user');
     setUser(null);
   }, []);
 
@@ -57,13 +57,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (getStoredToken()) {
         try {
           const currentUser = await authApi.getCurrentUser();
-          if (!cancelled) {
-            setUser(currentUser);
-          }
+          if (!cancelled) setUser(currentUser);
         } catch {
-          if (!cancelled) {
-            clearSession();
-          }
+          if (!cancelled) clearSession();
         }
       }
       if (!cancelled) setIsLoading(false);
@@ -79,57 +75,59 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [clearSession]);
 
-  const devLogin = async (email: string, name: string) => {
-    const loggedIn = await authApi.devLogin(email, name);
+  const finishLogin = useCallback(async (request: Promise<User>) => {
+    const loggedIn = await request;
     setUser(loggedIn);
     return loggedIn;
-  };
+  }, []);
 
-  const passwordLogin = async (email: string, password: string) => {
-    const loggedIn = await authApi.passwordLogin(email, password);
-    setUser(loggedIn);
-    return loggedIn;
-  };
+  const devLogin = useCallback(
+    (email: string, name: string) => finishLogin(authApi.devLogin(email, name)),
+    [finishLogin],
+  );
 
-  const microsoftLogin = async (code: string, codeVerifier: string, nonce: string, redirectUri: string) => {
-    const loggedIn = await authApi.microsoftLogin(code, codeVerifier, nonce, redirectUri);
-    setUser(loggedIn);
-    return loggedIn;
-  };
+  const passwordLogin = useCallback(
+    (email: string, password: string) => finishLogin(authApi.passwordLogin(email, password)),
+    [finishLogin],
+  );
 
-  const refreshUser = async () => {
+  const microsoftLogin = useCallback(
+    (code: string, codeVerifier: string, nonce: string, redirectUri: string) =>
+      finishLogin(authApi.microsoftLogin(code, codeVerifier, nonce, redirectUri)),
+    [finishLogin],
+  );
+
+  const refreshUser = useCallback(async () => {
     setUser(await authApi.getCurrentUser());
-  };
+  }, []);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
       await authApi.logout();
     } catch {
       // Local session is cleared regardless of network error
     } finally {
-      localStorage.removeItem('dev_mock_user');
       setUser(null);
     }
-  };
+  }, []);
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isAuthenticated: !!user,
-        isAdmin: user?.role === 'admin',
-        isLoading,
-        devLogin,
-        passwordLogin,
-        microsoftLogin,
-        refreshUser,
-        setUser,
-        logout,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo<AuthContextType>(
+    () => ({
+      user,
+      isAuthenticated: !!user,
+      isAdmin: user?.role === 'admin',
+      isLoading,
+      devLogin,
+      passwordLogin,
+      microsoftLogin,
+      refreshUser,
+      setUser,
+      logout,
+    }),
+    [user, isLoading, devLogin, passwordLogin, microsoftLogin, refreshUser, logout],
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextType {

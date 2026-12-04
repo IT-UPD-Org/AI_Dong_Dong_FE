@@ -1,10 +1,11 @@
-import { useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useConfirm } from '../components/useConfirm';
 import { FileText, UploadCloud, Trash2, File, FileSpreadsheet, FileIcon as FilePdf, MonitorPlay, Image as ImageIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { applyDocumentUpdate, documentApi } from '../api/document.api';
 import type { Document, DocumentStatus, StorageUsage } from '../api/types';
 import { useLanguage } from '../contexts/LanguageContext';
+import { formatBytes as formatFileBytes } from '../lib/filePreviewUtils';
 
 const STATUS_LABELS_VI: Record<DocumentStatus, string> = {
   uploading: 'Đang tải lên',
@@ -23,12 +24,7 @@ const STATUS_LABELS_EN: Record<DocumentStatus, string> = {
 };
 
 function formatBytes(bytes: number, decimals = 1) {
-  if (bytes === 0) return '0 Bytes';
-  const k = 1024;
-  const dm = decimals < 0 ? 0 : decimals;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+  return formatFileBytes(bytes, decimals) || '0 Bytes';
 }
 
 function getFileIcon(filename: string, fileType: Document['file_type']) {
@@ -58,36 +54,44 @@ export function DocumentsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [loadError, setLoadError] = useState('');
+  const mountedRef = useRef(true);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const [d, s] = await Promise.all([
         documentApi.listDocuments(),
         documentApi.getStorageUsage()
       ]);
+      if (!mountedRef.current) return;
       setDocs(d.items);
       setStorage(s);
       setLoadError('');
     } catch (e) {
+      if (!mountedRef.current) return;
       setLoadError((e as Error).message);
     } finally {
-      setLoading(false);
+      if (mountedRef.current) setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchData();
+    mountedRef.current = true;
+    void fetchData();
 
     const unsub = documentApi.subscribe((update) => {
+      if (!mountedRef.current) return;
       setDocs(prev => applyDocumentUpdate(prev, update));
       // Quota only changes once an upload has finished or rolled back.
       if (update.doc.status === 'ready' || update.doc.status === 'error') {
-        documentApi.getStorageUsage().then(setStorage).catch(() => {});
+        documentApi.getStorageUsage().then((s) => mountedRef.current && setStorage(s)).catch(() => {});
       }
     });
 
-    return () => unsub();
-  }, []);
+    return () => {
+      mountedRef.current = false;
+      unsub();
+    };
+  }, [fetchData]);
 
   const handleUpload = async (files: FileList | null) => {
     if (!files) return;
@@ -123,7 +127,10 @@ export function DocumentsPage() {
     }
   };
 
-  const percentUsed = storage ? Math.min(100, Math.round((storage.used_bytes / storage.total_bytes) * 100)) : 0;
+  const percentUsed =
+    storage && storage.total_bytes > 0
+      ? Math.min(100, Math.round((storage.used_bytes / storage.total_bytes) * 100))
+      : 0;
   
   // Calculate SVG dash array for donut chart
   const radius = 40;

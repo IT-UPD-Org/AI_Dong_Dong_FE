@@ -33,15 +33,12 @@ body:has(.project-team) {
   overflow-wrap: break-word;
 }
 
-:is(.dark, .dark *) .project-team,
-.dark.project-team,
-:root.dark .project-team {
+.dark .project-team {
   --team-portrait-bg: #1c241f;
   --team-portrait-fg: #8ca393;
   --team-portrait-frontend: #1f2a23;
   --team-portrait-even: #1e2721;
   --team-tag-bg: rgba(36, 36, 36, 0.88);
-  --team-tag-fg: var(--foreground);
   --team-club-photo: #18221b;
   --team-club-color: #8ca393;
   --team-club-mark: #223328;
@@ -50,7 +47,6 @@ body:has(.project-team) {
   --team-footer-bg: var(--surface);
   --team-footer-fg: var(--muted-foreground);
   --team-footer-brand: var(--foreground);
-  --team-footer-hover: var(--brand-bright);
 }
 
 .project-team__main {

@@ -83,35 +83,20 @@ export function ContributorFilters({
         aria-label={t("contributorsFilterByRole")}
         className="flex flex-wrap items-center gap-1.5"
       >
-        <button
-          type="button"
-          onClick={() => onRoleChange("all")}
-          aria-pressed={selectedRole === "all"}
-          className={`inline-flex min-h-9 sm:min-h-8 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-            selectedRole === "all"
-              ? "border-brand bg-brand text-brand-foreground"
-              : "border-border bg-surface/60 text-fg-secondary hover:border-brand/40 hover:bg-brand-soft/60 hover:text-foreground"
-          }`}
-        >
-          <span>{t("contributorsAllRoles")}</span>
-          <span
-            className={`font-mono text-[10px] ${
-              selectedRole === "all" ? "opacity-85" : "text-muted-foreground"
-            }`}
-          >
-            {totalCount}
-          </span>
-        </button>
-
-        {CONTRIBUTOR_ROLES.map((role) => {
-          const count = roleCounts[role] ?? 0;
-          const isSelected = selectedRole === role;
-
+        {[
+          { id: "all" as const, label: t("contributorsAllRoles"), count: totalCount },
+          ...CONTRIBUTOR_ROLES.map((role) => ({
+            id: role,
+            label: getRoleLabel(role),
+            count: roleCounts[role] ?? 0,
+          })),
+        ].map((pill) => {
+          const isSelected = selectedRole === pill.id;
           return (
             <button
-              key={role}
+              key={pill.id}
               type="button"
-              onClick={() => onRoleChange(role)}
+              onClick={() => onRoleChange(pill.id)}
               aria-pressed={isSelected}
               className={`inline-flex min-h-9 sm:min-h-8 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                 isSelected
@@ -119,13 +104,13 @@ export function ContributorFilters({
                   : "border-border bg-surface/60 text-fg-secondary hover:border-brand/40 hover:bg-brand-soft/60 hover:text-foreground"
               }`}
             >
-              <span>{getRoleLabel(role)}</span>
+              <span>{pill.label}</span>
               <span
                 className={`font-mono text-[10px] ${
                   isSelected ? "opacity-85" : "text-muted-foreground"
                 }`}
               >
-                {count}
+                {pill.count}
               </span>
             </button>
           );

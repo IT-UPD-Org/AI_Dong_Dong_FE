@@ -60,7 +60,6 @@ export interface LoginResponse {
   user: BEUser;
 }
 
-/** `GET /api/auth/methods`: which login options the backend allows. */
 /** `GET /api/auth/methods`: which login options to show. `microsoft` is `false` when off, or its settings when on. */
 export interface AuthMethods {
   microsoft: MicrosoftConfig | false;
@@ -76,7 +75,7 @@ export interface MicrosoftConfig {
   scopes: string;
 }
 
-export type AccountRole = 'student' | 'teacher' | 'admin';
+export type AccountRole = UserRole;
 
 export interface CreateAccountInput {
   setup_key: string;
@@ -192,15 +191,7 @@ export interface WayfindingStep {
   instruction: string;
 }
 
-export interface WayfindingCandidate {
-  id: string;
-  code: string | null;
-  name: string;
-  area_id: string;
-  area_name: string;
-  floor_level: number;
-  floor_name: string;
-}
+export type WayfindingCandidate = WayfindingNodeRef;
 
 export interface WayfindingRoutePayload {
   status: WayfindingStatus;
@@ -336,11 +327,7 @@ export interface ProviderInfo {
   config: Record<string, unknown>;
 }
 
-export interface ProviderInput {
-  provider_type: string;
-  provider_name: string;
-  config: Record<string, unknown>;
-}
+export type ProviderInput = Omit<ProviderInfo, 'id'>;
 
 /** JSON Schema property as produced by Pydantic's `model_json_schema()`. */
 export interface JsonSchemaProperty {
@@ -364,10 +351,3 @@ export interface AdminFile extends BEFile {
   object_key: string;
   user_id: string;
 }
-
-// ---------------------------------------------------------------------------
-// Library & Skills
-// ---------------------------------------------------------------------------
-
-export type { LibraryDocument, LibraryDocumentUpdate } from './library.api';
-export type { Skill, SkillCreateInput, SkillUpdateInput } from './skills.api';

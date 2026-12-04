@@ -23,7 +23,7 @@ vi.mock("../contexts/AuthContext", () => ({
 
 vi.mock("../api/chat.api", () => ({
   chatApi: {
-    getConversations: vi.fn().mockResolvedValue([]),
+    getConversations: vi.fn().mockResolvedValue({ items: [], total: 0 }),
     getConversation: vi.fn(),
     patchTitle: vi.fn(),
   },
@@ -128,7 +128,7 @@ describe("Library and Skills UI", () => {
         ...sampleDoc,
         file_url: "javascript:alert('malicious')",
       };
-      vi.mocked(libraryApi.getDocuments).mockResolvedValue([unsafeDoc]);
+      vi.mocked(libraryApi.getDocuments).mockResolvedValue({ items: [unsafeDoc], total: 1 });
 
       render(
         <MemoryRouter>
@@ -197,7 +197,7 @@ describe("Library and Skills UI", () => {
 
     it("renders upload, edit and delete buttons for teacher", async () => {
       mockAuthUser = { id: "2", display_name: "Giảng viên", email: "teacher@pduni.edu.vn", role: "teacher" };
-      vi.mocked(libraryApi.getDocuments).mockResolvedValue([sampleDoc]);
+      vi.mocked(libraryApi.getDocuments).mockResolvedValue({ items: [sampleDoc], total: 1 });
 
       render(
         <MemoryRouter>
@@ -217,7 +217,7 @@ describe("Library and Skills UI", () => {
     it("opens upload modal, submits document, and explicitly closes modal on success", async () => {
       const user = userEvent.setup();
       mockAuthUser = { id: "2", display_name: "Giảng viên", email: "teacher@pduni.edu.vn", role: "teacher" };
-      vi.mocked(libraryApi.getDocuments).mockResolvedValue([]);
+      vi.mocked(libraryApi.getDocuments).mockResolvedValue({ items: [], total: 0 });
       vi.mocked(libraryApi.uploadDocument).mockResolvedValue(sampleDoc);
 
       render(
@@ -261,7 +261,7 @@ describe("Library and Skills UI", () => {
     it("opens edit modal, updates metadata, and explicitly closes modal on success", async () => {
       const user = userEvent.setup();
       mockAuthUser = { id: "2", display_name: "Giảng viên", email: "teacher@pduni.edu.vn", role: "teacher" };
-      vi.mocked(libraryApi.getDocuments).mockResolvedValue([sampleDoc]);
+      vi.mocked(libraryApi.getDocuments).mockResolvedValue({ items: [sampleDoc], total: 1 });
       vi.mocked(libraryApi.updateDocument).mockResolvedValue({
         ...sampleDoc,
         title: "Quy định học vụ 2026 (Mới)",
@@ -308,7 +308,7 @@ describe("Library and Skills UI", () => {
         enabled: false,
         updated_at: "2026-03-01T15:30:00Z",
       };
-      vi.mocked(skillsApi.getSkills).mockResolvedValue([sampleSkill]);
+      vi.mocked(skillsApi.getSkills).mockResolvedValue({ items: [sampleSkill], total: 1 });
       vi.mocked(skillsApi.updateSkill).mockResolvedValue(serverReturnedDisabled);
 
       render(
@@ -337,7 +337,7 @@ describe("Library and Skills UI", () => {
 
     it("opens create dialog, creates skill, and explicitly closes dialog on success", async () => {
       const user = userEvent.setup();
-      vi.mocked(skillsApi.getSkills).mockResolvedValue([]);
+      vi.mocked(skillsApi.getSkills).mockResolvedValue({ items: [], total: 0 });
       vi.mocked(skillsApi.createSkill).mockResolvedValue(sampleSkill);
 
       render(
@@ -383,7 +383,7 @@ describe("Library and Skills UI", () => {
 
     it("surfaces 409 conflict when creating duplicate slug", async () => {
       const user = userEvent.setup();
-      vi.mocked(skillsApi.getSkills).mockResolvedValue([]);
+      vi.mocked(skillsApi.getSkills).mockResolvedValue({ items: [], total: 0 });
       const conflictError: any = new Error("Skill slug already in use; choose another slug");
       conflictError.status = 409;
       vi.mocked(skillsApi.createSkill).mockRejectedValue(conflictError);

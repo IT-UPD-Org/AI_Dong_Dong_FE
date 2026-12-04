@@ -143,49 +143,20 @@ function validateSection(
       return;
     }
 
-    let avatar = "";
-    if (record.avatar !== undefined) {
-      if (typeof record.avatar === "string") {
-        avatar = record.avatar.trim();
-      } else {
-        warnings.push(
-          `[contributors.json] Contributor "${id}" has non-string "avatar"; falling back to initials.`,
-        );
-      }
-    }
+    const readOptionalString = (field: string, suffix = "."): string => {
+      const value = record[field];
+      if (value === undefined) return "";
+      if (typeof value === "string") return value.trim();
+      warnings.push(
+        `[contributors.json] Contributor "${id}" has non-string "${field}"${suffix}`,
+      );
+      return "";
+    };
 
-    let specialty = "";
-    if (record.specialty !== undefined) {
-      if (typeof record.specialty === "string") {
-        specialty = record.specialty.trim();
-      } else {
-        warnings.push(
-          `[contributors.json] Contributor "${id}" has non-string "specialty".`,
-        );
-      }
-    }
-
-    let description = "";
-    if (record.description !== undefined) {
-      if (typeof record.description === "string") {
-        description = record.description.trim();
-      } else {
-        warnings.push(
-          `[contributors.json] Contributor "${id}" has non-string "description".`,
-        );
-      }
-    }
-
-    let department = "";
-    if (record.department !== undefined) {
-      if (typeof record.department === "string") {
-        department = record.department.trim();
-      } else {
-        warnings.push(
-          `[contributors.json] Contributor "${id}" has non-string "department".`,
-        );
-      }
-    }
+    const avatar = readOptionalString("avatar", "; falling back to initials.");
+    const specialty = readOptionalString("specialty");
+    const description = readOptionalString("description");
+    const department = readOptionalString("department");
 
     let badges: string[] = [];
     if (record.badges !== undefined) {

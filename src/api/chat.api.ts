@@ -111,7 +111,6 @@ export const chatApi = {
   patchTitle(conversationId: string, title: string): Promise<void> {
     return apiClient<void>(`/api/chats/${conversationId}/title`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title }),
     });
   },

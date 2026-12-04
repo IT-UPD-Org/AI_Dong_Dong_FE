@@ -6,18 +6,14 @@ interface OfficeBlockProps {
   cam: Camera;
   /** cao độ mặt sàn tầng đang vẽ */
   z: number;
-  level: number;
   /** tầng có khối văn phòng hay không (tầng 6: không) */
   present: boolean;
 }
 
 const OFFICE_PART = 'A-OFFICE';
 
-/**
- * Khối văn phòng nhô ra: viền nhấn trên mặt sàn tầng, và ở tầng 1 thêm
- * ký hiệu mái che + lối vào chính phía trước khối.
- */
-export function OfficeBlock({ building, cam, z, level, present }: OfficeBlockProps) {
+/** Khối văn phòng nhô ra: viền nhấn trên mặt sàn tầng. */
+export function OfficeBlock({ building, cam, z, present }: OfficeBlockProps) {
   const part = building.footprint.parts.find((p) => p.part_id === OFFICE_PART);
   if (!part || !present) return null;
   const world = part.polygon.map((p) => localToWorld(p, building.placement));
@@ -25,7 +21,6 @@ export function OfficeBlock({ building, cam, z, level, present }: OfficeBlockPro
   return (
     <g className="office-block" pointerEvents="none">
       <path d={outline} className="office-outline" />
-      {level === 1 && <EntranceMarker building={building} cam={cam} z={0} />}
     </g>
   );
 }

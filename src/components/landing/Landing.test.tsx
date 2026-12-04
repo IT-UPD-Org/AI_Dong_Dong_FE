@@ -36,7 +36,7 @@ const renderPublic = () => render(
       <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<div>Landing content</div>} />
-          <Route path="/approve" element={<div>Approval page</div>} />
+          <Route path="/donate" element={<div>Donate page</div>} />
         </Route>
       </Routes>
     </LanguageProvider>
@@ -49,7 +49,7 @@ describe("redesigned landing", () => {
     expect(screen.getByRole("heading", { level: 1, name: "UAI" })).toBeInTheDocument();
     expect(screen.getByAltText(/Đông Đông, linh vật/)).toHaveAttribute("src", "/assets/mascot/dongdong-front.png");
     expect(screen.getByRole("link", { name: "Thử Ngay" })).toHaveAttribute("href", "/login");
-    expect(screen.getByRole("link", { name: "Cấp phép tài khoản" })).toHaveAttribute("href", "/approve");
+    expect(screen.getByRole("link", { name: "Cấp phép tài khoản" })).toHaveAttribute("href", "/request");
     authenticated = true;
     view.rerender(<MemoryRouter><HeroIntro /></MemoryRouter>);
     expect(screen.getByRole("link", { name: "Vào phòng chat" })).toHaveAttribute("href", "/chat");
@@ -72,8 +72,8 @@ describe("redesigned landing", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false");
 
     await user.click(trigger);
-    await user.click(within(screen.getByRole("navigation", { name: "Điều hướng di động" })).getByRole("link", { name: "Cấp phép tài khoản" }));
-    expect(screen.getByText("Approval page")).toBeInTheDocument();
+    await user.click(within(screen.getByRole("navigation", { name: "Điều hướng di động" })).getByRole("link", { name: "Đóng góp" }));
+    expect(screen.getByText("Donate page")).toBeInTheDocument();
     expect(trigger).toHaveAttribute("aria-expanded", "false");
 
     await user.click(trigger);
@@ -86,7 +86,9 @@ describe("redesigned landing", () => {
     renderPublic();
     await user.click(screen.getByRole("button", { name: "Đổi ngôn ngữ" }));
     await user.click(screen.getByRole("button", { name: /English/ }));
-    expect(screen.getByRole("link", { name: "Account Approval" })).toHaveAttribute("href", "/approve");
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Campus Map" })).toHaveAttribute("href", "/map");
+    expect(screen.getByRole("link", { name: "Contribute" })).toHaveAttribute("href", "/donate");
     expect(screen.getByRole("link", { name: /Sign in/ })).toHaveAttribute("href", "/login");
     expect(document.documentElement.lang).toBe("en");
   });
@@ -111,13 +113,18 @@ describe("redesigned landing", () => {
     expect(screen.getByRole("heading", { name: "Discover UAI" })).toBeInTheDocument();
     expect(screen.getAllByText(/Natural, accurate responses/)).toHaveLength(2);
     expect(screen.getByText("Knowledge connects.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Request more storage" })).toHaveAttribute("href", "/approve?type=storage_increase");
+    expect(screen.getByRole("link", { name: "Request more storage" })).toHaveAttribute("href", "/request?type=storage_increase");
+    expect(screen.getByRole("link", { name: "Request more tokens" })).toHaveAttribute("href", "/request?type=token_increase");
   });
 
   it("preserves footer routes, request types, and migrated university identity", () => {
     render(<MemoryRouter><LandingFooter /></MemoryRouter>);
-    expect(screen.getByRole("link", { name: "Yêu cầu tăng dung lượng" })).toHaveAttribute("href", "/approve?type=storage_increase");
-    expect(screen.getByRole("link", { name: "Báo lỗi hệ thống" })).toHaveAttribute("href", "/approve?type=bug_report");
+    expect(screen.getByRole("link", { name: "Yêu cầu tăng dung lượng" })).toHaveAttribute("href", "/request?type=storage_increase");
+    expect(screen.getByRole("link", { name: "Tăng token" })).toHaveAttribute("href", "/request?type=token_increase");
+    expect(screen.queryByRole("link", { name: "Báo lỗi hệ thống" })).not.toBeInTheDocument();
+    for (const link of screen.getAllByRole("link", { name: "Cấp phép tài khoản" })) {
+      expect(link).toHaveAttribute("href", "/request");
+    }
     expect(screen.getByRole("link", { name: "Kho tri thức số" })).toHaveAttribute("href", "/#knowledge");
     expect(screen.getByAltText("Logo CLB IT UPD")).toHaveAttribute("src", "/assets/brand/clb-it-upd-logo.png");
   });

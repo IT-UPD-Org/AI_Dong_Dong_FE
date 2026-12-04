@@ -15,6 +15,19 @@ export function AuthVerifyPage() {
   const [errorMessage, setErrorMessage] = useState("");
   // StrictMode runs effects twice in dev; the code is single-use, so exchange it once.
   const started = useRef(false);
+  const mounted = useRef(true);
+  const redirectTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (redirectTimer.current !== null) {
+        window.clearTimeout(redirectTimer.current);
+        redirectTimer.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (started.current) return;
@@ -31,10 +44,12 @@ export function AuthVerifyPage() {
 
     microsoftLogin(callback.code, callback.codeVerifier, callback.nonce, callback.redirectUri)
       .then(() => {
+        if (!mounted.current) return;
         setStatus("success");
-        setTimeout(() => nav(callback.returnTo, { replace: true }), 800);
+        redirectTimer.current = window.setTimeout(() => nav(callback.returnTo, { replace: true }), 800);
       })
       .catch((err: Error) => {
+        if (!mounted.current) return;
         setStatus("error");
         setErrorMessage(err.message || "Đăng nhập Microsoft không thành công.");
       });

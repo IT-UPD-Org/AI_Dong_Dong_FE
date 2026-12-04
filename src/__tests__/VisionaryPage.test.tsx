@@ -33,7 +33,7 @@ describe("UAI VisionaryPage (Refined + Three.js Wireframes)", () => {
 
     // Section A: Hero + Model 01
     expect(
-      screen.getByRole("heading", { level: 1, name: "THE FUTURE OF UAI" }),
+      screen.getByRole("heading", { level: 1, name: "UAI - VISIONARY" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText("From Generative AI to Agentic AI."),

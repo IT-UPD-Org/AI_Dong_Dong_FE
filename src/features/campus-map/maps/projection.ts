@@ -8,7 +8,9 @@
  *   2) iso:  sx = (rx − ry)·cos30°,  sy = (rx + ry)·sin30° − z
  *      top:  sx = (rx − ry)/√2,      sy = (rx + ry)/√2   (cùng hướng Bắc-Nam với 2.5D)
  */
-import type { Vec2 } from '../types/campus';
+import type { Placement, Vec2 } from '../types/campus';
+
+export type { Placement };
 
 const C30 = Math.cos(Math.PI / 6);
 const S30 = 0.5;
@@ -21,12 +23,6 @@ export interface Camera {
   cx: number;
   cy: number;
   mode?: ProjectionMode;
-}
-
-export interface Placement {
-  x: number;
-  y: number;
-  rotation_deg: number;
 }
 
 export type Pt = [number, number];
@@ -50,7 +46,7 @@ export function localToWorld(p: Vec2, pl: Placement): Vec2 {
   return [pl.x + p[0] * c - p[1] * s, pl.y + p[0] * s + p[1] * c];
 }
 
-export function rotateWorld(p: Vec2, cam: Camera): Vec2 {
+function rotateWorld(p: Vec2, cam: Camera): Vec2 {
   const a = (cam.phi * Math.PI) / 180;
   const c = Math.cos(a);
   const s = Math.sin(a);

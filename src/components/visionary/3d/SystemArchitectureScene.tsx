@@ -1,16 +1,11 @@
 import { memo, useCallback } from "react";
-import * as THREE from "three";
+import type * as THREE from "three";
 import {
   WireframeModel,
   type SceneBuildContext,
   type SceneUpdateState,
+  type WireframeSceneProps,
 } from "./WireframeModel";
-
-interface SceneProps {
-  className?: string;
-  surfaceTone?: "dark" | "auto";
-  caption?: string;
-}
 
 const CAMERA_POS: [number, number, number] = [3.6, 2.9, 3.8];
 
@@ -52,45 +47,32 @@ export const SystemArchitectureScene = memo(function SystemArchitectureScene({
   className = "",
   surfaceTone = "auto",
   caption = "MODEL 04 · SYSTEM ARCHITECTURE",
-}: SceneProps) {
+}: WireframeSceneProps) {
   const buildScene = useCallback((ctx: SceneBuildContext) => {
-    const { scene, palette, isMobile, dotTexture } = ctx;
+    const { THREE, scene, palette, isMobile, lineMat, dotMat, posGeo } = ctx;
     const root = new THREE.Group();
     root.position.y = -0.15;
     scene.add(root);
 
+    const coreMat = lineMat(palette.primary, 0.92);
+    const blockMat = lineMat(palette.secondary, 0.6);
+    const innerMat = lineMat(palette.muted, 0.35);
     const blockMeshes: Array<{ group: THREE.Group; baseY: number; phase: number }> = [];
 
-    // Modular wireframe architectural blocks + inner nested layer frame
     BLOCKS.forEach((b, idx) => {
       const group = new THREE.Group();
       const w = b.isCore ? 0.68 : 0.54;
       const box = new THREE.BoxGeometry(w, b.h, w);
-      const edges = new THREE.EdgesGeometry(box);
-      const wire = new THREE.LineSegments(
-        edges,
-        new THREE.LineBasicMaterial({
-          color: b.isCore ? palette.primary : palette.secondary,
-          transparent: true,
-          opacity: b.isCore ? 0.92 : 0.6,
-        }),
-      );
-      group.add(wire);
-      box.dispose();
-
-      // Inner structural core frame for layered depth
-      const innerBox = new THREE.BoxGeometry(w * 0.62, b.h * 0.62, w * 0.62);
-      const innerEdges = new THREE.EdgesGeometry(innerBox);
       group.add(
         new THREE.LineSegments(
-          innerEdges,
-          new THREE.LineBasicMaterial({
-            color: palette.muted,
-            transparent: true,
-            opacity: 0.35,
-          }),
+          new THREE.EdgesGeometry(box),
+          b.isCore ? coreMat : blockMat,
         ),
       );
+      box.dispose();
+
+      const innerBox = new THREE.BoxGeometry(w * 0.62, b.h * 0.62, w * 0.62);
+      group.add(new THREE.LineSegments(new THREE.EdgesGeometry(innerBox), innerMat));
       innerBox.dispose();
 
       const baseY = b.h / 2 - 0.45;
@@ -99,7 +81,6 @@ export const SystemArchitectureScene = memo(function SystemArchitectureScene({
       blockMeshes.push({ group, baseY, phase: idx * 0.7 });
     });
 
-    // Orthogonal architectural pathways connecting blocks
     const pathVerts: number[] = [];
     const pathY = -0.1;
     PATHWAYS.forEach(([fromIdx, toIdx]) => {
@@ -107,24 +88,8 @@ export const SystemArchitectureScene = memo(function SystemArchitectureScene({
       const b = BLOCKS[toIdx];
       pathVerts.push(a.x, pathY, a.z, b.x, pathY, b.z);
     });
-    const pathGeo = new THREE.BufferGeometry();
-    pathGeo.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(pathVerts, 3),
-    );
-    root.add(
-      new THREE.LineSegments(
-        pathGeo,
-        new THREE.LineBasicMaterial({
-          color: palette.primary,
-          transparent: true,
-          opacity: 0.48,
-        }),
-      ),
-    );
+    root.add(new THREE.LineSegments(posGeo(pathVerts), lineMat(palette.primary, 0.48)));
 
-    // Subtle ground reference grid
-    const gridHelperGeo = new THREE.BufferGeometry();
     const gVerts: number[] = [];
     const extent = 2.1;
     const step = 0.7;
@@ -132,36 +97,12 @@ export const SystemArchitectureScene = memo(function SystemArchitectureScene({
       gVerts.push(-extent, -0.45, v, extent, -0.45, v);
       gVerts.push(v, -0.45, -extent, v, -0.45, extent);
     }
-    gridHelperGeo.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(gVerts, 3),
-    );
-    root.add(
-      new THREE.LineSegments(
-        gridHelperGeo,
-        new THREE.LineBasicMaterial({
-          color: palette.muted,
-          transparent: true,
-          opacity: 0.18,
-        }),
-      ),
-    );
+    root.add(new THREE.LineSegments(posGeo(gVerts), lineMat(palette.muted, 0.18)));
 
-    // Continuously flowing monochrome signal nodes along pathways
     const pulseCount = isMobile ? PATHWAYS.length : PATHWAYS.length * 2;
-    const pulsePos = new Float32Array(pulseCount * 3);
-    const pulseGeo = new THREE.BufferGeometry();
-    pulseGeo.setAttribute("position", new THREE.BufferAttribute(pulsePos, 3));
     const pulses = new THREE.Points(
-      pulseGeo,
-      new THREE.PointsMaterial({
-        color: palette.primary,
-        size: 0.11,
-        map: dotTexture,
-        transparent: true,
-        alphaTest: 0.2,
-        depthWrite: false,
-      }),
+      posGeo(new Float32Array(pulseCount * 3)),
+      dotMat(palette.primary, 0.11),
     );
     root.add(pulses);
 
@@ -175,16 +116,13 @@ export const SystemArchitectureScene = memo(function SystemArchitectureScene({
           bm.baseY + Math.sin(elapsed * 0.8 + bm.phase) * 0.035;
       }
 
-      // Smooth infinite loop flow along orthogonal links
       const attr = pulses.geometry.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < pulseCount; i++) {
         const [fromIdx, toIdx] = PATHWAYS[i % PATHWAYS.length];
         const a = BLOCKS[fromIdx];
         const b = BLOCKS[toIdx];
         const t = (elapsed * 0.42 + i * 0.19) % 1;
-        const x = a.x + (b.x - a.x) * t;
-        const z = a.z + (b.z - a.z) * t;
-        attr.setXYZ(i, x, pathY, z);
+        attr.setXYZ(i, a.x + (b.x - a.x) * t, pathY, a.z + (b.z - a.z) * t);
       }
       attr.needsUpdate = true;
     };

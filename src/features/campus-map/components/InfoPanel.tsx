@@ -1,23 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
-  CheckCircle2,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   Copy,
+  Info,
   List,
   MapPin,
   Navigation,
   X,
 } from 'lucide-react';
-import type { Building, Campus } from '../types/campus';
+import type { Building, Campus, MapView } from '../types/campus';
 import { ROOM_TYPE_META, type RoomRef } from '../data';
 import type { RoomRoute } from '../maps/wayfinding';
+import { routeLevels } from './BuildingScene';
+import { formatRoomLabel } from '../utils/sceneView';
 
-interface Props {
+interface InfoPanelProps {
   campus: Campus;
-  view: 'campus' | 'building';
+  view: MapView;
   roomRef: RoomRef | null;
   building: Building | null;
   route: RoomRoute | null;
@@ -64,6 +67,66 @@ const BUILDING_DESCRIPTIONS: Record<string, { badge: string; badgeClass: string;
   },
 };
 
+/** Khung panel nổi bên phải (desktop) / bottom sheet (mobile). */
+const PANEL_CLASS =
+  'map-float absolute inset-x-2 bottom-2 z-20 flex flex-col rounded-2xl md:inset-x-auto md:bottom-auto md:right-3 md:top-3 md:max-h-[calc(100%-4.5rem)] md:w-72 md:overflow-y-auto lg:w-[19rem]';
+
+const CLOSE_BTN_CLASS =
+  'flex size-9 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 cursor-pointer md:size-8';
+
+/** Lộ trình dạng các bước, có nhãn tầng cho từng chặng. */
+function RouteSteps({ route, showRoute, onToggleRoute }: { route: RoomRoute; showRoute: boolean; onToggleRoute: () => void }) {
+  const levels = routeLevels(route);
+  return (
+    <div className="mt-3 rounded-xl bg-[#e8f7ef]/70 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#04714a]">
+          <Navigation className="h-3.5 w-3.5" />
+          Lộ trình nội bộ
+        </span>
+        <button
+          type="button"
+          onClick={onToggleRoute}
+          className="text-[11px] font-semibold text-[#04714a] underline-offset-2 hover:underline cursor-pointer"
+        >
+          {showRoute ? 'Ẩn đường' : 'Hiện đường'}
+        </button>
+      </div>
+      {showRoute ? (
+        <>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] font-semibold text-slate-600">
+            <span>Từ sảnh Tòa A</span>
+            {levels.map((l, i) => (
+              <span key={l} className="inline-flex items-center gap-1">
+                <ArrowRight className="h-3 w-3 text-slate-400" />
+                <span
+                  className={`rounded-full px-2 py-0.5 ${
+                    i === levels.length - 1 ? 'bg-[#04714a] text-white' : 'bg-white text-slate-700'
+                  }`}
+                >
+                  Tầng {l}
+                </span>
+              </span>
+            ))}
+          </div>
+          <ol className="mt-2.5 space-y-2 border-l-2 border-[#04714a]/25 pl-3 text-xs leading-relaxed text-slate-700">
+            {route.steps.map((step, idx) => (
+              <li key={idx} className="relative">
+                <span className="absolute -left-[1.15rem] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#04714a] text-[10px] font-bold text-white">
+                  {idx + 1}
+                </span>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : (
+        <p className="mt-1 text-[11px] text-slate-500">Đường dẫn đang ẩn. Bấm “Hiện đường” để mở lại chế độ 2.5D tách tầng.</p>
+      )}
+    </div>
+  );
+}
+
 /** Bảng thông tin chi tiết phòng / tòa nhà / tổng quan khuôn viên. */
 export function InfoPanel({
   campus,
@@ -78,20 +141,31 @@ export function InfoPanel({
   onOpenBuilding,
   onPickQuickRoom,
   onMobileExpandedChange,
-}: Props) {
+}: InfoPanelProps) {
   const [copied, setCopied] = useState(false);
   const [mobileMinimized, setMobileMinimized] = useState(true);
   const [mobileOverviewOpen, setMobileOverviewOpen] = useState(false);
+  const [desktopCollapsed, setDesktopCollapsed] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Start minimized in compact peek mode on mobile whenever a new room is selected
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  // Vào xem chi tiết tòa nhà: tự thu gọn bảng tổng quan trên desktop để khung nhìn tòa nhà rộng tối đa
+  useEffect(() => {
+    setDesktopCollapsed(view === 'building');
+  }, [view]);
+
+  // Mỗi lần chọn phòng/tòa mới: thu gọn sheet mobile để bản đồ thoáng
   useEffect(() => {
     setMobileMinimized(true);
-    if (roomRef || building) {
-      setMobileOverviewOpen(false);
-    }
+    if (roomRef || building) setMobileOverviewOpen(false);
   }, [roomRef?.room.room_id, building?.building_id]);
 
-  // Notify parent when a tall mobile bottom sheet is open so ViewControls never overlaps it
+  // Báo cho trang cha khi sheet mobile mở cao để ẩn cụm điều khiển, tránh chồng lên nhau
   const isMobileExpanded = Boolean(
     (roomRef && !mobileMinimized) || (building && view === 'campus') || mobileOverviewOpen,
   );
@@ -99,7 +173,6 @@ export function InfoPanel({
     onMobileExpandedChange?.(isMobileExpanded);
   }, [isMobileExpanded, onMobileExpandedChange]);
 
-  // Escape closes mobile overview sheet
   useEffect(() => {
     if (!mobileOverviewOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -113,36 +186,30 @@ export function InfoPanel({
     const url = `${window.location.origin}/map?room=${encodeURIComponent(roomId)}`;
     void navigator.clipboard?.writeText(url);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setCopied(false), 1800);
   };
 
   if (roomRef) {
     const { room, floor, building: b } = roomRef;
     const meta = ROOM_TYPE_META[room.room_type];
-    const roomTitle = room.code ? `${room.code} – ${room.name}` : room.name;
+    const roomTitle = formatRoomLabel(room, ' – ');
     return (
       <aside
         data-mobile-state={mobileMinimized ? 'minimized' : 'expanded'}
-        className={`absolute inset-x-2 bottom-2 z-20 flex flex-col rounded-2xl border border-slate-200 bg-white/95 shadow-xl backdrop-blur md:inset-x-auto md:bottom-auto md:right-4 md:top-4 md:max-h-[calc(100%-5.5rem)] md:w-80 md:overflow-y-auto md:p-4 ${
-          mobileMinimized
-            ? 'overflow-hidden px-3 py-2'
-            : 'max-h-[46dvh] overflow-y-auto p-3.5'
-        }`}
+        className={`${PANEL_CLASS} md:p-4 ${mobileMinimized ? 'overflow-hidden px-3 py-2' : 'max-h-[52dvh] overflow-y-auto p-3.5'}`}
         aria-label="Thông tin phòng"
       >
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 md:items-start">
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 md:mb-2">
-              <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 md:px-2.5 md:py-1 md:text-xs">
-                <span className="h-2 w-2 shrink-0 rounded-full border border-black/10 md:h-2.5 md:w-2.5" style={{ background: meta.color }} />
-                <span className="truncate">{meta.label}</span>
-              </span>
-              <span className="truncate text-[11px] font-medium text-slate-400 md:hidden">
-                {floor.name}
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+              <span className="h-2 w-2 shrink-0 rounded-full border border-black/10" style={{ background: meta.color }} />
+              <span className="truncate">
+                {meta.label} · {floor.name}
               </span>
             </div>
             <h2
-              className={`mt-0.5 text-sm font-bold tracking-tight text-slate-900 md:mt-0 md:text-lg ${
+              className={`mt-0.5 text-sm font-bold tracking-tight text-slate-900 md:text-base ${
                 mobileMinimized ? 'truncate md:whitespace-normal' : ''
               }`}
               title={roomTitle}
@@ -157,30 +224,23 @@ export function InfoPanel({
               onClick={() => setMobileMinimized((v) => !v)}
               aria-expanded={!mobileMinimized}
               aria-label={mobileMinimized ? 'Mở rộng thông tin phòng' : 'Thu gọn thông tin phòng'}
-              className="inline-flex h-9 items-center gap-1 rounded-xl bg-[#e8f7ef] px-2.5 text-[11px] font-semibold text-[#04714a] transition hover:bg-[#d5f0e2] md:hidden cursor-pointer"
+              className="inline-flex h-9 items-center gap-1 rounded-full bg-[#e8f7ef] px-3 text-[11px] font-semibold text-[#04714a] transition hover:bg-[#d5f0e2] md:hidden cursor-pointer"
             >
-              <span className="whitespace-nowrap">
-                {mobileMinimized ? 'Chi tiết / Lộ trình' : 'Thu gọn'}
-              </span>
+              <span className="whitespace-nowrap">{mobileMinimized ? 'Chi tiết / Lộ trình' : 'Thu gọn'}</span>
               {mobileMinimized ? <ChevronUp className="h-3.5 w-3.5 shrink-0" /> : <ChevronDown className="h-3.5 w-3.5 shrink-0" />}
             </button>
-            <button
-              type="button"
-              onClick={onCloseRoom}
-              className="flex size-9 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 md:size-7 md:rounded-lg cursor-pointer"
-              aria-label="Đóng thông tin phòng"
-            >
+            <button type="button" onClick={onCloseRoom} className={CLOSE_BTN_CLASS} aria-label="Đóng thông tin phòng">
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
         <div className={mobileMinimized ? 'hidden md:block' : 'block'}>
-          <dl className="mt-3 grid grid-cols-[90px_1fr] gap-x-3 gap-y-2 border-y border-slate-100 py-3 text-xs">
+          {route && <RouteSteps route={route} showRoute={showRoute} onToggleRoute={onToggleRoute} />}
+
+          <dl className="mt-3 grid grid-cols-[84px_1fr] gap-x-3 gap-y-1.5 text-xs">
             <dt className="text-slate-400">Tòa nhà</dt>
             <dd className="font-medium text-slate-800">{b.name}</dd>
-            <dt className="text-slate-400">Tầng</dt>
-            <dd className="font-medium text-slate-800">{floor.name}</dd>
             <dt className="text-slate-400">Khu vực</dt>
             <dd className="font-medium text-slate-800">{ZONE_LABEL[room.zone] ?? room.zone}</dd>
             {room.unit && (
@@ -197,45 +257,15 @@ export function InfoPanel({
             )}
           </dl>
 
-          {route && (
-            <div className="mt-3 rounded-xl border border-[#04714a]/20 bg-[#e8f7ef]/60 p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#04714a]">
-                  <Navigation className="h-3.5 w-3.5" />
-                  Lộ trình nội bộ (từ sảnh Tòa A)
-                </span>
-                <button
-                  type="button"
-                  onClick={onToggleRoute}
-                  className="text-[11px] font-semibold text-[#04714a] underline-offset-2 hover:underline cursor-pointer"
-                >
-                  {showRoute ? 'Ẩn đường' : 'Hiện đường'}
-                </button>
-              </div>
-              <ol className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-700">
-                {route.steps.map((step, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#04714a] text-[10px] font-bold text-white">
-                      {idx + 1}
-                    </span>
-                    <span>{step}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-
           {room.note && (
-            <p className="mt-3 rounded-xl bg-amber-50/90 px-3 py-2 text-xs leading-relaxed text-amber-900">
-              {room.note}
-            </p>
+            <p className="mt-3 rounded-xl bg-amber-50/90 px-3 py-2 text-xs leading-relaxed text-amber-900">{room.note}</p>
           )}
 
-          <div className="mt-3 flex items-center justify-between gap-2 pt-1">
+          <div className="mt-3 flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => handleCopyLink(room.room_id)}
-              className="inline-flex min-h-10 md:min-h-8 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-50 md:min-h-8 cursor-pointer"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-[#04714a]" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? 'Đã sao chép link' : 'Sao chép link phòng'}
@@ -254,31 +284,23 @@ export function InfoPanel({
       desc: 'Khối giảng đường chính 6 tầng của cơ sở.',
     };
     return (
-      <aside
-        className="absolute inset-x-2 bottom-2 z-20 flex max-h-[44dvh] flex-col overflow-y-auto rounded-2xl border border-slate-200 bg-white/95 p-3.5 shadow-xl backdrop-blur md:inset-x-auto md:bottom-auto md:right-4 md:top-4 md:w-80 md:p-4"
-        aria-label="Thông tin tòa nhà"
-      >
+      <aside className={`${PANEL_CLASS} max-h-[46dvh] overflow-y-auto p-3.5 md:p-4`} aria-label="Thông tin tòa nhà">
         <div className="flex items-start justify-between gap-2">
           <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${info.badgeClass}`}>
             {info.badge}
           </span>
-          <button
-            type="button"
-            onClick={onCloseBuilding}
-            className="flex min-h-11 min-w-11 md:min-h-7 md:min-w-7 md:h-7 md:w-7 items-center justify-center rounded-xl md:rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-            aria-label="Đóng thông tin tòa nhà"
-          >
+          <button type="button" onClick={onCloseBuilding} className={CLOSE_BTN_CLASS} aria-label="Đóng thông tin tòa nhà">
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <h2 className="mt-2 text-base sm:text-lg font-bold text-slate-900">{building.name}</h2>
-        <p className="mt-2 text-xs leading-relaxed text-slate-600">{info.desc}</p>
+        <h2 className="mt-2 text-base font-bold text-slate-900">{building.name}</h2>
+        <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{info.desc}</p>
 
         {building.detail_available && (
           <button
             type="button"
-            className="mt-3 inline-flex min-h-11 md:min-h-9 items-center justify-center gap-1.5 rounded-xl bg-[#04714a] px-3 py-2 text-xs font-semibold text-white hover:bg-[#035e3f] cursor-pointer"
+            className="mt-3 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#04714a] px-4 text-xs font-semibold text-white transition hover:bg-[#035e3f] md:min-h-9 cursor-pointer"
             onClick={() => onOpenBuilding(building.building_id)}
           >
             Xem chi tiết 6 tầng & phòng
@@ -292,65 +314,63 @@ export function InfoPanel({
   const overviewContent = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#04714a]">
-          <MapPin className="h-3.5 w-3.5" />
-          {campus.name}
+        <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#04714a]">
+          <MapPin className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{campus.name}</span>
         </div>
-        {mobileOverviewOpen && (
+        {mobileOverviewOpen ? (
           <button
             type="button"
             onClick={() => setMobileOverviewOpen(false)}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 md:hidden cursor-pointer"
+            className={`${CLOSE_BTN_CLASS} md:hidden`}
             aria-label="Đóng danh sách khu vực"
           >
             <X className="h-4 w-4" />
           </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setDesktopCollapsed(true)}
+            className={`${CLOSE_BTN_CLASS} hidden md:flex`}
+            aria-label="Thu gọn bảng khu vực"
+            title="Thu gọn để mở rộng bản đồ"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         )}
       </div>
-      <h2 className="mt-1 text-base font-bold text-slate-900">{campus.university}</h2>
-
-      {campus.address && (
-        <div className="mt-2 rounded-xl border border-[#04714a]/20 bg-[#e8f7ef]/60 p-2.5 text-xs text-slate-800">
-          <div className="flex items-center gap-1.5 font-semibold text-[#04714a]">
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-            Địa chỉ cơ sở
-          </div>
-          <p className="mt-1 leading-relaxed text-slate-700">{campus.address}</p>
-        </div>
-      )}
+      <h2 className="mt-1 text-sm font-bold text-slate-900">{campus.university}</h2>
+      {campus.address && <p className="mt-1 text-xs leading-relaxed text-slate-500">{campus.address}</p>}
 
       {view === 'campus' ? (
-        <div className="mt-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Các khu vực trên sơ đồ</p>
-          <ul className="mt-1.5 space-y-1.5">
-            {campus.buildings.map((b) => (
-              <li key={b.building_id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOverviewOpen(false);
-                    onOpenBuilding(b.building_id);
-                  }}
-                  className="flex min-h-11 md:min-h-0 w-full items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-left text-xs transition hover:border-[#04714a]/40 hover:bg-[#e8f7ef]/50 cursor-pointer"
-                >
-                  <span className="flex items-center gap-2 font-semibold text-slate-800">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: b.style.roof }} />
-                    {b.name}
-                  </span>
-                  <span className="text-[11px] text-slate-500">
-                    {b.status === 'under_construction'
-                      ? 'Đang hoàn thiện'
-                      : b.detail_available
-                        ? `${b.floors.length} tầng →`
-                        : b.building_id === 'B'
-                          ? '3 tầng (chờ bổ sung)'
-                          : 'Khu phụ trợ'}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="mt-3 space-y-1">
+          {campus.buildings.map((b) => (
+            <li key={b.building_id}>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOverviewOpen(false);
+                  onOpenBuilding(b.building_id);
+                }}
+                className="flex min-h-10 w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs transition hover:bg-[#e8f7ef]/70 md:min-h-0 cursor-pointer"
+              >
+                <span className="flex items-center gap-2 font-semibold text-slate-800">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: b.style.roof }} />
+                  {b.name}
+                </span>
+                <span className="text-[11px] text-slate-500">
+                  {b.status === 'under_construction'
+                    ? 'Đang hoàn thiện'
+                    : b.detail_available
+                      ? `${b.floors.length} tầng →`
+                      : b.building_id === 'B'
+                        ? '3 tầng (chờ bổ sung)'
+                        : 'Khu phụ trợ'}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : null}
 
       <div className="mt-3 border-t border-slate-100 pt-3">
@@ -364,24 +384,29 @@ export function InfoPanel({
                 setMobileOverviewOpen(false);
                 onPickQuickRoom(s.id);
               }}
-              className="min-h-9 md:min-h-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 md:px-2 md:py-1 text-[11px] font-medium text-slate-700 transition hover:border-[#04714a]/50 hover:bg-[#e8f7ef] hover:text-[#04714a] cursor-pointer"
+              className="min-h-9 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-medium text-slate-700 transition hover:border-[#04714a]/50 hover:bg-[#e8f7ef] hover:text-[#04714a] md:min-h-7 cursor-pointer"
             >
               {s.label}
             </button>
           ))}
         </div>
       </div>
+
+      <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-400">
+        <Info className="mt-0.5 h-3 w-3 shrink-0" />
+        <span>{campus.disclaimer}</span>
+      </p>
     </>
   );
 
   return (
     <>
-      {/* Mobile floating trigger button (keeps map 100% unobstructed by default) */}
+      {/* Mobile: nút nổi nhỏ, bản đồ thoáng hoàn toàn theo mặc định */}
       {!mobileOverviewOpen && (
         <button
           type="button"
           onClick={() => setMobileOverviewOpen(true)}
-          className="absolute bottom-3 left-3 z-10 inline-flex min-h-11 items-center gap-2 rounded-2xl border border-slate-200/90 bg-white/95 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg backdrop-blur hover:bg-slate-50 md:hidden cursor-pointer"
+          className="map-float absolute bottom-3 left-3 z-10 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-xs font-semibold text-slate-800 md:hidden cursor-pointer"
           aria-label="Mở danh sách khu vực và lối tắt"
         >
           <List className="h-4 w-4 text-[#04714a]" />
@@ -389,16 +414,15 @@ export function InfoPanel({
         </button>
       )}
 
-      {/* Mobile collapsible bottom sheet */}
       {mobileOverviewOpen && (
         <>
           <div
             onClick={() => setMobileOverviewOpen(false)}
             aria-hidden="true"
-            className="absolute inset-0 z-20 bg-slate-900/35 backdrop-blur-[1px] md:hidden"
+            className="absolute inset-0 z-20 bg-slate-900/30 md:hidden"
           />
           <aside
-            className="absolute inset-x-2 bottom-2 z-20 flex max-h-[62dvh] flex-col overflow-y-auto rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-2xl backdrop-blur md:hidden"
+            className="map-float absolute inset-x-2 bottom-2 z-20 flex max-h-[62dvh] flex-col overflow-y-auto rounded-2xl p-4 md:hidden"
             aria-label="Danh sách khu vực trên bản đồ"
           >
             {overviewContent}
@@ -406,13 +430,25 @@ export function InfoPanel({
         </>
       )}
 
-      {/* Desktop persistent right overview panel */}
-      <aside
-        className="z-20 hidden max-h-[calc(100%-5.5rem)] flex-col overflow-y-auto rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-xl backdrop-blur md:absolute md:right-4 md:top-4 md:flex md:w-80"
-        aria-label="Hướng dẫn sử dụng"
-      >
-        {overviewContent}
-      </aside>
+      {/* Desktop: bảng tổng quan nổi bên phải, thu gọn được để mở rộng bản đồ */}
+      {desktopCollapsed ? (
+        <button
+          type="button"
+          onClick={() => setDesktopCollapsed(false)}
+          className="map-float absolute right-3 top-3 z-20 hidden h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold text-slate-800 md:inline-flex cursor-pointer"
+          aria-label="Mở bảng khu vực"
+        >
+          <List className="h-4 w-4 text-[#04714a]" />
+          {view === 'building' ? 'Điểm hay tìm' : 'Khu vực & Lối tắt'}
+        </button>
+      ) : (
+        <aside
+          className="map-float z-20 hidden max-h-[calc(100%-4.5rem)] flex-col overflow-y-auto rounded-2xl p-4 md:absolute md:right-3 md:top-3 md:flex md:w-72 lg:w-[19rem]"
+          aria-label="Hướng dẫn sử dụng"
+        >
+          {overviewContent}
+        </aside>
+      )}
     </>
   );
 }

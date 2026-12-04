@@ -1,16 +1,11 @@
 import { memo, useCallback } from "react";
-import * as THREE from "three";
+import type * as THREE from "three";
 import {
   WireframeModel,
   type SceneBuildContext,
   type SceneUpdateState,
+  type WireframeSceneProps,
 } from "./WireframeModel";
-
-interface SceneProps {
-  className?: string;
-  surfaceTone?: "dark" | "auto";
-  caption?: string;
-}
 
 const CAMERA_POS: [number, number, number] = [0, 0.35, 5.2];
 
@@ -35,17 +30,18 @@ export const AgenticAIScene = memo(function AgenticAIScene({
   className = "",
   surfaceTone = "auto",
   caption = "MODEL 05 · AGENTIC AI",
-}: SceneProps) {
+}: WireframeSceneProps) {
   const buildScene = useCallback((ctx: SceneBuildContext) => {
-    const { scene, palette, isMobile, dotTexture } = ctx;
+    const { THREE, scene, palette, isMobile, lineMat, dotMat, posGeo } = ctx;
     const root = new THREE.Group();
     scene.add(root);
 
-    // Central spherical core composed of concentric dotted rings
     const coreGroup = new THREE.Group();
     const latRings = isMobile ? 6 : 8;
     const coreRadius = 1.05;
     const coreDotPositions: number[] = [];
+    const equatorMat = lineMat(palette.secondary, 0.65);
+    const latRingMat = lineMat(palette.secondary, 0.34);
 
     for (let r = 1; r < latRings; r++) {
       const phi = (r / latRings) * Math.PI;
@@ -61,67 +57,33 @@ export const AgenticAIScene = memo(function AgenticAIScene({
         ringVerts[i * 3] = x;
         ringVerts[i * 3 + 1] = y;
         ringVerts[i * 3 + 2] = z;
-        if (i < count) {
-          coreDotPositions.push(x, y, z);
-        }
+        if (i < count) coreDotPositions.push(x, y, z);
       }
 
-      const ringGeo = new THREE.BufferGeometry();
-      ringGeo.setAttribute("position", new THREE.BufferAttribute(ringVerts, 3));
       coreGroup.add(
         new THREE.Line(
-          ringGeo,
-          new THREE.LineBasicMaterial({
-            color: palette.secondary,
-            transparent: true,
-            opacity: r === Math.floor(latRings / 2) ? 0.65 : 0.34,
-          }),
+          posGeo(ringVerts),
+          r === Math.floor(latRings / 2) ? equatorMat : latRingMat,
         ),
       );
     }
 
-    const coreDotsGeo = new THREE.BufferGeometry();
-    coreDotsGeo.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(coreDotPositions, 3),
+    coreGroup.add(
+      new THREE.Points(posGeo(coreDotPositions), dotMat(palette.primary, 0.06, 0.85)),
     );
     coreGroup.add(
-      new THREE.Points(
-        coreDotsGeo,
-        new THREE.PointsMaterial({
-          color: palette.primary,
-          size: 0.06,
-          map: dotTexture,
-          transparent: true,
-          opacity: 0.85,
-          alphaTest: 0.2,
-          depthWrite: false,
-        }),
-      ),
-    );
-
-    // Central origin nucleus
-    const centerGeo = new THREE.BufferGeometry();
-    centerGeo.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute([0, 0, 0], 3),
-    );
-    coreGroup.add(
-      new THREE.Points(
-        centerGeo,
-        new THREE.PointsMaterial({
-          color: palette.primary,
-          size: 0.16,
-          map: dotTexture,
-          transparent: true,
-          alphaTest: 0.2,
-          depthWrite: false,
-        }),
-      ),
+      new THREE.Points(posGeo([0, 0, 0]), dotMat(palette.primary, 0.16)),
     );
     root.add(coreGroup);
 
-    // Independent orbiting agent nodes + dotted elliptical trajectories + core links
+    // Shared geometry & materials across orbiting agent nodes
+    const orbitDotsMat = dotMat(palette.secondary, 0.055, 0.6);
+    const agentNodeMat = lineMat(palette.primary, 0.92);
+    const rayLinkMat = lineMat(palette.muted, 0.38);
+    const oct = new THREE.OctahedronGeometry(0.16, 0);
+    const octWire = new THREE.WireframeGeometry(oct);
+    oct.dispose();
+
     const orbitingNodes: Array<{
       orbit: OrbitDef;
       node: THREE.LineSegments;
@@ -140,50 +102,14 @@ export const AgenticAIScene = memo(function AgenticAIScene({
         orbitDots[i * 3 + 1] = 0;
         orbitDots[i * 3 + 2] = Math.sin(theta) * orbit.ry;
       }
-      const orbitGeo = new THREE.BufferGeometry();
-      orbitGeo.setAttribute("position", new THREE.BufferAttribute(orbitDots, 3));
-      pivot.add(
-        new THREE.Points(
-          orbitGeo,
-          new THREE.PointsMaterial({
-            color: palette.secondary,
-            size: 0.055,
-            map: dotTexture,
-            transparent: true,
-            opacity: 0.6,
-            alphaTest: 0.2,
-            depthWrite: false,
-          }),
-        ),
-      );
+      pivot.add(new THREE.Points(posGeo(orbitDots), orbitDotsMat));
 
-      // Independent geometric agent node (wireframe octahedron)
-      const oct = new THREE.OctahedronGeometry(0.16, 0);
-      const octWire = new THREE.WireframeGeometry(oct);
-      const node = new THREE.LineSegments(
-        octWire,
-        new THREE.LineBasicMaterial({
-          color: palette.primary,
-          transparent: true,
-          opacity: 0.92,
-        }),
-      );
-      oct.dispose();
+      const node = new THREE.LineSegments(octWire, agentNodeMat);
       pivot.add(node);
 
-      // Directed ray connecting central planning core to the orbiting agent node
-      const linkGeo = new THREE.BufferGeometry();
-      linkGeo.setAttribute(
-        "position",
-        new THREE.BufferAttribute(new Float32Array([0, 0, 0, orbit.rx, 0, 0]), 3),
-      );
       const linkLine = new THREE.Line(
-        linkGeo,
-        new THREE.LineBasicMaterial({
-          color: palette.muted,
-          transparent: true,
-          opacity: 0.38,
-        }),
+        posGeo(new Float32Array([0, 0, 0, orbit.rx, 0, 0])),
+        rayLinkMat,
       );
       pivot.add(linkLine);
 

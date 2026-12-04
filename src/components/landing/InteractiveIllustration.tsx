@@ -1,4 +1,4 @@
-import { useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { useIllustrationRotation } from "./useIllustrationRotation";
 import type { Rotation3D } from "./scene3d";
 import "./InteractiveIllustration.css";
@@ -11,7 +11,6 @@ interface InteractiveIllustrationProps {
   autoRotate?: boolean;
   autoRotateSpeed?: number;
   returnOnRelease?: boolean;
-  returnDuration?: number;
   children: (rotation: Rotation3D, reducedMotion: boolean) => ReactNode;
 }
 
@@ -31,14 +30,39 @@ export function InteractiveIllustration({
   autoRotate = false,
   autoRotateSpeed,
   returnOnRelease = true,
-  returnDuration,
   children,
 }: InteractiveIllustrationProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(true);
+  const [tabHidden, setTabHidden] = useState(() =>
+    typeof document !== "undefined" ? document.hidden : false,
+  );
+
+  useEffect(() => {
+    const onVis = () => setTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+
+    const el = containerRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        ([entry]) => setInView(entry.isIntersecting),
+        { rootMargin: "120px 0px", threshold: 0.01 },
+      );
+      observer.observe(el);
+    }
+
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      observer?.disconnect();
+    };
+  }, []);
+
   const scene = useIllustrationRotation(initialRotation, {
     autoRotate,
     autoRotateSpeed,
     returnOnRelease,
-    returnDuration,
+    paused: !inView || tabHidden,
   });
   const isCircle = shape === "circle";
   const [keyboardFocused, setKeyboardFocused] = useState(false);
@@ -50,7 +74,7 @@ export function InteractiveIllustration({
   }
 
   return (
-    <div className={`interactive-illustration interactive-illustration--${shape} ${className}`}>
+    <div ref={containerRef} className={`interactive-illustration interactive-illustration--${shape} ${className}`}>
       <div
         className="interactive-illustration__viewport"
         role="group"

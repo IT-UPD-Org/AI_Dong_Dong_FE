@@ -1,5 +1,16 @@
 .campus-map-stage {
-  background: radial-gradient(ellipse at 50% 42%, #ffffff 0%, #f1f5f9 100%);
+  background: radial-gradient(ellipse at 50% 42%, #ffffff 0%, #eef2f6 100%);
+}
+
+/* Bề mặt nổi dùng chung cho mọi điều khiển trên bản đồ (tối giản, trong mờ) */
+.campus-map-stage .map-float {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 6px 20px -6px rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .campus-map-stage .map-svg {
@@ -43,18 +54,6 @@
   stroke-width: 0.14;
 }
 
-.campus-map-stage .roof-construction {
-  fill: rgba(215, 205, 185, 0.78);
-  stroke: #c9961a;
-  stroke-width: 0.35;
-  stroke-dasharray: 1.1 0.7;
-}
-
-.campus-map-stage .roof-seam {
-  fill: none;
-  stroke-width: 0.22;
-}
-
 .campus-map-stage .building.is-clickable {
   cursor: pointer;
 }
@@ -74,49 +73,6 @@
 .campus-map-stage .building.is-faded {
   opacity: 0.55;
   pointer-events: none;
-}
-
-.campus-map-stage .building.status-under_construction .scaffold {
-  fill: rgba(46, 139, 87, 0.18);
-  stroke: #2e8b57;
-  stroke-width: 0.16;
-  stroke-dasharray: 0.6 0.6;
-}
-
-.campus-map-stage .frame-slab {
-  fill: rgba(207, 198, 182, 0.55);
-  stroke: #a99d86;
-  stroke-width: 0.22;
-  stroke-dasharray: 1 0.6;
-}
-
-.campus-map-stage .frame-cols {
-  stroke: #8c8270;
-  stroke-width: 0.45;
-}
-
-.campus-map-stage .crane-mast {
-  stroke: #e2a21a;
-  stroke-width: 0.75;
-  stroke-linecap: round;
-}
-
-.campus-map-stage .crane-jib {
-  stroke: #e2a21a;
-  stroke-width: 0.55;
-  stroke-linecap: round;
-}
-
-.campus-map-stage .crane-cable {
-  stroke: #57534e;
-  stroke-width: 0.18;
-}
-
-.campus-map-stage .construction-fence {
-  fill: rgba(242, 196, 70, 0.14);
-  stroke: #e2a21a;
-  stroke-width: 0.45;
-  stroke-dasharray: 1.4 0.9;
 }
 
 .campus-map-stage .massing-level.is-pickable {
@@ -258,6 +214,59 @@
   opacity: 0.45;
 }
 
+/* Lộ trình tách tầng: đoạn leo cầu thang nối các tầng */
+.campus-map-stage .route-line-climb {
+  stroke-width: 0.72;
+  stroke-dasharray: 1.05 0.75;
+}
+
+.campus-map-stage .route-climb-node {
+  fill: #04714a;
+  stroke: #ffffff;
+  stroke-width: 0.22;
+}
+
+.campus-map-stage .route-climb-arrow {
+  fill: none;
+  stroke: #04714a;
+  stroke-width: 0.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.campus-map-stage .route-start-ring {
+  fill: rgba(0, 168, 107, 0.2);
+  stroke: #00a86b;
+  stroke-width: 0.24;
+}
+
+.campus-map-stage .route-start-dot {
+  fill: #04714a;
+  stroke: #ffffff;
+  stroke-width: 0.18;
+}
+
+.campus-map-stage .floor.is-context {
+  opacity: 0.82;
+}
+
+.campus-map-stage .pill-route rect {
+  fill: #04714a;
+  stroke: #035e3f;
+}
+
+.campus-map-stage .pill-route .pill-tail {
+  fill: #04714a;
+}
+
+.campus-map-stage .pill-route text {
+  fill: #ffffff;
+}
+
+.campus-map-stage .pill-route .pill-sub {
+  fill: #c9f0dd;
+}
+
 @keyframes campus-route-flow {
   from {
     stroke-dashoffset: 4.4;
@@ -362,19 +371,6 @@
 
 .campus-map-stage .pill-warn .pill-sub {
   fill: #854d0e;
-}
-
-.campus-map-stage .pill-gate rect {
-  fill: #7e22ce;
-  stroke: #6b21a8;
-}
-
-.campus-map-stage .pill-gate .pill-tail {
-  fill: #7e22ce;
-}
-
-.campus-map-stage .pill-gate text {
-  fill: #ffffff;
 }
 
 .campus-map-stage .pill-muted rect {

@@ -3,12 +3,11 @@ import { exposedSegments, topFace, wallFaces } from '../maps/geometry';
 import {
   depthOf,
   groundImageMatrix,
-  localToWorld,
   project,
   toPath,
   type Camera,
 } from '../maps/projection';
-import { Building, buildingCenter, buildingHeight } from './Building';
+import { Building, buildingCenter, buildingHeight, buildingPartPolygons } from './Building';
 import { EntranceMarker } from './OfficeBlock';
 import { Pill } from './Labels';
 
@@ -32,11 +31,7 @@ export function Campus({ campus, cam, selectedBuildingId, showReference, onBuild
       <GroundPlate polygon={campus.ground.polygon} cam={cam} />
       {cam.mode !== 'top' &&
         campus.buildings.map((b) => (
-          <Shadow
-            key={b.building_id}
-            polys={b.footprint.parts.map((p) => p.polygon.map((q) => localToWorld(q, b.placement)))}
-            cam={cam}
-          />
+          <Shadow key={b.building_id} polys={buildingPartPolygons(b)} cam={cam} />
         ))}
       {showReference && (
         <image

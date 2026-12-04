@@ -1,4 +1,4 @@
-import { ApiError, authHeaders, buildApiUrl, describeError, handleUnauthorized } from './client';
+import { ApiError, fetchApi } from './client';
 
 export interface SseEvent {
   event: string;
@@ -27,23 +27,15 @@ async function* readSse(
   body: BodyInit | undefined,
   signal?: AbortSignal,
 ): AsyncGenerator<SseEvent> {
-  const headers = authHeaders({ Accept: 'text/event-stream' });
-  if (body !== undefined && !(body instanceof FormData)) {
-    headers.set('Content-Type', 'application/json');
-  }
+  const response = await fetchApi(endpoint, {
+    method,
+    headers: { Accept: 'text/event-stream' },
+    body,
+    signal,
+  });
 
-  let response: Response;
-  try {
-    response = await fetch(buildApiUrl(endpoint), { method, headers, body, signal });
-  } catch (error) {
-    if ((error as Error).name === 'AbortError') throw error;
-    throw new ApiError((error as Error).message || 'Lỗi kết nối mạng đến máy chủ.', 0);
-  }
-
-  handleUnauthorized(response.status);
-  if (!response.ok || !response.body) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new ApiError(describeError(errorData, response.status), response.status, errorData);
+  if (!response.body) {
+    throw new ApiError('Server did not return a readable stream.', response.status);
   }
 
   const reader = response.body.getReader();

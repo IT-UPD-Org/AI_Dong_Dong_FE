@@ -1,7 +1,6 @@
-import { useState, useCallback, ReactNode, isValidElement } from "react";
+import { useCallback, type ReactNode, isValidElement } from "react";
 import { Check, Copy } from "lucide-react";
-import { copyToClipboard } from "../../lib/clipboard";
-import { toast } from "sonner";
+import { useCopyFeedback } from "../../lib/clipboard";
 
 interface CodeBlockProps {
   className?: string;
@@ -27,7 +26,7 @@ function extractText(node: ReactNode): string {
 }
 
 export function CodeBlock({ className, children }: CodeBlockProps) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyFeedback("Không thể sao chép vào bộ nhớ tạm");
 
   // Extract language from className or child props
   let langClass = className || "";
@@ -40,15 +39,8 @@ export function CodeBlock({ className, children }: CodeBlockProps) {
   const handleCopy = useCallback(async () => {
     const rawCode = extractText(children);
     if (!rawCode) return;
-
-    const ok = await copyToClipboard(rawCode);
-    if (ok) {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } else {
-      toast.error("Không thể sao chép vào bộ nhớ tạm");
-    }
-  }, [children]);
+    await copy(rawCode);
+  }, [children, copy]);
 
   const isCodeElement = isValidElement(children) && children.type === "code";
 

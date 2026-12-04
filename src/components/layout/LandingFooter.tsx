@@ -200,7 +200,7 @@ export function LandingFooter() {
 
           {/* Links groups */}
           {navigation.map((group) => (
-            <div key={text(group.title)} className="min-w-0">
+            <div key={group.title} className="min-w-0">
               <p className="mono mb-4 sm:mb-5 text-[10px] uppercase tracking-[.18em] text-footer-muted font-semibold">
                 {text(group.title)}
               </p>
@@ -212,7 +212,7 @@ export function LandingFooter() {
 
                   if (isExternal) {
                     return (
-                      <li key={text(item.label)}>
+                      <li key={item.href}>
                         <a
                           href={item.href}
                           target="_blank"
@@ -228,7 +228,7 @@ export function LandingFooter() {
 
                   if (isHash) {
                     return (
-                      <li key={text(item.label)}>
+                      <li key={item.href}>
                         <a
                           href={`/${item.href}`}
                           onClick={(e) => handleHashLink(e, item.href)}
@@ -241,7 +241,7 @@ export function LandingFooter() {
                   }
 
                   return (
-                    <li key={text(item.label)}>
+                    <li key={item.href}>
                       <Link
                         to={item.href}
                         className="inline-flex min-h-9 items-center text-sm text-footer-muted transition-colors hover:text-footer-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright rounded"

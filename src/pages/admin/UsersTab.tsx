@@ -15,6 +15,7 @@ import {
   inputClass,
   primaryButtonClass,
   secondaryButtonClass,
+  useAdminUserLookup,
   usePagedList,
 } from "./shared";
 
@@ -41,30 +42,7 @@ export function UsersTab() {
   // The opened user lives in the URL so the view can be linked (e.g. from the Chats tab).
   const [params, setParams] = useSearchParams();
   const openId = params.get("user_id");
-  const [detail, setDetail] = useState<User | null>(null);
-  const [detailState, setDetailState] = useState<"idle" | "loading" | "missing" | "error">("idle");
-
-  // Fetch the opened user directly: they may not be on the current page of the list.
-  useEffect(() => {
-    setDetail(null);
-    if (!openId) {
-      setDetailState("idle");
-      return;
-    }
-    let current = true;
-    setDetailState("loading");
-    adminApi
-      .getUsers(1, openId)
-      .then((found) => {
-        if (!current) return;
-        setDetail(found.items[0] ?? null);
-        setDetailState(found.items[0] ? "idle" : "missing");
-      })
-      .catch(() => current && setDetailState("error"));
-    return () => {
-      current = false;
-    };
-  }, [openId]);
+  const { user: detail, setUser: setDetail, status: detailState } = useAdminUserLookup(openId);
 
   const openUser = (id: string) => setParams({ tab: "users", user_id: id }, { replace: true });
   const closeUser = () => setParams({ tab: "users" }, { replace: true });

@@ -5,8 +5,7 @@ import type { ChatMessage, WayfindingCandidate } from "../../api/types";
 import { SafeMarkdown } from "./SafeMarkdown";
 import { FileCard } from "./FileCard";
 import { PreviewFile } from "../../lib/filePreviewUtils";
-import { copyToClipboard } from "../../lib/clipboard";
-import { toast } from "sonner";
+import { useCopyFeedback } from "../../lib/clipboard";
 import type { ReplyStep } from "../../lib/groupMessages";
 import { replyText } from "../../lib/groupMessages";
 import { ToolCallList } from "./ToolCallList";
@@ -59,7 +58,7 @@ export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
     const [expanded, setExpanded] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [editContent, setEditContent] = useState(message.content);
-    const [copiedMessage, setCopiedMessage] = useState(false);
+    const { copied: copiedMessage, copy } = useCopyFeedback(t("copyError"));
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     useEffect(() => {
@@ -93,13 +92,7 @@ export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
 
     const handleCopyMessage = async () => {
       if (!fullText) return;
-      const ok = await copyToClipboard(fullText);
-      if (ok) {
-        setCopiedMessage(true);
-        setTimeout(() => setCopiedMessage(false), 2000);
-      } else {
-        toast.error(t("copyError"));
-      }
+      await copy(fullText);
     };
 
     if (isEditing) {
@@ -177,7 +170,6 @@ export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
                   key={file.id || idx}
                   file={file}
                   onPreview={onPreviewFile}
-                  compact={isUser}
                 />
               ))}
             </div>
@@ -243,11 +235,7 @@ export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
             </span>
           )}
 
-          {!isUser &&
-            message.status &&
-            message.status !== "completed" &&
-            message.status !== "idle" &&
-            message.status !== "error" && (
+          {!isUser && isRunning && (
               <div className="mt-1 flex items-center gap-2 text-xs font-medium text-brand-text">
                 {message.status === "thinking" && "Đang suy nghĩ..."}
                 {message.status === "searching" && "Đang tìm kiếm..."}

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 export interface ConfirmOptions {
@@ -20,18 +20,26 @@ export function useConfirm() {
   const [options, setOptions] = useState<ConfirmOptions | null>(null);
   const resolver = useRef<((ok: boolean) => void) | null>(null);
 
-  const settle = (ok: boolean) => {
+  useEffect(() => () => {
+    resolver.current?.(false);
+    resolver.current = null;
+  }, []);
+
+  const settle = useCallback((ok: boolean) => {
     resolver.current?.(ok);
     resolver.current = null;
     setOptions(null);
-  };
+  }, []);
 
-  const confirm = (next: ConfirmOptions) =>
-    new Promise<boolean>((resolve) => {
-      resolver.current?.(false);
-      resolver.current = resolve;
-      setOptions(next);
-    });
+  const confirm = useCallback(
+    (next: ConfirmOptions) =>
+      new Promise<boolean>((resolve) => {
+        resolver.current?.(false);
+        resolver.current = resolve;
+        setOptions(next);
+      }),
+    [],
+  );
 
   const dialog = (
     <ConfirmDialog

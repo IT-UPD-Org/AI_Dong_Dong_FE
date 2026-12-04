@@ -6,20 +6,10 @@ import { libraryApi } from "../../api/library.api";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { PreviewFile, getFileExtension } from "../../lib/filePreviewUtils";
 import type { LinkKind } from "../../lib/linkTags";
+import { safeHttpUrl } from "../../lib/safeUrl";
 import { FileCard } from "./FileCard";
 
 type Loaded = { status: "ready"; file: PreviewFile } | { status: "unavailable" };
-
-/** Only http(s) links are used; anything else (javascript:, data:, relative) is ignored. */
-function safeUrl(url: string | null | undefined): string | null {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : null;
-  } catch {
-    return null;
-  }
-}
 
 /** Show "Quy chế" + docx as "Quy chế.docx", so the card and the download keep their extension. */
 function displayName(title: string, filename: string, ext: string): string {
@@ -38,7 +28,7 @@ async function fetchLinked(kind: LinkKind, id: string): Promise<Loaded> {
         file: {
           id: doc.document_id,
           name: displayName(doc.title, doc.filename, ext),
-          url: safeUrl(doc.file_url) ?? buildApiUrl(`/api/files/${encodeURIComponent(doc.document_id)}`),
+          url: safeHttpUrl(doc.file_url) ?? buildApiUrl(`/api/files/${encodeURIComponent(doc.document_id)}`),
           extension: ext,
           size: doc.size_bytes,
           source: "attachment",
@@ -46,7 +36,7 @@ async function fetchLinked(kind: LinkKind, id: string): Promise<Loaded> {
       };
     }
     const doc = await libraryApi.getDocument(id);
-    const url = safeUrl(doc.file_url);
+    const url = safeHttpUrl(doc.file_url);
     if (!url) return { status: "unavailable" };
     const ext = getFileExtension(doc.filename);
     return {

@@ -17,13 +17,13 @@ export function ChatShowcaseSection() {
           <AiSphereIllustration className="upd-chat-showcase__sphere" />
         </div>
         {captions.map((caption, index) => (
-          <p key={text(caption)} className={`upd-chat-showcase__caption upd-chat-showcase__caption--${index + 1}`}>
+          <p key={caption} className={`upd-chat-showcase__caption upd-chat-showcase__caption--${index + 1}`}>
             {text(caption)}
           </p>
         ))}
       </div>
       <ul className="upd-chat-showcase__captions">
-        {captions.map((caption) => <li key={text(caption)}>{text(caption)}</li>)}
+        {captions.map((caption) => <li key={caption}>{text(caption)}</li>)}
       </ul>
     </div>
   );

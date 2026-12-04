@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useCallback, useMemo, useRef, useState } from "react";
 import {
   Download,
   File,
@@ -17,6 +17,8 @@ import { toast } from "sonner";
 import { libraryApi, type LibraryDocument } from "../../api/library.api";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLanguage } from "../../contexts/LanguageContext";
+import { usePagedList } from "../../hooks/usePagedList";
+import { safeHttpUrl } from "../../lib/safeUrl";
 import { useConfirm } from "../useConfirm";
 import {
   Dialog,
@@ -37,16 +39,7 @@ import {
 import { formatBytes, inputClass, primaryButtonClass, secondaryButtonClass } from "../../pages/admin/shared";
 
 export function getSafeDownloadUrl(url: string | null | undefined): string | null {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-      return parsed.href;
-    }
-  } catch {
-    // Malformed or non-absolute URL
-  }
-  return null;
+  return safeHttpUrl(url);
 }
 
 export function getDocumentIcon(filename: string, contentType: string) {
@@ -103,12 +96,7 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
   // Teacher and Admin can upload, edit, and delete shared documents.
   const canManage = user?.role === "teacher" || user?.role === "admin";
 
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState<number | null>(null);
   const [pageSize, setPageSize] = useState<number>(20);
-  const [documents, setDocuments] = useState<LibraryDocument[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [filterQuery, setFilterQuery] = useState("");
 
   const { confirm, dialog: confirmDialog } = useConfirm();
@@ -129,46 +117,26 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState("");
 
-  // Generation guard against stale out-of-order responses
-  const fetchGenerationRef = useRef(0);
+  const loadPage = useCallback(
+    async (targetPage: number) => {
+      try {
+        return await libraryApi.getDocuments(targetPage, pageSize);
+      } catch (err) {
+        throw new Error((err as Error).message || "Không thể tải danh sách tài liệu.");
+      }
+    },
+    [pageSize],
+  );
 
-  const loadDocuments = useCallback(async () => {
-    const generation = ++fetchGenerationRef.current;
-    if (!canManage) {
-      setDocuments([]);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    try {
-      const data = await libraryApi.getDocuments(page, pageSize);
-      if (generation === fetchGenerationRef.current) {
-        setTotal(data.total);
-        setError("");
-        const lastPage = Math.max(1, Math.ceil(data.total / pageSize));
-        if (page > lastPage) {
-          setPage(lastPage);
-          return;
-        }
-        setDocuments(data.items);
-      }
-    } catch (err) {
-      if (generation === fetchGenerationRef.current) {
-        setError((err as Error).message || "Không thể tải danh sách tài liệu.");
-        setDocuments([]);
-        setTotal(null);
-      }
-    } finally {
-      if (generation === fetchGenerationRef.current) {
-        setLoading(false);
-      }
-    }
-  }, [page, pageSize, canManage]);
-
-  useEffect(() => {
-    loadDocuments();
-    return () => { fetchGenerationRef.current++; };
-  }, [loadDocuments]);
+  const {
+    page,
+    setPage,
+    items: documents,
+    loading,
+    error,
+    reload: loadDocuments,
+    totalPages,
+  } = usePagedList(loadPage, pageSize, String(pageSize), canManage);
 
   // Client-side quick filter on currently loaded page
   const filteredDocuments = useMemo(() => {
@@ -182,7 +150,6 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
     );
   }, [documents, filterQuery]);
 
-  const totalPages = total === null ? null : Math.max(1, Math.ceil(total / pageSize));
   const hasNext = totalPages !== null && page < totalPages;
 
   // Handle file selection in upload dialog
@@ -334,16 +301,14 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
             <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
               {isEn ? "Shared Library" : "Kho tài liệu"}
             </h1>
-            {canManage && (
-              <button
-                type="button"
-                onClick={openUploadModal}
-                className={`${primaryButtonClass} w-full sm:w-auto min-h-11 justify-center`}
-              >
-                <Plus size={16} />
-                <span>{isEn ? "Upload Document" : "Tải lên tài liệu"}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={openUploadModal}
+              className={`${primaryButtonClass} w-full sm:w-auto min-h-11 justify-center`}
+            >
+              <Plus size={16} />
+              <span>{isEn ? "Upload Document" : "Tải lên tài liệu"}</span>
+            </button>
           </div>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
             {isEn
@@ -379,7 +344,7 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
         </div>
 
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 text-xs text-muted-foreground">
-          {hideHeader && canManage && (
+          {hideHeader && (
             <button
               type="button"
               onClick={openUploadModal}
@@ -455,15 +420,11 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
               ? isEn
                 ? "Try clearing the filter or changing page."
                 : "Thử xoá bộ lọc hoặc chuyển sang trang khác."
-              : canManage
-              ? isEn
-                ? "Upload the first document to enrich the university's AI knowledge base."
-                : "Giảng viên và Quản trị viên có thể tải lên tài liệu để làm giàu kho tri thức cho toàn trường."
               : isEn
-              ? "New documents will appear here once uploaded by teachers or administrators."
-              : "Tài liệu học tập mới sẽ hiển thị tại đây khi được giảng viên hoặc ban quản trị cập nhật."}
+                ? "Upload the first document to enrich the university's AI knowledge base."
+                : "Giảng viên và Quản trị viên có thể tải lên tài liệu để làm giàu kho tri thức cho toàn trường."}
           </p>
-          {canManage && !filterQuery && (
+          {!filterQuery && (
             <button
               type="button"
               onClick={openUploadModal}
@@ -557,28 +518,24 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
                           </span>
                         )}
 
-                        {canManage && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => openEditModal(doc)}
-                              title={isEn ? "Edit metadata" : "Chỉnh sửa thông tin"}
-                              className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-border text-foreground hover:bg-hover hover:text-brand-text transition-colors cursor-pointer"
-                            >
-                              <Pencil size={15} />
-                              <span className="sr-only">{isEn ? "Edit" : "Sửa"}</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(doc)}
-                              title={isEn ? "Delete document" : "Xoá tài liệu"}
-                              className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-border text-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 transition-colors cursor-pointer"
-                            >
-                              <Trash2 size={15} />
-                              <span className="sr-only">{isEn ? "Delete" : "Xoá"}</span>
-                            </button>
-                          </>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(doc)}
+                          title={isEn ? "Edit metadata" : "Chỉnh sửa thông tin"}
+                          className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-border text-foreground hover:bg-hover hover:text-brand-text transition-colors cursor-pointer"
+                        >
+                          <Pencil size={15} />
+                          <span className="sr-only">{isEn ? "Edit" : "Sửa"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(doc)}
+                          title={isEn ? "Delete document" : "Xoá tài liệu"}
+                          className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-border text-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 transition-colors cursor-pointer"
+                        >
+                          <Trash2 size={15} />
+                          <span className="sr-only">{isEn ? "Delete" : "Xoá"}</span>
+                        </button>
                       </div>
                     </TableCell>
                   </TableRow>

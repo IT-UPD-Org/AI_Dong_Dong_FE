@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
@@ -289,10 +289,20 @@ function StorageRequestPanel({ limit, used }: { limit: number; used: number }) {
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
 
+  const mounted = useRef(true);
   const load = useCallback(() => {
-    requestApi.listStorage().then(setRequests).catch(() => setRequests([]));
+    requestApi
+      .listStorage()
+      .then((items) => mounted.current && setRequests(items))
+      .catch(() => mounted.current && setRequests([]));
   }, []);
-  useEffect(load, [load]);
+  useEffect(() => {
+    mounted.current = true;
+    load();
+    return () => {
+      mounted.current = false;
+    };
+  }, [load]);
 
   const choices = STORAGE_REQUEST_SIZES_MB.filter((mb) => mb * MB > limit);
   const pending = requests.find((r) => r.status === "pending");
@@ -395,10 +405,20 @@ function TokenRequestPanel({ maxCredits, credits }: { maxCredits: number; credit
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
 
+  const mounted = useRef(true);
   const load = useCallback(() => {
-    requestApi.listToken().then(setRequests).catch(() => setRequests([]));
+    requestApi
+      .listToken()
+      .then((items) => mounted.current && setRequests(items))
+      .catch(() => mounted.current && setRequests([]));
   }, []);
-  useEffect(load, [load]);
+  useEffect(() => {
+    mounted.current = true;
+    load();
+    return () => {
+      mounted.current = false;
+    };
+  }, [load]);
 
   const pending = requests.find((r) => r.status === "pending");
 
@@ -533,17 +553,26 @@ export function ApprovePage() {
   const { user, isAuthenticated, isLoading, refreshUser } = useAuth();
   const [accountRequests, setAccountRequests] = useState<AccountRequest[] | null>(null);
 
+  const needsAccountRequests =
+    isAuthenticated && (user?.state === "inactive" || user?.state === "pending");
+  const mounted = useRef(true);
+
   const loadAccountRequests = useCallback(async () => {
     try {
-      setAccountRequests(await requestApi.listAccount());
+      const items = await requestApi.listAccount();
+      if (mounted.current) setAccountRequests(items);
     } catch {
-      setAccountRequests([]);
+      if (mounted.current) setAccountRequests([]);
     }
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated) void loadAccountRequests();
-  }, [isAuthenticated, loadAccountRequests]);
+    mounted.current = true;
+    if (needsAccountRequests) void loadAccountRequests();
+    return () => {
+      mounted.current = false;
+    };
+  }, [needsAccountRequests, loadAccountRequests]);
 
   const onAccountRequestSent = async () => {
     await refreshUser();

@@ -6,6 +6,7 @@ import { buildRouteToRoom } from '../features/campus-map/maps/wayfinding';
 import { getRoomRef } from '../features/campus-map/data';
 import { project } from '../features/campus-map/maps/projection';
 import { MapPage } from '../pages/MapPage';
+import { EXPLODE_GAP, ROUTE_GAP, floorBaseZ, floorLayout } from '../features/campus-map/components/BuildingScene';
 
 describe('campus map search & wayfinding', () => {
   it('finds rooms by alias, Vietnamese without diacritics, and code', () => {
@@ -39,6 +40,28 @@ describe('campus map search & wayfinding', () => {
     const topA = project([10, 20], 0, { phi: 71, cx: 0, cy: 0, mode: 'top' });
     const topB = project([10, 20], 10, { phi: 71, cx: 0, cy: 0, mode: 'top' });
     expect(topA).toEqual(topB);
+  });
+
+  it('lays out only the route floors, separated, when showing a route in exploded view', () => {
+    const ref = getRoomRef('A402')!;
+    const route = buildRouteToRoom(ref.building, ref.floor, ref.room);
+    const h = ref.building.floor_height;
+
+    const stack = floorLayout(ref.building, 'exploded', 1, route, 'iso');
+    expect(stack.routeStack).toBe(true);
+    expect(stack.levels).toEqual([1, 4]);
+    expect(stack.z(1)).toBe(0);
+    expect(stack.z(4)).toBeCloseTo(h + ROUTE_GAP);
+    // Floors the route passes through sit between the two route floors
+    expect(stack.z(2)).toBeGreaterThan(stack.z(1));
+    expect(stack.z(3)).toBeLessThan(stack.z(4));
+
+    // Without a route (or in flat 2D) every floor is kept with the normal spacing
+    const plain = floorLayout(ref.building, 'exploded', 1, null, 'iso');
+    expect(plain.routeStack).toBe(false);
+    expect(plain.z(4)).toBeCloseTo(floorBaseZ(4, h, 1));
+    expect(plain.z(4)).toBeCloseTo(3 * (h + EXPLODE_GAP));
+    expect(floorLayout(ref.building, 'exploded', 1, route, 'top').routeStack).toBe(false);
   });
 });
 
@@ -83,6 +106,73 @@ describe('MapPage UI', () => {
 
     expect(screen.getByRole('heading', { name: /A201/i })).toBeInTheDocument();
     expect(screen.getByText(/Lộ trình nội bộ/i)).toBeInTheDocument();
+  });
+
+  it('shows the route straight away in separated 2.5D floors, with the stair climb', () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/map?room=A402']}>
+        <Routes>
+          <Route path="/map" element={<MapPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Tách tầng' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTitle('Đổi chế độ 2.5D / 2D phẳng')).toHaveTextContent('2.5D');
+    expect(container.querySelector('.building-scene.is-route-stack')).not.toBeNull();
+    // Only the start floor and the destination floor are drawn in full
+    expect([...container.querySelectorAll('g.floor')].map((g) => g.getAttribute('data-floor'))).toEqual(['1', '4']);
+    expect(container.querySelectorAll('.route-line-climb')).toHaveLength(1);
+    expect(container.querySelector('.pill-route')).toHaveTextContent(/Cầu thang chính\s*·\s*lên Tầng 4/);
+
+    // Turning off "Tách tầng" goes back to the single destination floor
+    fireEvent.click(screen.getByRole('button', { name: 'Tách tầng' }));
+    expect(container.querySelector('.is-route-stack')).toBeNull();
+  });
+
+  it('does not stack floors when switching from 2.5D separated route to 2D, and restores cleanly', () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/map?room=A402']}>
+        <Routes>
+          <Route path="/map" element={<MapPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect([...container.querySelectorAll('g.floor')].map((g) => g.getAttribute('data-floor'))).toEqual(['1', '4']);
+
+    const toggleProj = screen.getByTitle('Đổi chế độ 2.5D / 2D phẳng');
+    fireEvent.click(toggleProj);
+    expect(toggleProj).toHaveTextContent('2D');
+    expect(container.querySelector('.is-route-stack')).toBeNull();
+    // Only the active destination floor renders in flat 2D — never stacked floors
+    expect([...container.querySelectorAll('g.floor')].map((g) => g.getAttribute('data-floor'))).toEqual(['4']);
+
+    // Switching back to 2.5D restores the separated route stack
+    fireEvent.click(toggleProj);
+    expect(toggleProj).toHaveTextContent('2.5D');
+    expect(container.querySelector('.is-route-stack')).not.toBeNull();
+    expect([...container.querySelectorAll('g.floor')].map((g) => g.getAttribute('data-floor'))).toEqual(['1', '4']);
+  });
+
+  it('toggles route off and back on cleanly without losing the toggle button', () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/map?room=A402']}>
+        <Routes>
+          <Route path="/map" element={<MapPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ẩn đường' }));
+    expect(container.querySelector('.is-route-stack')).toBeNull();
+    expect([...container.querySelectorAll('g.floor')].map((g) => g.getAttribute('data-floor'))).toEqual(['4']);
+
+    const showBtn = screen.getByRole('button', { name: 'Hiện đường' });
+    expect(showBtn).toBeInTheDocument();
+    fireEvent.click(showBtn);
+    expect(container.querySelector('.is-route-stack')).not.toBeNull();
+    expect([...container.querySelectorAll('g.floor')].map((g) => g.getAttribute('data-floor'))).toEqual(['1', '4']);
   });
 
   it('supports mobile collapsible overview sheet and room sheet minimize toggle', () => {

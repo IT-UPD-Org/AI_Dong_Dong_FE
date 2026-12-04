@@ -13,18 +13,17 @@ export interface RoomRenderProps {
   /** chiều cao tường cắt (cutaway) */
   height: number;
   selected: boolean;
-  dimmed?: boolean;
   onSelect: (roomId: string) => void;
   /** nét vẽ thêm trên mặt trên (vd. bậc thang) */
   overlay?: (worldPoly: Vec2[], zTop: number) => React.ReactNode;
 }
 
-export function roomWorldPolygon(room: RoomData, placement: Placement, gap = 0.35): Vec2[] {
+function roomWorldPolygon(room: RoomData, placement: Placement, gap = 0.35): Vec2[] {
   return insetConvex(room.geometry.points, gap).map((p) => localToWorld(p, placement));
 }
 
 /** Một phòng: khối tường thấp (cắt ngang) + mặt sàn màu theo loại phòng. */
-function RoomImpl({ room, placement, cam, z, height, selected, dimmed, onSelect, overlay }: RoomRenderProps) {
+function RoomImpl({ room, placement, cam, z, height, selected, onSelect, overlay }: RoomRenderProps) {
   const poly = roomWorldPolygon(room, placement);
   const base = ROOM_TYPE_META[room.room_type].color;
   const zTop = cam.mode === 'top' ? z : z + height;
@@ -33,7 +32,7 @@ function RoomImpl({ room, placement, cam, z, height, selected, dimmed, onSelect,
   const floorFill = selected ? '#ffe2b8' : base;
   return (
     <g
-      className={`room${selected ? ' is-selected' : ''}${dimmed ? ' is-dimmed' : ''}`}
+      className={`room${selected ? ' is-selected' : ''}`}
       data-room-id={room.room_id}
       role="button"
       tabIndex={-1}
@@ -45,7 +44,7 @@ function RoomImpl({ room, placement, cam, z, height, selected, dimmed, onSelect,
     >
       <title>{room.code ? `${room.code} – ${room.name}` : room.name}</title>
       {walls.map((w) => (
-        <path key={w.key} d={w.d} fill={w.fill} stroke={shade('#c3cad6', w.light ?? 1)} strokeWidth={0.08} />
+        <path key={w.key} d={w.d} fill={w.fill} stroke={shade('#c3cad6', w.light)} strokeWidth={0.08} />
       ))}
       <path className="room-top" d={top} fill={floorFill} />
       {overlay?.(poly, zTop)}

@@ -32,11 +32,6 @@ export function createRotation(rotation: Rotation3D) {
   };
 }
 
-/** Rotate geometry rather than the flat SVG, preserving changing faces and depth. */
-export function rotatePoint(point: Point3D, rotation: Rotation3D): Point3D {
-  return createRotation(rotation)(point);
-}
-
 export function createProjector(
   rotation: Rotation3D,
   center: { x: number; y: number },
@@ -52,15 +47,6 @@ export function createProjector(
       depth: rotated.z,
     };
   };
-}
-
-export function projectPoint(
-  point: Point3D,
-  rotation: Rotation3D,
-  center: { x: number; y: number },
-  perspective?: number,
-): ProjectedPoint {
-  return createProjector(rotation, center, perspective)(point);
 }
 
 export function spherePoint(latitude: number, longitude: number, radius = 150): Point3D {

@@ -21,7 +21,7 @@ export function signedArea(poly: Vec2[]): number {
   return s / 2;
 }
 
-export function ensureCCW(poly: Vec2[]): Vec2[] {
+function ensureCCW(poly: Vec2[]): Vec2[] {
   return signedArea(poly) < 0 ? [...poly].reverse() : poly;
 }
 
@@ -194,16 +194,13 @@ function rotateVec(v: Vec2, phi: number): Vec2 {
 
 // ---------------- mặt khối đã chiếu ----------------
 
-export interface Face {
+export interface WallFace {
   key: string;
   d: string;
   fill: string;
   depth: number;
-  /** chỉ dùng cho tường: độ sáng theo hướng */
-  light?: number;
-}
-
-export interface WallFace extends Face {
+  /** Độ sáng theo hướng mặt tường */
+  light: number;
   seg: Segment;
   z0: number;
   z1: number;

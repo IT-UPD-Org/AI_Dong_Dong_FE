@@ -27,6 +27,13 @@ function projectShortCorridor(p: Vec2): Vec2 {
   return [PO[0] + s * DW[0] + r * NW[0], PO[1] + s * DW[1] + r * NW[1]];
 }
 
+const DEFAULT_ENTRANCE: Vec2 = [48.75, -13.5];
+const LOBBY_ENTRY: Vec2 = [48.75, -2.5];
+const MAIN_STAIR_CORRIDOR: Vec2 = [49, 2.2];
+const MAIN_STAIR_CENTER: Vec2 = [49, 10];
+const JOINT_CORNER: Vec2 = [10, 2.2];
+const JOINT_HUB: Vec2 = [4.5, 4.5];
+
 /**
  * Tạo lộ trình đi bộ minh họa từ Lối vào chính Tòa A → phòng đang chọn.
  * Giúp sinh viên dễ hình dung đường đi qua sảnh, cầu thang và hành lang.
@@ -35,12 +42,7 @@ export function buildRouteToRoom(building: Building, floor: Floor, room: Room): 
   if (building.building_id !== 'A') return null;
 
   const target = centroid(room.geometry.points);
-  const entrance = building.entrances[0]?.point ?? ([48.75, -13.5] as Vec2);
-  const lobbyEntry: Vec2 = [48.75, -2.5];
-  const mainStairCorridor: Vec2 = [49, 2.2];
-  const mainStairCenter: Vec2 = [49, 10];
-  const jointCorner: Vec2 = [10, 2.2];
-  const jointHub: Vec2 = [4.5, 4.5];
+  const entrance = building.entrances[0]?.point ?? DEFAULT_ENTRANCE;
 
   const steps: string[] = [];
   const segments: RouteSegment[] = [];
@@ -55,8 +57,8 @@ export function buildRouteToRoom(building: Building, floor: Floor, room: Room): 
 
   if (floor.level === 1) {
     steps.push('Đi vào Lối vào chính qua Sảnh Tòa A (Tầng 1).');
-    const path: Vec2[] = [entrance, lobbyEntry, mainStairCorridor];
-    appendFloorCorridor(path, room, target, mainStairCorridor, jointCorner, jointHub, steps);
+    const path: Vec2[] = [entrance, LOBBY_ENTRY, MAIN_STAIR_CORRIDOR];
+    appendFloorCorridor(path, room, target, steps);
     segments.push({ level: 1, points: path });
     return { segments, steps };
   }
@@ -65,28 +67,20 @@ export function buildRouteToRoom(building: Building, floor: Floor, room: Room): 
   steps.push('Vào Lối vào chính Tòa A → đi qua Sảnh tới Cầu thang chính.');
   segments.push({
     level: 1,
-    points: [entrance, lobbyEntry, mainStairCorridor, mainStairCenter],
+    points: [entrance, LOBBY_ENTRY, MAIN_STAIR_CORRIDOR, MAIN_STAIR_CENTER],
   });
 
   steps.push(`Lên Cầu thang chính tới ${floor.name}.`);
-  const upperPath: Vec2[] = [mainStairCenter, mainStairCorridor];
-  appendFloorCorridor(upperPath, room, target, mainStairCorridor, jointCorner, jointHub, steps);
+  const upperPath: Vec2[] = [MAIN_STAIR_CENTER, MAIN_STAIR_CORRIDOR];
+  appendFloorCorridor(upperPath, room, target, steps);
   segments.push({ level: floor.level, points: upperPath });
 
   return { segments, steps };
 }
 
-function appendFloorCorridor(
-  path: Vec2[],
-  room: Room,
-  target: Vec2,
-  mainStairCorridor: Vec2,
-  jointCorner: Vec2,
-  jointHub: Vec2,
-  steps: string[],
-) {
+function appendFloorCorridor(path: Vec2[], room: Room, target: Vec2, steps: string[]) {
   if (room.zone === 'office_block') {
-    const officeHall: Vec2 = [mainStairCorridor[0], -2.2];
+    const officeHall: Vec2 = [MAIN_STAIR_CORRIDOR[0], -2.2];
     path.push(officeHall, [target[0], -2.2], target);
     steps.push(`Từ cầu thang rẽ vào hành lang khối văn phòng → ${room.name}.`);
     return;
@@ -94,7 +88,12 @@ function appendFloorCorridor(
 
   if (room.zone === 'wing_long') {
     if (room.room_type !== 'staircase') {
-      const dir = target[0] > mainStairCorridor[0] ? 'rẽ phải' : target[0] < mainStairCorridor[0] ? 'rẽ trái' : 'đi thẳng';
+      const dir =
+        target[0] > MAIN_STAIR_CORRIDOR[0]
+          ? 'rẽ phải'
+          : target[0] < MAIN_STAIR_CORRIDOR[0]
+            ? 'rẽ trái'
+            : 'đi thẳng';
       path.push([target[0], 2.2], target);
       steps.push(`Từ sảnh cầu thang ${dir} dọc hành lang Cánh dài → ${room.code ?? room.name}.`);
     } else {
@@ -105,14 +104,14 @@ function appendFloorCorridor(
   }
 
   if (room.zone === 'joint') {
-    path.push(jointCorner, target);
+    path.push(JOINT_CORNER, target);
     steps.push(`Đi hết hành lang Cánh dài tới khu nối hai cánh → ${room.name}.`);
     return;
   }
 
   if (room.zone === 'wing_short') {
     const shortPt = projectShortCorridor(target);
-    path.push(jointCorner, jointHub, shortPt, target);
+    path.push(JOINT_CORNER, JOINT_HUB, shortPt, target);
     steps.push(`Đi dọc hành lang Cánh dài qua góc nối sang Cánh ngắn → ${room.code ?? room.name}.`);
     return;
   }

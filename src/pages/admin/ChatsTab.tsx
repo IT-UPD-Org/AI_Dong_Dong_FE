@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -6,7 +6,7 @@ import { adminApi } from "../../api/admin.api";
 import { useDeleteChat } from "../../lib/deleteChat";
 import { formatSnowflakeDate } from "../../lib/snowflake";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
-import { ListState, Pager, adminTabUrl, usePagedList } from "./shared";
+import { ListState, Pager, adminTabUrl, useAdminUserLookup, usePagedList } from "./shared";
 
 // Matches the fixed page size of GET /admin/chats on the backend.
 const CHATS_PAGE_SIZE = 10;
@@ -27,20 +27,8 @@ export function ChatsTab() {
     else list.reload();
   });
   // Look the filtered user up directly so the name is right even when they have no chats.
-  const [filterUser, setFilterUser] = useState<{ id: string; name: string | null } | null>(null);
-  useEffect(() => {
-    if (!userId) return;
-    let current = true;
-    adminApi
-      .getUsers(1, userId)
-      .then((found) => current && setFilterUser({ id: userId, name: found.items[0]?.display_name ?? null }))
-      .catch(() => current && setFilterUser({ id: userId, name: null }));
-    return () => {
-      current = false;
-    };
-  }, [userId]);
-  const loaded = filterUser?.id === userId;
-  const filterName = !loaded ? "…" : (filterUser.name ?? "Người dùng đã xoá");
+  const { user: filterUser, status: filterStatus } = useAdminUserLookup(userId);
+  const filterName = filterStatus === "loading" ? "…" : (filterUser?.display_name ?? "Người dùng đã xoá");
 
   return (
     <section className="min-w-0">

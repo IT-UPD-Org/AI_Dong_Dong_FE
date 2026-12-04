@@ -20,14 +20,11 @@ const TABS = [
   { id: "providers", label: "Providers", Icon: Server, Component: ProvidersTab },
 ] as const;
 
-type TabId = (typeof TABS)[number]["id"];
-
 export function AdminPage() {
   // Keep the active tab in the URL so it survives reloads and can be linked.
   const [params, setParams] = useSearchParams();
   const requested = params.get("tab");
-  const active: TabId = TABS.some((t) => t.id === requested) ? (requested as TabId) : "users";
-  const { Component } = TABS.find((t) => t.id === active)!;
+  const { id: active, Component } = TABS.find((t) => t.id === requested) ?? TABS[0];
 
   return (
     <main className="w-full min-w-0 px-4 py-6 sm:px-6 sm:py-8">

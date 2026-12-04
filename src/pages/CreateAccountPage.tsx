@@ -32,15 +32,30 @@ export function CreateAccountPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     authApi
       .getMethods()
-      .then((m) => setAvailable(m.password))
-      .catch(() => setAvailable(false));
+      .then((m) => {
+        if (!cancelled) setAvailable(m.password);
+      })
+      .catch(() => {
+        if (!cancelled) setAvailable(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
     if (expiresAt === null) return;
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    const id = window.setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= expiresAt) {
+        window.clearInterval(id);
+        setExpiresAt(null);
+      }
+    }, 1000);
     return () => window.clearInterval(id);
   }, [expiresAt]);
 

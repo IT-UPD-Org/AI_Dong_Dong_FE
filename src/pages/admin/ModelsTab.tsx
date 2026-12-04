@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useConfirm } from '../../components/useConfirm';
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +13,11 @@ const MODEL_TYPES: { value: ModelTypeEnum; label: string }[] = [
   { value: "standard", label: "Standard (L2)" },
   { value: "detailed", label: "Detailed (L3)" },
 ];
+const MODEL_TYPE_LABELS: Record<ModelTypeEnum, string> = {
+  instant: "Instant (L1)",
+  standard: "Standard (L2)",
+  detailed: "Detailed (L3)",
+};
 
 type FormState = { mode: "create" } | { mode: "edit"; model: ModelInfo };
 
@@ -34,10 +39,23 @@ export function ModelsTab() {
   const { confirm, dialog: confirmDialog } = useConfirm();
 
   useEffect(() => {
+    let cancelled = false;
     loadAllProviders()
-      .then(setProviders)
-      .catch((err: Error) => toast.error(`Không tải được provider: ${err.message}`));
+      .then((loaded) => {
+        if (!cancelled) setProviders(loaded);
+      })
+      .catch((err: Error) => {
+        if (!cancelled) toast.error(`Không tải được provider: ${err.message}`);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const providerNameById = useMemo(
+    () => new Map(providers.map((p) => [p.id, p.provider_name])),
+    [providers],
+  );
 
   async function remove(model: ModelInfo) {
     const ok = await confirm({
@@ -56,7 +74,7 @@ export function ModelsTab() {
     }
   }
 
-  const providerName = (id: string) => providers.find((p) => p.id === id)?.provider_name ?? id;
+  const providerName = (id: string) => providerNameById.get(id) ?? id;
 
   return (
     <section className="min-w-0">
@@ -92,7 +110,7 @@ export function ModelsTab() {
                 <TableRow key={model.id}>
                   <TableCell className="px-3 sm:px-4 font-medium text-foreground">{model.model_name}</TableCell>
                   <TableCell className="px-3 font-mono text-xs text-muted-foreground">{model.model_id}</TableCell>
-                  <TableCell className="px-3 text-foreground">{MODEL_TYPES.find((t) => t.value === model.model_type)?.label ?? model.model_type}</TableCell>
+                  <TableCell className="px-3 text-foreground">{MODEL_TYPE_LABELS[model.model_type] ?? model.model_type}</TableCell>
                   <TableCell className="px-3 text-foreground">{providerName(model.provider_id)}</TableCell>
                   <TableCell className="px-3 sm:px-4 text-right">
                     <div className="flex justify-end gap-1">
@@ -131,7 +149,8 @@ export function ModelsTab() {
               key={form.mode === "edit" ? form.model.id : "create"}
               state={form}
               providers={providers}
-              onDone={() => {
+              onCancel={() => setForm(null)}
+              onSaved={() => {
                 setForm(null);
                 list.reload();
               }}
@@ -147,11 +166,13 @@ export function ModelsTab() {
 function ModelForm({
   state,
   providers,
-  onDone,
+  onCancel,
+  onSaved,
 }: {
   state: FormState;
   providers: ProviderInfo[];
-  onDone: () => void;
+  onCancel: () => void;
+  onSaved: () => void;
 }) {
   const editing = state.mode === "edit" ? state.model : null;
   const [values, setValues] = useState<ModelInput>({
@@ -176,7 +197,7 @@ function ModelForm({
         await adminApi.createModel(values);
         toast.success("Đã thêm model.");
       }
-      onDone();
+      onSaved();
     } catch (err) {
       toast.error((err as Error).message);
     } finally {
@@ -246,7 +267,7 @@ function ModelForm({
       </label>
 
       <div className="mt-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-        <button type="button" className={`${secondaryButtonClass} w-full sm:w-auto`} onClick={onDone}>
+        <button type="button" className={`${secondaryButtonClass} w-full sm:w-auto`} onClick={onCancel}>
           Huỷ
         </button>
         <button type="submit" className={`${primaryButtonClass} w-full sm:w-auto`} disabled={saving}>

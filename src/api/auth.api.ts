@@ -1,4 +1,4 @@
-import { apiClient, removeStoredToken, setStoredToken } from './client';
+import { apiClient, removeStoredToken, setStoredToken, withStringId } from './client';
 import type {
   AuthMethods,
   BEUser,
@@ -98,7 +98,7 @@ export const authApi = {
 
   async listSessions(): Promise<Session[]> {
     const sessions = await apiClient<Session[]>('/api/users/@me/sessions');
-    return sessions.map((s) => ({ ...s, id: String(s.id) }));
+    return sessions.map(withStringId);
   },
 
   revokeSession(sessionId: string): Promise<void> {

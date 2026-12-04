@@ -1,4 +1,4 @@
-import { allRooms, getRoomRef } from '../data';
+import { getRoomRef, type RoomRef } from '../data';
 import { normalize } from '../maps/search';
 import type { ChatMapBlock } from '../types/chatMap';
 
@@ -37,6 +37,19 @@ const CAMPUS_OVERVIEW_KEYWORDS: Array<{ keyword: string; buildingId?: string }> 
   { keyword: 'mat bang' },
 ];
 
+function buildRoomPreviewBlock(ref: RoomRef): ChatMapBlock {
+  return {
+    type: 'campus_map',
+    campus_id: 'MINH_KHAI',
+    view_mode: 'building',
+    building_id: ref.building.building_id,
+    floor_level: ref.floor.level,
+    room_id: ref.room.room_id,
+    show_route: true,
+    projection: 'iso',
+  };
+}
+
 /**
  * Khớp nhanh câu hỏi gần nhất của user để tạo `ChatMapBlock` preview tạm ở FE.
  * Trả về `null` nếu không liên quan đến vị trí/phòng/bản đồ hoặc khi cờ mock tắt.
@@ -60,40 +73,15 @@ export function inferMockChatMapBlock(userPrompt?: string | null): ChatMapBlock 
   for (const rule of LANDMARK_ROOM_RULES) {
     if (rule.keywords.some((kw) => q.includes(kw))) {
       const ref = getRoomRef(rule.roomId);
-      if (ref) {
-        return {
-          type: 'campus_map',
-          campus_id: 'MINH_KHAI',
-          view_mode: 'building',
-          building_id: ref.building.building_id,
-          floor_level: ref.floor.level,
-          room_id: ref.room.room_id,
-          show_route: true,
-          projection: 'iso',
-        };
-      }
+      if (ref) return buildRoomPreviewBlock(ref);
     }
   }
 
   // 3. Nhận diện mã phòng Tòa A (ví dụ: A402, 402, 201, 301, 601...)
   const codeMatch = q.match(/\b(?:a\s*)?([1-6]0[1-7])\b/);
   if (codeMatch) {
-    const code = `A${codeMatch[1]}`;
-    const ref =
-      getRoomRef(code) ??
-      allRooms().find((r) => normalize(r.room.code ?? '') === normalize(code));
-    if (ref) {
-      return {
-        type: 'campus_map',
-        campus_id: 'MINH_KHAI',
-        view_mode: 'building',
-        building_id: ref.building.building_id,
-        floor_level: ref.floor.level,
-        room_id: ref.room.room_id,
-        show_route: true,
-        projection: 'iso',
-      };
-    }
+    const ref = getRoomRef(`A${codeMatch[1]}`);
+    if (ref) return buildRoomPreviewBlock(ref);
   }
 
   // 4. Nhận diện tầng cụ thể của Tòa A (ví dụ: "tầng 4 tòa A")

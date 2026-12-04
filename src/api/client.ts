@@ -92,7 +92,25 @@ export function handleUnauthorized(status: number): void {
   }
 }
 
-export async function apiClient<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+export function isTrustedApiUrl(url: string): boolean {
+  try {
+    const resolved = new URL(url, window.location.origin);
+    if (resolved.origin === window.location.origin) return true;
+    if (API_BASE_URL.startsWith('http://') || API_BASE_URL.startsWith('https://')) {
+      return resolved.origin === new URL(API_BASE_URL).origin;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function withStringId<T extends { id: string | number }>(item: T): Omit<T, 'id'> & { id: string } {
+  return { ...item, id: String(item.id) };
+}
+
+/** Shared authenticated fetch pipeline for JSON API calls and SSE streams. */
+export async function fetchApi(endpoint: string, options: RequestInit = {}): Promise<Response> {
   const headers = authHeaders(options.headers);
   if (!headers.has('Content-Type') && options.body && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
@@ -102,6 +120,7 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
   try {
     response = await fetch(buildApiUrl(endpoint), { ...options, headers });
   } catch (error) {
+    if ((error as Error).name === 'AbortError') throw error;
     throw new ApiError((error as Error).message || 'Lỗi kết nối mạng đến máy chủ.', 0);
   }
 
@@ -112,9 +131,13 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     throw new ApiError(describeError(errorData, response.status), response.status, errorData);
   }
 
+  return response;
+}
+
+export async function apiClient<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const response = await fetchApi(endpoint, options);
   if (response.status === 204) {
     return undefined as T;
   }
-
   return (await response.json()) as T;
 }

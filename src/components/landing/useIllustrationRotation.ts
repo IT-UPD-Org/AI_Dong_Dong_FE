@@ -7,6 +7,7 @@ export interface IllustrationRotationOptions {
   autoRotateSpeed?: number;
   returnOnRelease?: boolean;
   returnDuration?: number;
+  paused?: boolean;
 }
 
 interface DragState {
@@ -41,11 +42,9 @@ function shortestAngleDiff(target: number, current: number): number {
 }
 
 function addRotation(rotation: Rotation3D, delta: Rotation3D): Rotation3D {
-  const yaw = rotation.yaw + delta.yaw;
-  const fullTurn = 2 * Math.PI;
   return {
     pitch: Math.max(-MAX_PITCH, Math.min(MAX_PITCH, rotation.pitch + delta.pitch)),
-    yaw: ((yaw + Math.PI) % fullTurn + fullTurn) % fullTurn - Math.PI,
+    yaw: normalizeAngle(rotation.yaw + delta.yaw),
   };
 }
 
@@ -59,6 +58,7 @@ export function useIllustrationRotation(
     autoRotateSpeed = DEFAULT_AUTO_ROTATE_SPEED,
     returnOnRelease = true,
     returnDuration = DEFAULT_RETURN_DURATION,
+    paused = false,
   } = options;
 
   const [rotation, setRotation] = useState(initialRotation);
@@ -152,11 +152,15 @@ export function useIllustrationRotation(
       setRotation(rotationRef.current);
       return;
     }
+    if (paused) {
+      stopMotion();
+      return;
+    }
     if (autoRotate && !dragRef.current && !returningRef.current) {
       startAutoRotate();
     }
     return () => stopMotion();
-  }, [autoRotate, reducedMotion, initialRotation.pitch, initialRotation.yaw, autoRotateSpeed]);
+  }, [autoRotate, paused, reducedMotion, initialRotation.pitch, initialRotation.yaw, autoRotateSpeed]);
 
   function publishRotation() {
     // Pointer events may arrive faster than the display; render at most once per frame.

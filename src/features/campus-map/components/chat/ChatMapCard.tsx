@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowLeft,
   Box,
   ExternalLink,
   Hand,
+  Layers,
   Map as MapIcon,
   MapPin,
   Maximize2,
@@ -21,29 +21,33 @@ import {
   isCampusMapAvailable,
   type CampusId,
 } from '../../config/campusCapabilities';
+import type { MapView } from '../../types/campus';
 import type { ChatMapBlock } from '../../types/chatMap';
-import { campus, getBuilding, getRoomRef, roomDisplayCode } from '../../data';
+import { campus, getBuilding, getRoomRef } from '../../data';
 import { MapCanvas, type MapCanvasHandle } from '../MapCanvas';
 import { Campus } from '../Campus';
-import { BuildingScene, floorBaseZ, sceneCenter } from '../BuildingScene';
-import { buildingHeight, buildingWorldPoints } from '../Building';
-import { ROOM_WALL, SLAB } from '../Floor';
-import { useTween } from '../../hooks/useTween';
-import { centroid } from '../../maps/geometry';
 import {
-  localToWorld,
-  project,
-  sceneRadius,
-  stableViewBox,
-  uvToWorld,
-  type Camera,
-  type ProjectionMode,
-} from '../../maps/projection';
+  BuildingScene,
+  floorLayout,
+  routeLevels,
+  type FloorMode,
+} from '../BuildingScene';
+import { useTween } from '../../hooks/useTween';
+import type { ProjectionMode } from '../../maps/projection';
 import { buildRouteToRoom } from '../../maps/wayfinding';
+import {
+  DEFAULT_PHI,
+  buildRoomMapHref,
+  computeSceneCamera,
+  formatMapBreadcrumb,
+  formatRoomLabel,
+  formatRouteTrail,
+  getUnavailableBuildingNotice,
+  hasRouteToRoom,
+  projectRoomFocusPoint,
+} from '../../utils/sceneView';
 import { ChatMapFullscreenModal } from './ChatMapFullscreenModal';
 import '../../campus-map.css';
-
-const DEFAULT_PHI = 71;
 
 interface ChatMapCardProps {
   data: ChatMapBlock;
@@ -52,13 +56,20 @@ interface ChatMapCardProps {
 }
 
 function resolveInitialState(data: ChatMapBlock) {
+  const projection: ProjectionMode = data.projection ?? 'iso';
+  const showRoute = data.show_route ?? true;
+
   const roomRef = data.room_id ? getRoomRef(data.room_id) : undefined;
   if (roomRef) {
+    const hasRoute = hasRouteToRoom(roomRef);
     return {
-      view: 'building' as const,
+      view: 'building' as MapView,
       buildingId: roomRef.building.building_id,
       level: data.floor_level ?? roomRef.floor.level,
       selectedRoomId: roomRef.room.room_id,
+      mode: (hasRoute && showRoute && projection !== 'top'
+        ? 'exploded'
+        : 'floor') as FloorMode,
     };
   }
 
@@ -71,19 +82,21 @@ function resolveInitialState(data: ChatMapBlock) {
         targetBuilding.floors.length,
       );
       return {
-        view: 'building' as const,
+        view: 'building' as MapView,
         buildingId: targetBuilding.building_id,
         level: clampedLevel,
         selectedRoomId: null,
+        mode: 'floor' as FloorMode,
       };
     }
   }
 
   return {
-    view: 'campus' as const,
+    view: 'campus' as MapView,
     buildingId: data.building_id ?? null,
     level: data.floor_level ?? 1,
     selectedRoomId: null,
+    mode: 'floor' as FloorMode,
   };
 }
 
@@ -91,8 +104,9 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
   const [activeCampusId, setActiveCampusId] = useState<string>(data.campus_id);
   const initial = useMemo(() => resolveInitialState(data), [data]);
 
-  const [view, setView] = useState<'campus' | 'building'>(initial.view);
+  const [view, setView] = useState<MapView>(initial.view);
   const [buildingId, setBuildingId] = useState<string | null>(initial.buildingId);
+  const [mode, setMode] = useState<FloorMode>(initial.mode);
   const [level, setLevel] = useState<number>(initial.level);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(initial.selectedRoomId);
   const [projection, setProjection] = useState<ProjectionMode>(data.projection ?? 'iso');
@@ -110,6 +124,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
     const next = resolveInitialState(data);
     setView(next.view);
     setBuildingId(next.buildingId);
+    setMode(next.mode);
     setLevel(next.level);
     setSelectedRoomId(next.selectedRoomId);
     setProjection(data.projection ?? 'iso');
@@ -123,54 +138,57 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
   }, [toast]);
 
   const phi = useTween(phiTarget, 550);
+  const explode = useTween(
+    view === 'building' && mode === 'exploded' && projection !== 'top' ? 1 : 0,
+    550,
+  );
 
   const campusAvailable = isCampusMapAvailable(activeCampusId);
   const building = buildingId ? getBuilding(buildingId) ?? null : null;
   const detailBuilding = view === 'building' && building?.detail_available ? building : null;
   const roomRef = selectedRoomId ? getRoomRef(selectedRoomId) ?? null : null;
 
-  const { cam, viewBox } = useMemo(() => {
-    if (detailBuilding) {
-      const [cx, cy] = sceneCenter(detailBuilding);
-      const r = sceneRadius(buildingWorldPoints(detailBuilding), cx, cy) + 3;
-      const n = detailBuilding.floors.length;
-      const zMax = n * detailBuilding.floor_height + 4;
-      return {
-        cam: { phi, cx, cy, mode: projection } as Camera,
-        viewBox: stableViewBox(r, zMax, 4, projection),
-      };
-    }
-    const [cx, cy] = uvToWorld(6, 25);
-    const zMax = Math.max(...campus.buildings.map(buildingHeight)) + 12;
-    return {
-      cam: { phi, cx, cy, mode: projection } as Camera,
-      viewBox: stableViewBox(132, zMax, 8, projection),
-    };
-  }, [detailBuilding, phi, projection]);
-
   const route = useMemo(() => {
-    if (!roomRef || !showRoute) return null;
+    if (!roomRef) return null;
     return buildRouteToRoom(roomRef.building, roomRef.floor, roomRef.room);
-  }, [roomRef, showRoute]);
+  }, [roomRef]);
+
+  const activeRoute = showRoute ? route : null;
+
+  const layout = useMemo(
+    () =>
+      detailBuilding
+        ? floorLayout(detailBuilding, mode, explode, activeRoute, projection)
+        : null,
+    [detailBuilding, mode, explode, activeRoute, projection],
+  );
+
+  const { cam, viewBox } = useMemo(
+    () => computeSceneCamera(campus, detailBuilding, layout, phi, projection),
+    [detailBuilding, layout, phi, projection],
+  );
 
   // Auto-focus target room on mount or when data.room_id changes
   useEffect(() => {
-    if (!campusAvailable || !data.room_id || !roomRef || !detailBuilding) return;
+    if (!campusAvailable || !data.room_id || !roomRef || !detailBuilding || !layout) return;
     if (roomRef.room.room_id !== data.room_id) return;
 
     const timer = setTimeout(() => {
-      const c = localToWorld(centroid(roomRef.room.geometry.points), detailBuilding.placement);
-      const z = floorBaseZ(roomRef.floor.level, detailBuilding.floor_height, 0) + SLAB + ROOM_WALL;
-      const [sx, sy] = project(c, projection === 'top' ? 0 : z, cam);
-      canvasRef.current?.focus(sx, sy, 2.2);
+      if (layout.routeStack) {
+        canvasRef.current?.reset(false);
+        return;
+      }
+      const [sx, sy] = projectRoomFocusPoint(detailBuilding, roomRef, layout, cam, projection);
+      canvasRef.current?.focus(sx, sy, 2.0);
     }, 80);
 
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [campusAvailable, data.room_id, detailBuilding?.building_id]);
+  }, [campusAvailable, data.room_id, detailBuilding?.building_id, layout?.routeStack]);
 
   const goCampus = useCallback(() => {
     setView('campus');
+    setMode('floor');
     setSelectedRoomId(null);
     setBuildingId(null);
     canvasRef.current?.reset(false);
@@ -179,37 +197,72 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
   const openBuilding = useCallback((id: string) => {
     const b = getBuilding(id);
     if (!b) return;
-    if (b.status === 'under_construction') {
+    const notice = getUnavailableBuildingNotice(b);
+    if (notice) {
       setBuildingId(id);
       setView('campus');
-      setToast(`${b.name} đang hoàn thiện – chưa mở xem chi tiết.`);
-      return;
-    }
-    if (!b.detail_available) {
-      setBuildingId(id);
-      setView('campus');
-      setToast(
-        b.building_id === 'B'
-          ? 'Tòa B: Thông tin chi tiết các phòng sẽ được bổ sung sau.'
-          : `${b.name}: Khu vực trên sơ đồ tổng mặt bằng.`,
-      );
+      setToast(notice);
       return;
     }
     setToast(null);
     setBuildingId(id);
     setView('building');
+    setMode('floor');
     setLevel(1);
     setSelectedRoomId(null);
     canvasRef.current?.reset(false);
   }, []);
 
-  const pickLevel = useCallback((l: number) => {
-    setLevel(l);
-    setSelectedRoomId((id) => {
-      const r = id ? getRoomRef(id) : undefined;
-      return r && r.floor.level === l ? id : null;
-    });
+  const showRoomRoute = useCallback((id: string) => {
+    const ref = getRoomRef(id);
+    if (!ref) return;
+    const hasRoute = hasRouteToRoom(ref);
+    setSelectedRoomId(id);
+    setLevel(ref.floor.level);
+    setShowRoute(true);
+    setMode(hasRoute ? 'exploded' : 'floor');
+    if (hasRoute) {
+      setProjection('iso');
+      canvasRef.current?.reset(true);
+    }
   }, []);
+
+  const pickLevel = useCallback(
+    (l: number) => {
+      setLevel(l);
+      if (layout?.routeStack && routeLevels(activeRoute).includes(l)) {
+        return;
+      }
+      const keepRoom = roomRef && roomRef.floor.level === l;
+      if (!keepRoom) setSelectedRoomId(null);
+      setMode((m) => (m === 'exploded' && !layout?.routeStack ? 'exploded' : 'floor'));
+    },
+    [activeRoute, layout?.routeStack, roomRef],
+  );
+
+  const handleToggleRoute = useCallback(() => {
+    setShowRoute((prev) => {
+      const next = !prev;
+      if (!next && layout?.routeStack) {
+        setMode('floor');
+      } else if (next && route) {
+        setMode('exploded');
+        setProjection('iso');
+        canvasRef.current?.reset(true);
+      }
+      return next;
+    });
+  }, [layout?.routeStack, route]);
+
+  const handleToggleExplode = useCallback(() => {
+    if (mode === 'exploded' && projection !== 'top') {
+      setMode('floor');
+    } else {
+      setMode('exploded');
+      if (projection === 'top') setProjection('iso');
+      canvasRef.current?.reset(true);
+    }
+  }, [mode, projection]);
 
   // Fallback card when campus map is not yet available (e.g. TRUNG_KINH)
   if (!campusAvailable) {
@@ -219,7 +272,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
 
     return (
       <div
-        className="mt-2 w-full max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs md:max-w-[640px]"
+        className="mt-2 w-full max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs md:max-w-[780px]"
         data-testid="chat-map-fallback"
       >
         <div className="flex items-start gap-3 p-3.5 sm:p-4">
@@ -249,6 +302,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
                 onClick={() => {
                   setActiveCampusId(DEFAULT_CAMPUS_ID);
                   setView('campus');
+                  setMode('floor');
                   setBuildingId(null);
                   setSelectedRoomId(null);
                 }}
@@ -266,39 +320,28 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
 
   const campusMeta = CAMPUS_REGISTRY[activeCampusId as CampusId] ?? CAMPUS_REGISTRY[DEFAULT_CAMPUS_ID];
   const activeFloor = detailBuilding?.floors.find((f) => f.level === level);
-
-  const breadcrumbParts: string[] = [];
-  if (detailBuilding) {
-    breadcrumbParts.push(detailBuilding.name);
-    if (activeFloor) breadcrumbParts.push(activeFloor.name);
-    if (roomRef) breadcrumbParts.push(roomDisplayCode(roomRef.room));
-  } else if (data.label) {
-    breadcrumbParts.push(data.label);
-  } else {
-    breadcrumbParts.push('Tổng mặt bằng');
-  }
-
-  const fullMapHref = selectedRoomId
-    ? `/map?room=${encodeURIComponent(selectedRoomId)}`
-    : '/map';
+  const activeRouteLevels = routeLevels(activeRoute);
+  const explodedActive = mode === 'exploded' && projection !== 'top';
+  const breadcrumb = formatMapBreadcrumb(detailBuilding, activeFloor, roomRef, data.label);
+  const fullMapHref = buildRoomMapHref(selectedRoomId);
 
   return (
     <>
       <div
-        className="mt-2 flex w-full max-w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs md:max-w-[640px]"
+        className="mt-2 flex w-full max-w-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs md:max-w-[780px]"
         data-testid="chat-map-card"
       >
-        {/* Mini Header (~40px) */}
-        <header className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-2.5 sm:px-3">
+        {/* Compact Minimal Header */}
+        <header className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-slate-200/75 bg-white/95 px-2.5 sm:px-3">
           <div className="flex min-w-0 items-center gap-1.5">
             <span className="inline-flex shrink-0 items-center rounded-md bg-[#04714a]/10 px-1.5 py-0.5 text-[11px] font-semibold text-[#04714a]">
               {campusMeta.shortName}
             </span>
             <span
               className="truncate text-xs font-medium text-slate-700"
-              title={breadcrumbParts.join(' · ')}
+              title={breadcrumb}
             >
-              {breadcrumbParts.join(' · ')}
+              {breadcrumb}
             </span>
             {isPreview && (
               <span
@@ -315,7 +358,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
             <button
               type="button"
               onClick={() => setProjection((p) => (p === 'iso' ? 'top' : 'iso'))}
-              className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 text-[11px] font-semibold text-slate-700 transition hover:border-[#04714a]/40 hover:text-[#04714a] cursor-pointer"
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200/80 bg-slate-50/80 px-2 text-[11px] font-semibold text-slate-700 transition hover:border-[#04714a]/40 hover:text-[#04714a] cursor-pointer"
               title={projection === 'iso' ? 'Chuyển sang Sơ đồ 2D' : 'Chuyển sang Phối cảnh 2.5D'}
               aria-label={projection === 'iso' ? 'Chuyển sang Sơ đồ 2D' : 'Chuyển sang Phối cảnh 2.5D'}
             >
@@ -331,7 +374,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
             <button
               type="button"
               onClick={() => setFullscreenOpen(true)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-[#04714a]/40 hover:text-[#04714a] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-slate-600 transition hover:border-[#04714a]/40 hover:text-[#04714a] cursor-pointer"
               title="Phóng to toàn màn hình"
               aria-label="Phóng to toàn màn hình"
             >
@@ -343,7 +386,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
               href={fullMapHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-[#04714a]/40 hover:text-[#04714a]"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-slate-600 transition hover:border-[#04714a]/40 hover:text-[#04714a]"
               title="Mở trang bản đồ đầy đủ"
               aria-label="Mở trang bản đồ đầy đủ"
             >
@@ -352,29 +395,29 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
           </div>
         </header>
 
-        {/* Map Stage */}
-        <div className="campus-map-stage relative h-[240px] w-full overflow-hidden sm:h-[280px] md:h-[300px] lg:h-[350px]">
+        {/* Wide, Unobstructed Map Stage */}
+        <div className="campus-map-stage relative h-[280px] w-full overflow-hidden sm:h-[330px] md:h-[390px] lg:h-[430px]">
           <MapCanvas
             ref={canvasRef}
             viewBox={viewBox}
             onBackgroundClick={() => {
               if (view === 'campus') setBuildingId(null);
-              else setSelectedRoomId(null);
+              else {
+                setSelectedRoomId(null);
+                if (layout?.routeStack) setMode('floor');
+              }
             }}
           >
             {detailBuilding ? (
               <BuildingScene
                 building={detailBuilding}
                 cam={cam}
-                mode="floor"
+                mode={mode}
                 activeLevel={level}
-                explode={0}
+                explode={explode}
                 selectedRoomId={selectedRoomId}
-                route={route}
-                onSelectRoom={(id) => {
-                  setSelectedRoomId(id);
-                  setShowRoute(true);
-                }}
+                route={activeRoute}
+                onSelectRoom={showRoomRoute}
                 onPickLevel={pickLevel}
               />
             ) : (
@@ -388,69 +431,113 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
             )}
           </MapCanvas>
 
-          {/* Mini Floor Bar when viewing building detail */}
+          {/* Floating Mini Floor Bar when viewing building detail */}
           {detailBuilding && (
-            <div className="pointer-events-auto absolute top-2 left-2 z-10 flex max-w-[calc(100%-1rem)] items-center gap-1 overflow-x-auto rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-xs backdrop-blur-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="map-float pointer-events-auto absolute top-2 left-2 z-10 flex max-w-[calc(100%-1rem)] items-center gap-0.5 overflow-x-auto rounded-full p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
                 type="button"
                 onClick={goCampus}
-                className="inline-flex h-6 shrink-0 items-center gap-1 rounded-lg bg-slate-900 px-2 text-[11px] font-semibold text-white transition hover:bg-[#04714a] cursor-pointer"
+                className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-slate-900 px-2.5 text-[11px] font-semibold text-white transition hover:bg-[#04714a] cursor-pointer"
                 title="Quay lại sơ đồ tổng mặt bằng"
               >
                 <ArrowLeft className="h-3 w-3" />
                 <span className="whitespace-nowrap">Tổng mặt bằng</span>
               </button>
-              <span className="mx-0.5 h-3.5 w-px shrink-0 bg-slate-200" />
+              <span className="mx-0.5 h-3.5 w-px shrink-0 bg-slate-200/80" />
               {detailBuilding.floors.map((f) => {
                 const active = level === f.level;
+                const onRoute = layout?.routeStack && activeRouteLevels.includes(f.level);
                 return (
                   <button
                     key={f.level}
                     type="button"
                     onClick={() => pickLevel(f.level)}
-                    className={`h-6 min-w-[26px] shrink-0 rounded-lg px-1.5 text-[11px] font-semibold transition cursor-pointer ${
+                    className={`relative h-6 min-w-[26px] shrink-0 rounded-full px-1.5 text-[11px] font-semibold transition cursor-pointer ${
                       active
                         ? 'bg-[#04714a] text-white shadow-xs'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                        : onRoute
+                          ? 'bg-[#04714a]/10 text-[#04714a] hover:bg-[#04714a]/15'
+                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                     }`}
                   >
                     T{f.level}
+                    {onRoute && !active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-[#04714a]"
+                      />
+                    )}
                   </button>
                 );
               })}
+              <span className="mx-0.5 h-3.5 w-px shrink-0 bg-slate-200/80" />
+              <button
+                type="button"
+                onClick={handleToggleExplode}
+                aria-pressed={explodedActive}
+                title="Tách tầng 2.5D"
+                className={`inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-[11px] font-semibold transition cursor-pointer ${
+                  explodedActive
+                    ? 'bg-[#04714a] text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <Layers className="h-3 w-3" />
+                <span className="hidden whitespace-nowrap sm:inline">Tách tầng</span>
+              </button>
             </div>
           )}
 
+          {/* Subtle disclaimer chip (desktop) */}
+          <span
+            title={campus.disclaimer}
+            className="pointer-events-auto absolute top-2 right-2 z-10 hidden items-center rounded-full bg-white/75 px-2 py-0.5 text-[10px] font-medium text-slate-400 ring-1 ring-slate-200/70 backdrop-blur-xs md:inline-flex"
+          >
+            Sơ đồ mô phỏng
+          </span>
+
           {/* Selected Room Compact Pill */}
           {roomRef && (
-            <div className="pointer-events-auto absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-4rem)] items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 py-1 pr-1.5 pl-2.5 text-[11px] shadow-sm backdrop-blur-xs">
+            <div className="map-float pointer-events-auto absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-3.5rem)] items-center gap-1.5 rounded-full py-1 pr-1.5 pl-2.5 text-[11px]">
               <span
                 className="truncate font-semibold text-slate-900"
-                title={`${roomRef.room.code ? `${roomRef.room.code} – ` : ''}${roomRef.room.name}`}
+                title={formatRoomLabel(roomRef.room, ' – ')}
               >
-                {roomRef.room.code ? `${roomRef.room.code} · ` : ''}
-                {roomRef.room.name}
+                {formatRoomLabel(roomRef.room, ' · ')}
               </span>
-              <span className="hidden shrink-0 text-slate-400 sm:inline">·</span>
-              <span className="hidden shrink-0 text-slate-600 sm:inline">
-                {roomRef.floor.name}
-              </span>
+              {activeRouteLevels.length > 1 ? (
+                <span className="hidden shrink-0 rounded-full bg-[#04714a]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#04714a] sm:inline">
+                  {formatRouteTrail(activeRouteLevels)}
+                </span>
+              ) : (
+                <>
+                  <span className="hidden shrink-0 text-slate-300 sm:inline">·</span>
+                  <span className="hidden shrink-0 text-slate-500 sm:inline">
+                    {roomRef.floor.name}
+                  </span>
+                </>
+              )}
+              {route && (
+                <button
+                  type="button"
+                  onClick={handleToggleRoute}
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold transition cursor-pointer ${
+                    showRoute
+                      ? 'bg-[#04714a] text-white'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                  title={showRoute ? 'Ẩn đường đi' : 'Hiện đường đi'}
+                >
+                  <Navigation className="h-2.5 w-2.5" />
+                  <span>{showRoute ? 'Đường đi' : 'Chỉ đường'}</span>
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setShowRoute((v) => !v)}
-                className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold transition cursor-pointer ${
-                  showRoute
-                    ? 'bg-[#04714a] text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-                title={showRoute ? 'Ẩn đường đi' : 'Hiện đường đi'}
-              >
-                <Navigation className="h-2.5 w-2.5" />
-                <span>{showRoute ? 'Đường đi' : 'Chỉ đường'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedRoomId(null)}
+                onClick={() => {
+                  setSelectedRoomId(null);
+                  if (layout?.routeStack) setMode('floor');
+                }}
                 className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
                 aria-label="Bỏ chọn phòng"
               >
@@ -460,11 +547,11 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
           )}
 
           {/* Floating minimal controls (bottom-right) */}
-          <div className="pointer-events-auto absolute right-2 bottom-2 z-10 flex flex-col gap-0.5 rounded-xl border border-slate-200/90 bg-white/95 p-0.5 shadow-xs backdrop-blur-xs">
+          <div className="map-float pointer-events-auto absolute right-2 bottom-2 z-10 flex flex-col gap-0.5 rounded-full p-0.5">
             <button
               type="button"
               onClick={() => canvasRef.current?.zoomBy(1.3)}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100 cursor-pointer"
               title="Phóng to"
               aria-label="Phóng to"
             >
@@ -473,7 +560,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
             <button
               type="button"
               onClick={() => canvasRef.current?.zoomBy(1 / 1.3)}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100 cursor-pointer"
               title="Thu nhỏ"
               aria-label="Thu nhỏ"
             >
@@ -485,28 +572,12 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
                 setPhiTarget(DEFAULT_PHI);
                 canvasRef.current?.reset();
               }}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100 cursor-pointer"
               title="Đặt lại khung nhìn"
               aria-label="Đặt lại khung nhìn"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
-            {roomRef && (
-              <button
-                type="button"
-                onClick={() => setShowRoute((v) => !v)}
-                className={`flex h-7 w-7 items-center justify-center rounded-lg transition cursor-pointer ${
-                  showRoute
-                    ? 'bg-[#04714a]/10 text-[#04714a]'
-                    : 'text-slate-500 hover:bg-slate-100'
-                }`}
-                title={showRoute ? 'Ẩn đường đi' : 'Hiện đường đi'}
-                aria-label={showRoute ? 'Ẩn đường đi' : 'Hiện đường đi'}
-                aria-pressed={showRoute}
-              >
-                <Navigation className="h-3.5 w-3.5" />
-              </button>
-            )}
           </div>
 
           {/* Mobile Touch Guard: prevents scroll trap in chat on < md screens */}
@@ -519,7 +590,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
                 <button
                   type="button"
                   onClick={() => setMobileInteractive(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-md backdrop-blur-xs active:scale-95 cursor-pointer"
+                  className="map-float inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-800 active:scale-95 cursor-pointer"
                 >
                   <Hand className="h-3.5 w-3.5 text-[#04714a]" />
                   <span>Chạm để tương tác</span>
@@ -554,14 +625,6 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
             </div>
           )}
         </div>
-
-        {/* Mini Footer (1 line) */}
-        <footer className="flex shrink-0 items-center gap-1.5 border-t border-amber-200/80 bg-amber-50/80 px-2.5 py-1 text-[10px] leading-tight text-amber-900 sm:px-3">
-          <AlertTriangle className="h-3 w-3 shrink-0 text-amber-600" />
-          <span className="truncate" title={campus.disclaimer}>
-            {campus.disclaimer}
-          </span>
-        </footer>
       </div>
 
       {/* Fullscreen Modal */}
@@ -572,6 +635,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
           campusId: activeCampusId as CampusId,
           view,
           buildingId,
+          mode,
           level,
           selectedRoomId,
           projection,

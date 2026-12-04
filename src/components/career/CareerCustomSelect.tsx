@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Lock, Check } from "lucide-react";
 
 export interface CareerSelectOption {

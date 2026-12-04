@@ -20,9 +20,27 @@ import {
   Maximize2,
   RotateCcw,
   Sparkles,
+  type LucideIcon,
 } from "lucide-react";
+import { BACHELOR_STATS } from "../../data/careerUniverseData";
 import { CareerEdge, CareerNode, SelectedCareerState } from "../../types/careerUniverse";
 import { useLanguage } from "../../contexts/LanguageContext";
+
+const ICON_MAP: Record<string, LucideIcon> = {
+  Code2,
+  BrainCircuit,
+  Briefcase,
+  ShieldCheck,
+  Cloud,
+  Palette,
+  CheckCircle2,
+  Headphones,
+};
+
+function renderIcon(iconName?: string, className = "size-5") {
+  const Icon = (iconName && ICON_MAP[iconName]) || GraduationCap;
+  return <Icon className={className} />;
+}
 
 interface RadialCanvasProps {
   nodes: CareerNode[];
@@ -400,15 +418,15 @@ export function RadialCanvas({
   }, [cancelCameraAnimation]);
 
   // Zoom & view controls
-  const zoomIn = useCallback(
-    (e: React.MouseEvent) => {
+  const zoomBy = useCallback(
+    (factor: number) => (e: React.MouseEvent) => {
       e.stopPropagation();
       cancelCameraAnimation();
       hasUserInteractedRef.current = true;
       const clientWidth = containerRef.current?.clientWidth ?? 0;
       const clientHeight = containerRef.current?.clientHeight ?? 0;
       setCamera((prev) => {
-        const newScale = Math.min(2.5, prev.scale * 1.25);
+        const newScale = Math.max(0.3, Math.min(2.5, prev.scale * factor));
         const cx = clientWidth / 2;
         const cy = clientHeight / 2;
         return {
@@ -421,26 +439,8 @@ export function RadialCanvas({
     [cancelCameraAnimation]
   );
 
-  const zoomOut = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation();
-      cancelCameraAnimation();
-      hasUserInteractedRef.current = true;
-      const clientWidth = containerRef.current?.clientWidth ?? 0;
-      const clientHeight = containerRef.current?.clientHeight ?? 0;
-      setCamera((prev) => {
-        const newScale = Math.max(0.3, prev.scale / 1.25);
-        const cx = clientWidth / 2;
-        const cy = clientHeight / 2;
-        return {
-          x: cx - (cx - prev.x) * (newScale / prev.scale),
-          y: cy - (cy - prev.y) * (newScale / prev.scale),
-          scale: newScale,
-        };
-      });
-    },
-    [cancelCameraAnimation]
-  );
+  const zoomIn = useMemo(() => zoomBy(1.25), [zoomBy]);
+  const zoomOut = useMemo(() => zoomBy(1 / 1.25), [zoomBy]);
 
   const fitNetwork = useCallback(
     (e: React.MouseEvent) => {
@@ -486,20 +486,7 @@ export function RadialCanvas({
     return map;
   }, [nodes]);
 
-  // Icon selector
-  const renderIcon = (iconName?: string, className = "size-5") => {
-    switch (iconName) {
-      case "Code2": return <Code2 className={className} />;
-      case "BrainCircuit": return <BrainCircuit className={className} />;
-      case "Briefcase": return <Briefcase className={className} />;
-      case "ShieldCheck": return <ShieldCheck className={className} />;
-      case "Cloud": return <Cloud className={className} />;
-      case "Palette": return <Palette className={className} />;
-      case "CheckCircle2": return <CheckCircle2 className={className} />;
-      case "Headphones": return <Headphones className={className} />;
-      default: return <GraduationCap className={className} />;
-    }
-  };
+  const totalCourses = BACHELOR_STATS.totalCourses;
 
   return (
     <div
@@ -598,7 +585,6 @@ export function RadialCanvas({
                       strokeLinecap="round"
                       pathLength={100}
                       strokeDasharray="4 8"
-                      className="animate-[flow_1.5s_linear_infinite]"
                       style={{
                         strokeDashoffset: 0,
                         animation: "careerFlow 1.6s linear infinite",
@@ -633,7 +619,7 @@ export function RadialCanvas({
                     <circle
                       r={68}
                       fill="#ffffff"
-                      stroke={isSelected ? "#04714a" : "#04714a"}
+                      stroke="#04714a"
                       strokeWidth={isSelected ? 3.5 : 2.5}
                       className="transition-all dark:fill-[#1e1e1e]"
                     />
@@ -666,7 +652,7 @@ export function RadialCanvas({
                         </span>
                         <div className="mt-1 flex items-center gap-1">
                           <span className="font-mono text-[10px] font-semibold text-brand-text bg-brand-soft px-1.5 py-0.5 rounded-full">
-                            {Math.round((node.academicFitScore ?? 0) * 52 / 100)}/52 • {(node.academicFitScore ?? 0).toFixed(1)}%
+                            {Math.round(((node.academicFitScore ?? 0) * totalCourses) / 100)}/{totalCourses} • {(node.academicFitScore ?? 0).toFixed(1)}%
                           </span>
                         </div>
                       </div>

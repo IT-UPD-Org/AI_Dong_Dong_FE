@@ -44,7 +44,7 @@ function toDocument(file: BEFile, status: DocumentStatus = 'ready'): Document {
   };
 }
 
-export function detectFileType(file: File): FileType {
+function detectFileType(file: File): FileType {
   return file.type.startsWith('image/') || IMAGE_EXTENSIONS.test(file.name) ? 'image' : 'docs';
 }
 
@@ -80,13 +80,6 @@ export const documentApi = {
 
   deleteDocument(documentId: string): Promise<void> {
     return apiClient<void>(`/api/files/${documentId}`, { method: 'DELETE' });
-  },
-
-  renameDocument(documentId: string, title: string): Promise<BEFile> {
-    return apiClient<BEFile>(`/api/files/${documentId}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ title }),
-    });
   },
 
   /**

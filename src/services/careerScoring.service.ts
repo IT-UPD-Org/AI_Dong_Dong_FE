@@ -1,11 +1,8 @@
 import {
   BACHELOR_STATS,
   CAREER_UNIVERSE_CATALOG,
-  DomainName,
-  DomainRawDefinition,
 } from "../data/careerUniverseData";
 import {
-  BachelorCurriculumStats,
   CareerEdge,
   CareerNode,
   SelectedCareerState,
@@ -19,12 +16,39 @@ export interface StudentAcademicRecord {
   transcriptUploadedAt?: string;
 }
 
+const STUDENT_RECORD_STORAGE_KEY = "career_student_record";
+
 // Local fallback state (0 completed until transcript is uploaded)
-const DEFAULT_STUDENT_RECORD: StudentAcademicRecord = {
+export const EMPTY_STUDENT_RECORD: StudentAcademicRecord = {
   totalCompletedCourses: 0,
   completedCourseCodes: [],
   gpa: 0,
 };
+
+export function readStudentRecord(): StudentAcademicRecord | undefined {
+  try {
+    const stored = localStorage.getItem(STUDENT_RECORD_STORAGE_KEY);
+    return stored ? (JSON.parse(stored) as StudentAcademicRecord) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function saveStudentRecord(record: StudentAcademicRecord): void {
+  try {
+    localStorage.setItem(STUDENT_RECORD_STORAGE_KEY, JSON.stringify(record));
+  } catch {
+    // ignore storage quota / private mode errors
+  }
+}
+
+export function clearStudentRecord(): void {
+  try {
+    localStorage.removeItem(STUDENT_RECORD_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
 
 /**
  * Deterministically computes the Academic Career Fit score (0 - 100)
@@ -36,13 +60,14 @@ export function calculateAcademicFit(
 ): number {
   if (!relevantCourses || relevantCourses.length === 0) return 0;
 
+  const completedSet = new Set(completedCodes);
   let totalWeight = 0;
   let achievedWeight = 0;
 
   for (const c of relevantCourses) {
     const weight = c.relevanceWeight ?? 1.0;
     totalWeight += weight;
-    const isDone = completedCodes.includes(c.code);
+    const isDone = completedSet.has(c.code);
     if (isDone) {
       achievedWeight += weight;
     }
@@ -53,24 +78,10 @@ export function calculateAcademicFit(
   return Math.round(ratio * 10) / 10;
 }
 
-/**
- * Builds nodes and edges for the SKELETON STATE
- * Shown when NO Career Domain is selected.
- * Displays a large central Bachelor node surrounded by the 9 domains as subtle placeholder nodes.
- */
-export function buildSkeletonGraph(
-  studentRecord: StudentAcademicRecord = DEFAULT_STUDENT_RECORD
-): { nodes: CareerNode[]; edges: CareerEdge[] } {
-  const nodes: CareerNode[] = [];
-  const edges: CareerEdge[] = [];
-
+function createBachelorNode(studentRecord: StudentAcademicRecord, y: number): CareerNode {
   const bachelorProgress =
-    Math.round(
-      (studentRecord.totalCompletedCourses / BACHELOR_STATS.totalCourses) * 1000
-    ) / 10;
-
-  // Central Bachelor Node at (0, 0)
-  nodes.push({
+    Math.round((studentRecord.totalCompletedCourses / BACHELOR_STATS.totalCourses) * 1000) / 10;
+  return {
     id: "bachelor-root",
     name: "Bachelor of IT",
     englishName: "Bachelor of Information Technology",
@@ -79,8 +90,8 @@ export function buildSkeletonGraph(
     type: "bachelor",
     layer: 1,
     x: 0,
-    y: 0,
-    description: `Nền tảng học thuật chuẩn 52 môn học ngành Công nghệ Thông tin - Trường Đại học Phương Đông. Đã hoàn thành ${studentRecord.totalCompletedCourses} / 52 môn.`,
+    y,
+    description: `Nền tảng học thuật chuẩn ${BACHELOR_STATS.totalCourses} môn học ngành Công nghệ Thông tin - Trường Đại học Phương Đông. Đã hoàn thành ${studentRecord.totalCompletedCourses} / ${BACHELOR_STATS.totalCourses} môn.`,
     feasibilityScore: null,
     academicFitScore: bachelorProgress,
     skills: {
@@ -88,7 +99,19 @@ export function buildSkeletonGraph(
       supporting: ["Tiếng Anh Chuyên ngành", "Kỹ năng Làm việc Nhóm", "Đạo đức Nghề nghiệp"],
     },
     priorityCourses: ["IT202 - Cấu trúc Dữ liệu & Giải thuật", "IT204 - Lập trình Hướng đối tượng"],
-  });
+  };
+}
+
+/**
+ * Builds nodes and edges for the SKELETON STATE
+ * Shown when NO Career Domain is selected.
+ * Displays a large central Bachelor node surrounded by the 9 domains as subtle placeholder nodes.
+ */
+export function buildSkeletonGraph(
+  studentRecord: StudentAcademicRecord = EMPTY_STUDENT_RECORD
+): { nodes: CareerNode[]; edges: CareerEdge[] } {
+  const nodes: CareerNode[] = [createBachelorNode(studentRecord, 0)];
+  const edges: CareerEdge[] = [];
 
   // 9 domains in a circle around Bachelor node
   const radius = 280;
@@ -136,40 +159,19 @@ export function buildSkeletonGraph(
  */
 export function buildActiveDomainGraph(
   selectedState: SelectedCareerState,
-  studentRecord: StudentAcademicRecord = DEFAULT_STUDENT_RECORD
+  studentRecord: StudentAcademicRecord = EMPTY_STUDENT_RECORD
 ): { nodes: CareerNode[]; edges: CareerEdge[] } {
   if (!selectedState.domainId) {
-    return buildSkeletonGraph();
+    return buildSkeletonGraph(studentRecord);
   }
 
   const domain = CAREER_UNIVERSE_CATALOG.find((d) => d.id === selectedState.domainId);
-  if (!domain) return buildSkeletonGraph();
+  if (!domain) return buildSkeletonGraph(studentRecord);
 
-  const nodes: CareerNode[] = [];
+  const bachelorNode = createBachelorNode(studentRecord, -220);
+  const nodes: CareerNode[] = [bachelorNode];
   const edges: CareerEdge[] = [];
   const completedCodes = studentRecord.completedCourseCodes;
-
-  // 1. Bachelor Node (Academic Foundation) anchored at (0, -220)
-  const bachelorProgress = Math.round((studentRecord.totalCompletedCourses / BACHELOR_STATS.totalCourses) * 1000) / 10;
-  nodes.push({
-    id: "bachelor-root",
-    name: "Bachelor of IT",
-    englishName: "Bachelor of Information Technology",
-    vietnameseName: "Cử nhân CNTT",
-    code: "BIT",
-    type: "bachelor",
-    layer: 1,
-    x: 0,
-    y: -220,
-    description: "Cơ sở học thuật nền tảng: Đã hoàn thành " + studentRecord.totalCompletedCourses + " / 52 môn học trong chương trình đào tạo.",
-    academicFitScore: bachelorProgress,
-    feasibilityScore: null,
-    skills: {
-      core: ["Khoa học Máy tính", "Toán ứng dụng & Giải thuật", "Lập trình C/C++, Java", "Kiến trúc Máy tính"],
-      supporting: ["Tiếng Anh Kỹ thuật", "Kỹ năng Thuyết trình & Báo cáo", "Tư duy Logic"],
-    },
-    priorityCourses: ["IT202 - Cấu trúc Dữ liệu", "IT204 - Lập trình OOP"],
-  });
 
   // Calculate domain-level feasibility by averaging its occupations' fit scores
   let domainTotalFit = 0;
@@ -208,7 +210,7 @@ export function buildActiveDomainGraph(
     id: `edge-bachelor-${domain.id}`,
     source: "bachelor-root",
     target: domain.id,
-    progressPercent: bachelorProgress,
+    progressPercent: bachelorNode.academicFitScore ?? 0,
     isSelected: isBachelorDomainActive,
   });
 
@@ -335,30 +337,3 @@ export function buildActiveDomainGraph(
 
   return { nodes, edges };
 }
-
-/**
- * Backend API integration wrapper.
- * Can be hooked to a real REST endpoint or WebSocket in future backend iterations.
- */
-export const careerApiService = {
-  async getStudentAcademicRecord(): Promise<StudentAcademicRecord> {
-    // Integration point: call backend /api/career/transcript or read localStorage
-    try {
-      const stored = localStorage.getItem("career_student_record");
-      if (stored) {
-        return JSON.parse(stored) as StudentAcademicRecord;
-      }
-    } catch {
-      // ignore
-    }
-    return DEFAULT_STUDENT_RECORD;
-  },
-
-  async saveStudentAcademicRecord(record: StudentAcademicRecord): Promise<void> {
-    try {
-      localStorage.setItem("career_student_record", JSON.stringify(record));
-    } catch {
-      // ignore
-    }
-  },
-};

@@ -1,16 +1,11 @@
 import { memo, useCallback } from "react";
-import * as THREE from "three";
+import type * as THREE from "three";
 import {
   WireframeModel,
   type SceneBuildContext,
   type SceneUpdateState,
+  type WireframeSceneProps,
 } from "./WireframeModel";
-
-interface SceneProps {
-  className?: string;
-  surfaceTone?: "dark" | "auto";
-  caption?: string;
-}
 
 const CAMERA_POS: [number, number, number] = [3.6, 2.6, 4.4];
 
@@ -57,12 +52,14 @@ export const MultiAgentScene = memo(function MultiAgentScene({
   className = "",
   surfaceTone = "dark",
   caption = "MODEL 06 · MULTI-AGENT ECOSYSTEM",
-}: SceneProps) {
+}: WireframeSceneProps) {
   const buildScene = useCallback((ctx: SceneBuildContext) => {
-    const { scene, palette, isMobile, dotTexture } = ctx;
+    const { THREE, scene, palette, isMobile, lineMat, dotMat, posGeo } = ctx;
     const root = new THREE.Group();
     scene.add(root);
 
+    const hubMat = lineMat(palette.primary, 0.88);
+    const satMat = lineMat(palette.secondary, 0.48);
     const vertexPositions: number[] = [];
     const hubGroup = new THREE.Group();
     const satelliteMeshes: Array<{
@@ -74,19 +71,14 @@ export const MultiAgentScene = memo(function MultiAgentScene({
     CLUSTERS.forEach((cluster, idx) => {
       const group = new THREE.Group();
       const box = new THREE.BoxGeometry(cluster.size, cluster.size, cluster.size);
-      const edges = new THREE.EdgesGeometry(box);
-
-      const line = new THREE.LineSegments(
-        edges,
-        new THREE.LineBasicMaterial({
-          color: cluster.isHub ? palette.primary : palette.secondary,
-          transparent: true,
-          opacity: cluster.isHub ? 0.88 : 0.48,
-        }),
+      group.add(
+        new THREE.LineSegments(
+          new THREE.EdgesGeometry(box),
+          cluster.isHub ? hubMat : satMat,
+        ),
       );
-      group.add(line);
+      box.dispose();
 
-      // Collect corner vertices for bright monochrome corner nodes
       const half = cluster.size / 2;
       const [cx, cy, cz] = cluster.pos;
       if (!isMobile || cluster.isHub || idx < 6) {
@@ -100,17 +92,11 @@ export const MultiAgentScene = memo(function MultiAgentScene({
       }
 
       if (cluster.isHub) {
-        // Central orchestration octahedron inside hub cube
         const innerOct = new THREE.OctahedronGeometry(cluster.size * 0.42, 0);
-        const innerWire = new THREE.WireframeGeometry(innerOct);
         hubGroup.add(
           new THREE.LineSegments(
-            innerWire,
-            new THREE.LineBasicMaterial({
-              color: palette.primary,
-              transparent: true,
-              opacity: 0.78,
-            }),
+            new THREE.WireframeGeometry(innerOct),
+            lineMat(palette.primary, 0.78),
           ),
         );
         innerOct.dispose();
@@ -121,69 +107,27 @@ export const MultiAgentScene = memo(function MultiAgentScene({
         root.add(group);
         satelliteMeshes.push({ group, basePos: cluster.pos, phase: idx * 0.85 });
       }
-
-      box.dispose();
     });
 
-    // Bright corner vertex nodes across the distributed lattice
-    const cornerGeo = new THREE.BufferGeometry();
-    cornerGeo.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(vertexPositions, 3),
-    );
     root.add(
       new THREE.Points(
-        cornerGeo,
-        new THREE.PointsMaterial({
-          color: palette.primary,
-          size: isMobile ? 0.075 : 0.09,
-          map: dotTexture,
-          transparent: true,
-          opacity: 0.88,
-          alphaTest: 0.2,
-          depthWrite: false,
-        }),
+        posGeo(vertexPositions),
+        dotMat(palette.primary, isMobile ? 0.075 : 0.09, 0.88),
       ),
     );
 
-    // Inter-agent network topology edges
     const linkVerts: number[] = [];
     AGENT_LINKS.forEach(([aIdx, bIdx]) => {
       const a = CLUSTERS[aIdx].pos;
       const b = CLUSTERS[bIdx].pos;
       linkVerts.push(a[0], a[1], a[2], b[0], b[1], b[2]);
     });
-    const linkGeo = new THREE.BufferGeometry();
-    linkGeo.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(linkVerts, 3),
-    );
-    root.add(
-      new THREE.LineSegments(
-        linkGeo,
-        new THREE.LineBasicMaterial({
-          color: palette.primary,
-          transparent: true,
-          opacity: 0.35,
-        }),
-      ),
-    );
+    root.add(new THREE.LineSegments(posGeo(linkVerts), lineMat(palette.primary, 0.35)));
 
-    // Traveling inter-agent coordination pulses
     const pulseCount = isMobile ? 10 : 18;
-    const pulsePos = new Float32Array(pulseCount * 3);
-    const pulseGeo = new THREE.BufferGeometry();
-    pulseGeo.setAttribute("position", new THREE.BufferAttribute(pulsePos, 3));
     const pulses = new THREE.Points(
-      pulseGeo,
-      new THREE.PointsMaterial({
-        color: palette.primary,
-        size: 0.12,
-        map: dotTexture,
-        transparent: true,
-        alphaTest: 0.2,
-        depthWrite: false,
-      }),
+      posGeo(new Float32Array(pulseCount * 3)),
+      dotMat(palette.primary, 0.12),
     );
     root.add(pulses);
 
@@ -192,7 +136,6 @@ export const MultiAgentScene = memo(function MultiAgentScene({
       root.rotation.x = Math.sin(elapsed * 0.22) * 0.1 + pointerY * 0.14;
       root.position.y = Math.sin(elapsed * 0.5) * 0.06;
 
-      // Central orchestration core counter-rotates continuously
       hubGroup.rotation.y = elapsed * 0.45;
       hubGroup.rotation.x = elapsed * 0.28;
 
@@ -202,7 +145,6 @@ export const MultiAgentScene = memo(function MultiAgentScene({
           sat.basePos[1] + Math.sin(elapsed * 0.7 + sat.phase) * 0.04;
       }
 
-      // Continuous inter-agent signal flow
       const attr = pulses.geometry.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < pulseCount; i++) {
         const [aIdx, bIdx] = AGENT_LINKS[i % AGENT_LINKS.length];

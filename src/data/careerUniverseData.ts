@@ -1,8 +1,4 @@
-import {
-  BachelorCurriculumStats,
-  CareerNode,
-  CareerEdge,
-} from "../types/careerUniverse";
+import type { BachelorCurriculumStats } from "../types/careerUniverse";
 
 export const BACHELOR_STATS: BachelorCurriculumStats = {
   degreeName: "Bachelor of Information Technology (Cử nhân CNTT)",

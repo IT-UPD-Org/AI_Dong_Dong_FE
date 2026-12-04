@@ -1,19 +1,4 @@
-import type {
-  ChatMessage,
-  Conversation,
-  Contributor,
-  DocumentItem,
-} from "../types";
-
-export const conversations: Conversation[] = [
-  { id: "1", title: "Course registration guide", date: "Today" },
-  { id: "2", title: "Research proposal feedback", date: "Yesterday" },
-  { id: "3", title: "Library opening hours", date: "Aug 22" },
-];
-
-// TODO: Xoá file mock này sau khi merge BE xong (messages đã trả về empty).
-// Mock messages tạm thời để test SafeMarkdown đã được xoá theo yêu cầu chuẩn bị merge.
-export const messages: ChatMessage[] = [];
+import type { Contributor } from "../types";
 
 export const contributors: Contributor[] = [
   {
@@ -60,35 +45,5 @@ export const contributors: Contributor[] = [
     team: "Engineering",
     initials: "DT",
     color: "#b8c9d9",
-  },
-];
-
-export const documents: DocumentItem[] = [
-  {
-    id: "1",
-    name: "Student handbook 2025.pdf",
-    type: "PDF",
-    status: "Ready",
-    progress: 100,
-    updated: "Today, 09:42",
-    size: "4.2 MB",
-  },
-  {
-    id: "2",
-    name: "Faculty regulations.docx",
-    type: "DOCX",
-    status: "Processing",
-    progress: 68,
-    updated: "Today, 09:18",
-    size: "1.8 MB",
-  },
-  {
-    id: "3",
-    name: "Library knowledge base.md",
-    type: "MD",
-    status: "Needs review",
-    progress: 100,
-    updated: "Yesterday",
-    size: "820 KB",
   },
 ];

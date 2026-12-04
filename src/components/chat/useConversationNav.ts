@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { ChatMessage } from "./types";
+import type { ChatMessage } from "../../api/types";
 import type { ScrollbarItem } from "./ConversationScrollbar";
 
 const NEAR_BOTTOM_THRESHOLD = 120;
@@ -114,6 +114,17 @@ export function useConversationNav(messages: ChatMessage[], loading: boolean) {
     isNearBottomRef.current = true;
   }
 
+  const recomputeNavItemsRef = useRef(recomputeNavItems);
+  recomputeNavItemsRef.current = recomputeNavItems;
+
+  // Dọn ref callbacks thừa khi chuyển cuộc hội thoại
+  useEffect(() => {
+    const activeIds = new Set(messages.map((m) => m.id));
+    for (const id of refCallbacksRef.current.keys()) {
+      if (!activeIds.has(id)) refCallbacksRef.current.delete(id);
+    }
+  }, [messages]);
+
   // Mỗi khi số lượng tin nhắn (hoặc trạng thái loading) đổi: tính lại vị trí vạch
   // điều hướng, và tự cuộn xuống NẾU đang ở gần đáy — không ép cuộn nếu user
   // đang đọc lại đoạn cũ.
@@ -135,11 +146,10 @@ export function useConversationNav(messages: ChatMessage[], loading: boolean) {
     const container = scrollRef.current;
     if (!container) return;
 
-    const observer = new ResizeObserver(() => recomputeNavItems());
+    const observer = new ResizeObserver(() => recomputeNavItemsRef.current());
     observer.observe(container);
 
     return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return {

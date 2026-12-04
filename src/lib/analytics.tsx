@@ -13,6 +13,17 @@ type UmamiWindow = Window & {
   };
 };
 
+let pendingIdentifyTimer: number | null = null;
+let identifyGeneration = 0;
+
+export function cancelIdentifyUser(): void {
+  identifyGeneration++;
+  if (pendingIdentifyTimer !== null) {
+    window.clearTimeout(pendingIdentifyTimer);
+    pendingIdentifyTimer = null;
+  }
+}
+
 /**
  * Loads the Umami tracker in production builds only. Pageviews, including
  * client-side route changes, are tracked by the script itself.
@@ -40,14 +51,22 @@ export function Analytics() {
  */
 export function identifyUser(id: string, data?: Record<string, string>): void {
   if (!ENABLED || typeof window === "undefined") return;
+  cancelIdentifyUser();
+  const gen = identifyGeneration;
   let attempts = 0;
   const tryIdentify = () => {
+    if (gen !== identifyGeneration) return;
     const umami = (window as UmamiWindow).umami;
     if (umami) {
+      pendingIdentifyTimer = null;
       umami.identify(id, data);
       return;
     }
-    if (++attempts < MAX_ATTEMPTS) window.setTimeout(tryIdentify, RETRY_MS);
+    if (++attempts < MAX_ATTEMPTS) {
+      pendingIdentifyTimer = window.setTimeout(tryIdentify, RETRY_MS);
+    } else {
+      pendingIdentifyTimer = null;
+    }
   };
   tryIdentify();
 }

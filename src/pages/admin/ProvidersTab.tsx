@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useConfirm } from '../../components/useConfirm';
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -20,11 +20,24 @@ export function ProvidersTab() {
   const [form, setForm] = useState<FormState | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     adminApi
       .getProviderTypes()
-      .then(setTypes)
-      .catch((err: Error) => toast.error(`Không tải được loại provider: ${err.message}`));
+      .then((loaded) => {
+        if (!cancelled) setTypes(loaded);
+      })
+      .catch((err: Error) => {
+        if (!cancelled) toast.error(`Không tải được loại provider: ${err.message}`);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const typeNameById = useMemo(
+    () => new Map(types.map((t) => [t.provider_id, t.provider_name])),
+    [types],
+  );
 
   async function remove(provider: ProviderInfo) {
     const ok = await confirm({
@@ -44,7 +57,7 @@ export function ProvidersTab() {
     }
   }
 
-  const typeName = (id: string) => types.find((t) => t.provider_id === id)?.provider_name ?? id;
+  const typeName = (id: string) => typeNameById.get(id) ?? id;
 
   return (
     <section className="min-w-0">
@@ -114,7 +127,8 @@ export function ProvidersTab() {
               key={form.mode === "edit" ? form.provider.id : "create"}
               state={form}
               types={types}
-              onDone={() => {
+              onCancel={() => setForm(null)}
+              onSaved={() => {
                 setForm(null);
                 list.reload();
               }}
@@ -134,11 +148,13 @@ function stringify(value: unknown): string {
 function ProviderForm({
   state,
   types,
-  onDone,
+  onCancel,
+  onSaved,
 }: {
   state: FormState;
   types: ProviderTypeResponse[];
-  onDone: () => void;
+  onCancel: () => void;
+  onSaved: () => void;
 }) {
   const editing = state.mode === "edit" ? state.provider : null;
   const [providerType, setProviderType] = useState(editing?.provider_type ?? types[0]?.provider_id ?? "");
@@ -167,7 +183,7 @@ function ProviderForm({
         await adminApi.createProvider({ provider_type: providerType, provider_name: name, config: cleanConfig });
         toast.success("Đã thêm provider.");
       }
-      onDone();
+      onSaved();
     } catch (err) {
       toast.error((err as Error).message);
     } finally {
@@ -226,7 +242,7 @@ function ProviderForm({
       ))}
 
       <div className="mt-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-        <button type="button" className={`${secondaryButtonClass} w-full sm:w-auto`} onClick={onDone}>
+        <button type="button" className={`${secondaryButtonClass} w-full sm:w-auto`} onClick={onCancel}>
           Huỷ
         </button>
         <button type="submit" className={`${primaryButtonClass} w-full sm:w-auto`} disabled={saving}>

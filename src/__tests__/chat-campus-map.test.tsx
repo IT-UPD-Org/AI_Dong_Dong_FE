@@ -83,10 +83,10 @@ describe('mockChatMapPreview', () => {
 });
 
 describe('ChatMapCard & ChatMapFullscreenModal', () => {
-  it('renders room A402 inline without changing URL, opens fullscreen modal, and closes on Escape', () => {
+  it('renders room A402 inline in 2.5D separated floors without changing URL, opens fullscreen modal, and closes on Escape', () => {
     const initialSearch = window.location.search;
 
-    render(
+    const { container } = render(
       <ChatMapCard
         data={{
           type: 'campus_map',
@@ -108,6 +108,21 @@ describe('ChatMapCard & ChatMapFullscreenModal', () => {
       '/map?room=39',
     );
 
+    // Displays route directly in 2.5D separated floors (Floor 1 + Floor 4 with stair climb)
+    expect(container.querySelector('.building-scene.is-route-stack')).not.toBeNull();
+    expect([...container.querySelectorAll('g.floor')].map((g) => g.getAttribute('data-floor'))).toEqual(['1', '4']);
+    expect(container.querySelectorAll('.route-line-climb')).toHaveLength(1);
+
+    // Open fullscreen modal while room A402 route is active & verify separated 2.5D floors inside modal
+    fireEvent.click(screen.getByRole('button', { name: 'Phóng to toàn màn hình' }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    expect(dialog.querySelector('.building-scene.is-route-stack')).not.toBeNull();
+    expect([...dialog.querySelectorAll('g.floor')].map((g) => g.getAttribute('data-floor'))).toEqual(['1', '4']);
+    expect(dialog.querySelectorAll('.route-line-climb')).toHaveLength(1);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
     // Floor switching stays local and never mutates URL
     fireEvent.click(screen.getByRole('button', { name: 'T6' }));
     expect(screen.getByText(/Tòa A · Tầng 6/i)).toBeInTheDocument();
@@ -118,12 +133,6 @@ describe('ChatMapCard & ChatMapFullscreenModal', () => {
     expect(screen.getByRole('button', { name: 'Xong' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Xong' }));
     expect(screen.getByRole('button', { name: 'Chạm để tương tác' })).toBeInTheDocument();
-
-    // Open fullscreen modal & close with Escape
-    fireEvent.click(screen.getByRole('button', { name: 'Phóng to toàn màn hình' }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('renders polite fallback for unavailable TRUNG_KINH campus and allows switching to Minh Khai', () => {

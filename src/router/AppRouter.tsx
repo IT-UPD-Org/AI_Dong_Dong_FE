@@ -1,29 +1,31 @@
+import { lazy } from "react";
 import { Navigate, Route, Routes, useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { PublicLayout } from "../components/layout/PublicLayout";
 import { ProtectedRoute } from "../components/auth/ProtectedRoute";
 import { AdminRoute } from "../components/auth/AdminRoute";
-import { AdminPage } from "../pages/admin/AdminPage";
 import { PublicRoute } from "../components/auth/PublicRoute";
-import { LandingPage } from "../pages/LandingPage";
-import { LoginPage } from "../pages/LoginPage";
-import { RegisterPage } from "../pages/RegisterPage";
-import { AuthVerifyPage } from "../pages/AuthVerifyPage";
-import { ChatPage } from "../pages/ChatPage";
-import { HistoryPage } from "../pages/HistoryPage";
-import { KnowledgePage } from "../pages/KnowledgePage";
-import { DocumentsPage } from "../pages/DocumentsPage";
-import { ContributorsPage } from "../features/contributors/ContributorsPage";
-import { ProfilePage } from "../pages/ProfilePage";
-import { SettingsPage } from "../pages/SettingsPage";
-import { InfoPage } from "../pages/InfoPage";
-import { ProjectTeamPage } from "../pages/ProjectTeamPage";
-import { CreateAccountPage } from "../pages/CreateAccountPage";
-import { ApprovePage } from "../pages/ApprovePage";
-import { CareerUniversePage } from "../pages/CareerUniversePage";
-import { VisionaryPage } from "../pages/VisionaryPage";
-import { MapPage } from "../pages/MapPage";
 import { useAuth } from "../contexts/AuthContext";
+
+const AdminPage = lazy(() => import("../pages/admin/AdminPage").then((m) => ({ default: m.AdminPage })));
+const ApprovePage = lazy(() => import("../pages/ApprovePage").then((m) => ({ default: m.ApprovePage })));
+const AuthVerifyPage = lazy(() => import("../pages/AuthVerifyPage").then((m) => ({ default: m.AuthVerifyPage })));
+const CareerUniversePage = lazy(() => import("../pages/CareerUniversePage").then((m) => ({ default: m.CareerUniversePage })));
+const ChatPage = lazy(() => import("../pages/ChatPage").then((m) => ({ default: m.ChatPage })));
+const ContributorsPage = lazy(() => import("../features/contributors/ContributorsPage").then((m) => ({ default: m.ContributorsPage })));
+const CreateAccountPage = lazy(() => import("../pages/CreateAccountPage").then((m) => ({ default: m.CreateAccountPage })));
+const DocumentsPage = lazy(() => import("../pages/DocumentsPage").then((m) => ({ default: m.DocumentsPage })));
+const HistoryPage = lazy(() => import("../pages/HistoryPage").then((m) => ({ default: m.HistoryPage })));
+const InfoPage = lazy(() => import("../pages/InfoPage").then((m) => ({ default: m.InfoPage })));
+const KnowledgePage = lazy(() => import("../pages/KnowledgePage").then((m) => ({ default: m.KnowledgePage })));
+const LandingPage = lazy(() => import("../pages/LandingPage").then((m) => ({ default: m.LandingPage })));
+const LoginPage = lazy(() => import("../pages/LoginPage").then((m) => ({ default: m.LoginPage })));
+const MapPage = lazy(() => import("../pages/MapPage").then((m) => ({ default: m.MapPage })));
+const ProfilePage = lazy(() => import("../pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
+const ProjectTeamPage = lazy(() => import("../pages/ProjectTeamPage").then((m) => ({ default: m.ProjectTeamPage })));
+const RegisterPage = lazy(() => import("../pages/RegisterPage").then((m) => ({ default: m.RegisterPage })));
+const SettingsPage = lazy(() => import("../pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const VisionaryPage = lazy(() => import("../pages/VisionaryPage").then((m) => ({ default: m.VisionaryPage })));
 
 function MapShellSwitch() {
   const { isAuthenticated } = useAuth();
@@ -66,6 +68,8 @@ export function AppRouter() {
           }
         />
         <Route path="/donate" element={<ProjectTeamPage />} />
+        <Route path="/request" element={<ApprovePage />} />
+        {/* Old path, kept so existing /approve links and bookmarks keep working. */}
         <Route path="/approve" element={<ApprovePage />} />
         <Route path="/contributors" element={<ContributorsPage />} />
 
@@ -114,12 +118,6 @@ export function AppRouter() {
           </Route>
         </Route>
       </Route>
-
-      {/* LEGACY REDIRECT */}
-      <Route
-        path="/contributors"
-        element={<Navigate to="/chat/contributors" replace />}
-      />
 
       {/* FALLBACK */}
       <Route path="*" element={<Navigate to="/" replace />} />

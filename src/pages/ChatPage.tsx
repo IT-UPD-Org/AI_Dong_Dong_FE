@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState, useRef, Fragment } from "react";
+import { FormEvent, Fragment, Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   streamChatMessage,
@@ -13,10 +13,10 @@ import { ScrollToLatestButton } from "../components/chat/ScrollToLatestButton";
 import { ConversationScrollbar } from "../components/chat/ConversationScrollbar";
 import { useConversationNav } from "../components/chat/useConversationNav";
 import { groupMessages } from "../lib/groupMessages";
+import { cachePromptSnippet } from "../lib/chatTitle";
 import { MessageBubble } from "../components/chat/MessageBubble";
 import { MessageFeedbackPanel, type FeedbackMode } from "../components/chat/MessageFeedbackPanel";
-import { FilePreviewPanel } from "../components/chat/FilePreviewPanel";
-import { PreviewFile, getFileExtension } from "../lib/filePreviewUtils";
+import { type PreviewFile, getFileExtension } from "../lib/filePreviewUtils";
 import { ApiError, buildApiUrl } from "../api/client";
 import { documentApi } from "../api/document.api";
 import { chatApi } from "../api/chat.api";
@@ -24,6 +24,44 @@ import { wayfindingApi } from "../api/wayfinding.api";
 import type { ChatMessage, ChatStreamChunk, Document, WayfindingCandidate } from "../api/types";
 import { useLanguage } from "../contexts/LanguageContext";
 import { useAuth } from "../contexts/AuthContext";
+
+const FilePreviewPanel = lazy(() =>
+  import("../components/chat/FilePreviewPanel").then((m) => ({ default: m.FilePreviewPanel })),
+);
+
+function mergeStreamChunk(msg: ChatMessage, chunk: ChatStreamChunk): ChatMessage {
+  return {
+    ...msg,
+    content:
+      chunk.error !== undefined
+        ? msg.content || `⚠️ ${chunk.error}`
+        : chunk.delta !== undefined
+          ? msg.content + chunk.delta
+          : msg.content,
+    status: chunk.status || msg.status,
+    toolCalls: chunk.toolCalls ?? msg.toolCalls,
+    steps: chunk.steps ?? msg.steps,
+    ui_blocks: chunk.ui_blocks ?? msg.ui_blocks,
+  };
+}
+
+function mergeFinalMessage(
+  msg: ChatMessage,
+  finalMsg: ChatMessage,
+  fallbackId: string,
+): ChatMessage {
+  return {
+    ...msg,
+    id: finalMsg.id || fallbackId,
+    content: finalMsg.content,
+    sources: finalMsg.sources,
+    toolCalls: finalMsg.toolCalls,
+    status: finalMsg.status,
+    hidden: finalMsg.hidden,
+    steps: finalMsg.steps,
+    ui_blocks: finalMsg.ui_blocks ?? msg.ui_blocks,
+  };
+}
 
 type Reaction = "like" | "dislike";
 
@@ -88,6 +126,7 @@ export function ChatPage() {
   const [previewFile, setPreviewFile] = useState<PreviewFile | null>(null);
   const [isPreviewExpanded, setIsPreviewExpanded] = useState(false);
   const [docsMap, setDocsMap] = useState<Record<string, Document>>({});
+  const fetchedDocIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     let mounted = true;
@@ -117,13 +156,16 @@ export function ChatPage() {
     const unknownIds = new Set<string>();
     for (const msg of msgs) {
       for (const fid of msg.files || []) {
-        if (!docsMap[fid]) unknownIds.add(fid);
+        if (!docsMap[fid] && !fetchedDocIdsRef.current.has(fid)) {
+          unknownIds.add(fid);
+        }
       }
     }
     if (unknownIds.size === 0) return;
 
     let cancelled = false;
     for (const fid of unknownIds) {
+      fetchedDocIdsRef.current.add(fid);
       documentApi
         .getDocument(fid)
         .then((doc) => {
@@ -139,12 +181,29 @@ export function ChatPage() {
     };
   }, [msgs, docsMap]);
 
-  function getAttachedFilesForMessage(message: ChatMessage): PreviewFile[] {
-    const files: PreviewFile[] = [];
-    const seen = new Set<string>();
+  const groupedItems = useMemo(() => {
+    const items = groupMessages(msgs);
+    let lastUserPrompt: string | undefined;
+    return items.map((item) => {
+      if (item.message.role === "user") {
+        lastUserPrompt = item.message.content;
+        return { item, precedingUserPrompt: undefined as string | undefined };
+      }
+      return { item, precedingUserPrompt: lastUserPrompt };
+    });
+  }, [msgs]);
 
-    if (message.files && message.files.length > 0) {
-      for (const fid of message.files) {
+  const attachedFilesByMessageId = useMemo(() => {
+    const result = new Map<string, PreviewFile[]>();
+    for (const message of msgs) {
+      const hasFiles = Boolean(message.files && message.files.length > 0);
+      const hasSources = Boolean(message.sources && message.sources.length > 0);
+      if (!hasFiles && !hasSources) continue;
+
+      const files: PreviewFile[] = [];
+      const seen = new Set<string>();
+
+      for (const fid of message.files ?? []) {
         if (seen.has(fid)) continue;
         seen.add(fid);
         const doc = docsMap[fid];
@@ -167,10 +226,8 @@ export function ChatPage() {
           });
         }
       }
-    }
 
-    if (message.sources && message.sources.length > 0) {
-      for (const src of message.sources) {
+      for (const src of message.sources ?? []) {
         const id = src.document_id || src.url || src.title;
         if (seen.has(id)) continue;
         seen.add(id);
@@ -186,10 +243,11 @@ export function ChatPage() {
           });
         }
       }
-    }
 
-    return files;
-  }
+      if (files.length > 0) result.set(message.id, files);
+    }
+    return result;
+  }, [msgs, docsMap]);
 
   useEffect(() => {
     // The first SSE event assigns an ID to the chat already visible on screen.
@@ -332,13 +390,8 @@ export function ChatPage() {
             pendingCreatedIdRef.current = chunk.conversationId;
             const promptText = payload.message;
             if (promptText) {
-              const snippet = promptText.trim().replace(/\s+/g, " ").slice(0, 50);
-              try {
-                localStorage.setItem(`chat_first_prompt_${chunk.conversationId}`, snippet);
-                chatApi.patchTitle(chunk.conversationId, snippet).catch(() => {});
-              } catch {
-                // ignore
-              }
+              const snippet = cachePromptSnippet(chunk.conversationId, promptText, 50);
+              if (snippet) chatApi.patchTitle(chunk.conversationId, snippet).catch(() => {});
             }
             navigate(`/c/${chunk.conversationId}`, { replace: true, state: location.state });
             window.dispatchEvent(
@@ -349,42 +402,14 @@ export function ChatPage() {
           }
 
           setMsgs((prev) =>
-            prev.map((msg) =>
-              msg.id === assistantMsgId
-                ? {
-                    ...msg,
-                    content:
-                      chunk.error !== undefined
-                        ? msg.content || `⚠️ ${chunk.error}`
-                        : chunk.delta !== undefined
-                          ? msg.content + chunk.delta
-                          : msg.content,
-                    status: chunk.status || msg.status,
-                    toolCalls: chunk.toolCalls ?? msg.toolCalls,
-                    steps: chunk.steps ?? msg.steps,
-                    ui_blocks: chunk.ui_blocks ?? msg.ui_blocks,
-                  }
-                : msg,
-            ),
+            prev.map((msg) => (msg.id === assistantMsgId ? mergeStreamChunk(msg, chunk) : msg)),
           );
         },
         (finalMsg) => {
           if (!isCurrent()) return;
           setMsgs((prev) =>
             prev.map((msg) =>
-              msg.id === assistantMsgId
-                ? {
-                    ...msg,
-                    id: finalMsg.id || assistantMsgId,
-                    content: finalMsg.content,
-                    sources: finalMsg.sources,
-                    toolCalls: finalMsg.toolCalls,
-                    status: finalMsg.status,
-                    hidden: finalMsg.hidden,
-                    steps: finalMsg.steps,
-                    ui_blocks: finalMsg.ui_blocks ?? msg.ui_blocks,
-                  }
-                : msg,
+              msg.id === assistantMsgId ? mergeFinalMessage(msg, finalMsg, assistantMsgId) : msg,
             ),
           );
           window.dispatchEvent(
@@ -627,26 +652,11 @@ export function ChatPage() {
             setError(chunk.violation);
             return;
           }
-          update((msg) => ({
-            ...msg,
-            content: chunk.error !== undefined ? msg.content || `⚠️ ${chunk.error}` : msg.content + (chunk.delta ?? ""),
-            status: chunk.status || msg.status,
-            toolCalls: chunk.toolCalls ?? msg.toolCalls,
-            steps: chunk.steps ?? msg.steps,
-            ui_blocks: chunk.ui_blocks ?? msg.ui_blocks,
-          }));
+          update((msg) => mergeStreamChunk(msg, chunk));
         },
         (finalMsg) => {
           if (!isCurrent()) return;
-          update((msg) => ({
-            ...msg,
-            id: finalMsg.id || assistantMsgId,
-            content: finalMsg.content,
-            status: finalMsg.status,
-            hidden: finalMsg.hidden,
-            steps: finalMsg.steps,
-            ui_blocks: finalMsg.ui_blocks ?? msg.ui_blocks,
-          }));
+          update((msg) => mergeFinalMessage(msg, finalMsg, assistantMsgId));
           window.dispatchEvent(new CustomEvent("chats:updated"));
         },
         undefined,
@@ -770,19 +780,10 @@ export function ChatPage() {
                   </div>
                 )}
 
-                {groupMessages(msgs).map((item, itemIdx, allItems) => {
+                {groupedItems.map(({ item, precedingUserPrompt }) => {
                   const { message } = item;
                   // Regenerating a reply replaces all of it, from its first message.
                   const idx = item.kind === "reply" ? item.firstIndex : item.index;
-                  let precedingUserPrompt: string | undefined;
-                  if (message.role === "assistant") {
-                    for (let j = itemIdx - 1; j >= 0; j -= 1) {
-                      if (allItems[j].message.role === "user") {
-                        precedingUserPrompt = allItems[j].message.content;
-                        break;
-                      }
-                    }
-                  }
                   return (
                   <Fragment key={message.id}>
                     <MessageBubble
@@ -822,7 +823,7 @@ export function ChatPage() {
                       }
                       regenerateDisabled={loading}
                       onPreviewFile={(f) => setPreviewFile(f)}
-                      attachedFiles={getAttachedFilesForMessage(message)}
+                      attachedFiles={attachedFilesByMessageId.get(message.id)}
                       onSelectWayfindingCandidate={handleSelectWayfindingCandidate}
                     />
 
@@ -915,12 +916,14 @@ export function ChatPage() {
             isPreviewExpanded ? "lg:w-[65%]" : "lg:flex-1"
           }`}
         >
-          <FilePreviewPanel
-            file={previewFile}
-            onClose={() => setPreviewFile(null)}
-            isExpanded={isPreviewExpanded}
-            onToggleExpand={() => setIsPreviewExpanded((v) => !v)}
-          />
+          <Suspense fallback={null}>
+            <FilePreviewPanel
+              file={previewFile}
+              onClose={() => setPreviewFile(null)}
+              isExpanded={isPreviewExpanded}
+              onToggleExpand={() => setIsPreviewExpanded((v) => !v)}
+            />
+          </Suspense>
         </div>
       )}
     </div>

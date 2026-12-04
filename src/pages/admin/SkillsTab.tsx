@@ -1,11 +1,11 @@
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { FormEvent, useCallback, useState } from "react";
 import { Loader2, Pencil, Plus, RefreshCw, Search, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { skillsApi, type Skill } from "../../api/skills.api";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../../components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
-import { inputClass, primaryButtonClass, secondaryButtonClass } from "./shared";
+import { inputClass, primaryButtonClass, secondaryButtonClass, usePagedList } from "./shared";
 
 const SLUG_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -40,11 +40,6 @@ function formatDate(iso: string): string {
 type DialogMode = { type: "create" } | { type: "edit"; skill: Skill };
 
 export function SkillsTab() {
-  const [skills, setSkills] = useState<Skill[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState<number | null>(null);
   const [pageSize, setPageSize] = useState<number>(20);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeQuery, setActiveQuery] = useState("");
@@ -61,41 +56,27 @@ export function SkillsTab() {
   const [dialogError, setDialogError] = useState("");
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
-  // Generation guard against stale out-of-order responses
-  const fetchGenerationRef = useRef(0);
+  const loadPage = useCallback(
+    async (targetPage: number) => {
+      try {
+        return await skillsApi.getSkills(targetPage, pageSize, activeQuery || undefined);
+      } catch (err) {
+        throw new Error((err as Error).message || "Không thể tải danh sách skills.");
+      }
+    },
+    [pageSize, activeQuery],
+  );
 
-  const loadSkills = useCallback(async () => {
-    const generation = ++fetchGenerationRef.current;
-    setLoading(true);
-    try {
-      const data = await skillsApi.getSkills(page, pageSize, activeQuery || undefined);
-      if (generation === fetchGenerationRef.current) {
-        setTotal(data.total);
-        setError("");
-        const lastPage = Math.max(1, Math.ceil(data.total / pageSize));
-        if (page > lastPage) {
-          setPage(lastPage);
-          return;
-        }
-        setSkills(data.items);
-      }
-    } catch (err) {
-      if (generation === fetchGenerationRef.current) {
-        setError((err as Error).message || "Không thể tải danh sách skills.");
-        setSkills([]);
-        setTotal(null);
-      }
-    } finally {
-      if (generation === fetchGenerationRef.current) {
-        setLoading(false);
-      }
-    }
-  }, [page, pageSize, activeQuery]);
-
-  useEffect(() => {
-    loadSkills();
-    return () => { fetchGenerationRef.current++; };
-  }, [loadSkills]);
+  const {
+    page,
+    setPage,
+    items: skills,
+    setItems: setSkills,
+    loading,
+    error,
+    reload: loadSkills,
+    totalPages,
+  } = usePagedList(loadPage, pageSize, `${pageSize}:${activeQuery}`);
 
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -250,7 +231,6 @@ export function SkillsTab() {
     }
   };
 
-  const totalPages = total === null ? null : Math.max(1, Math.ceil(total / pageSize));
   const hasNext = totalPages !== null && page < totalPages;
 
   return (

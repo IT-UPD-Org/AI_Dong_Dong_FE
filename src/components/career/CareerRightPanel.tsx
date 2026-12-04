@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
-import * as XLSX from "xlsx";
 import { useNavigate } from "react-router-dom";
 import {
   UploadCloud,
@@ -25,10 +24,15 @@ import {
   FACULTIES_DATA,
 } from "../../data/careerUniverseData";
 import { SelectedCareerState } from "../../types/careerUniverse";
-import { StudentAcademicRecord } from "../../services/careerScoring.service";
+import {
+  EMPTY_STUDENT_RECORD,
+  clearStudentRecord,
+  saveStudentRecord,
+  type StudentAcademicRecord,
+} from "../../services/careerScoring.service";
 import { documentApi, STORAGE_QUOTA_BYTES } from "../../api/document.api";
 import type { Document } from "../../api/types";
-import { fetchFileArrayBuffer } from "../../lib/filePreviewUtils";
+import { fetchFileArrayBuffer, formatBytes, getFileExtension } from "../../lib/filePreviewUtils";
 import { CareerCustomSelect } from "./CareerCustomSelect";
 import { useLanguage } from "../../contexts/LanguageContext";
 
@@ -50,16 +54,14 @@ const SUPPORTED_EXTENSIONS = ["pdf", "docx", "xlsx", "xls", "jpg", "jpeg", "png"
 const MAX_FILE_SIZE = STORAGE_QUOTA_BYTES; // 236 MB
 
 function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return formatBytes(bytes) || "0 B";
 }
 
 function getFileIcon(filename: string, fileType?: Document["file_type"]) {
   if (fileType === "image") {
     return <ImageIcon className="size-5 text-blue-600 dark:text-blue-400" />;
   }
-  const ext = filename.split(".").pop()?.toLowerCase();
+  const ext = getFileExtension(filename);
   if (ext === "xlsx" || ext === "xls" || ext === "csv") {
     return <FileSpreadsheet className="size-5 text-emerald-600 dark:text-emerald-400" />;
   }
@@ -70,9 +72,7 @@ function getFileIcon(filename: string, fileType?: Document["file_type"]) {
 }
 
 function getFileExtensionBadge(filename: string): string {
-  const parts = filename.split(".");
-  if (parts.length < 2) return "";
-  return (parts.pop() || "").toUpperCase().slice(0, 6);
+  return getFileExtension(filename).toUpperCase().slice(0, 6);
 }
 
 export function CareerRightPanel({
@@ -196,8 +196,24 @@ export function CareerRightPanel({
     });
   }, [existingDocs, docSearchQuery]);
 
-  const extractCourseCodesFromArrayBuffer = (buffer: ArrayBuffer): string[] => {
+  const persistTranscriptCodes = useCallback(
+    (codes: string[]) => {
+      if (codes.length === 0) return;
+      const record: StudentAcademicRecord = {
+        totalCompletedCourses: codes.length,
+        completedCourseCodes: codes,
+        gpa: null,
+        transcriptUploadedAt: new Date().toISOString(),
+      };
+      saveStudentRecord(record);
+      onUpdateStudentRecord?.(record);
+    },
+    [onUpdateStudentRecord],
+  );
+
+  const extractCourseCodesFromArrayBuffer = async (buffer: ArrayBuffer): Promise<string[]> => {
     try {
+      const XLSX = await import("xlsx");
       const workbook = XLSX.read(buffer, { type: "array" });
       const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
       const json = XLSX.utils.sheet_to_json<string[]>(firstSheet, { header: 1 }) as string[][];
@@ -205,11 +221,8 @@ export function CareerRightPanel({
       for (const row of json) {
         for (const cell of row) {
           if (cell !== null && cell !== undefined) {
-            const text = String(cell);
-            const matches = text.match(/\bIT\d{3}\b/gi);
-            if (matches) {
-              matches.forEach((m) => codes.add(m.toUpperCase()));
-            }
+            const matches = String(cell).match(/\bIT\d{3}\b/gi);
+            if (matches) matches.forEach((m) => codes.add(m.toUpperCase()));
           }
         }
       }
@@ -220,24 +233,16 @@ export function CareerRightPanel({
   };
 
   const parseExcelCourseCodes = async (file: File): Promise<string[]> => {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const data = e.target?.result as ArrayBuffer;
-        if (data) {
-          resolve(extractCourseCodesFromArrayBuffer(data));
-        } else {
-          resolve([]);
-        }
-      };
-      reader.onerror = () => resolve([]);
-      reader.readAsArrayBuffer(file);
-    });
+    try {
+      return await extractCourseCodesFromArrayBuffer(await file.arrayBuffer());
+    } catch {
+      return [];
+    }
   };
 
   const validateAndSetFile = (file: File) => {
     setFileError(null);
-    const ext = file.name.split(".").pop()?.toLowerCase() || "";
+    const ext = getFileExtension(file.name);
     if (!SUPPORTED_EXTENSIONS.includes(ext)) {
       setFileError(
         language === "vi"
@@ -256,28 +261,16 @@ export function CareerRightPanel({
       return;
     }
 
-    parseRequestIdRef.current += 1;
+    const requestId = ++parseRequestIdRef.current;
     setIsParsingExistingDoc(false);
     setSelectedFile(file);
     setSelectedExistingDoc(null);
     setUploadedDocId(null);
 
-    // If Excel, immediately parse and update career tree scores
     if (ext === "xlsx" || ext === "xls") {
-      parseExcelCourseCodes(file).then((codes) => {
-        if (codes.length > 0) {
-          const record: StudentAcademicRecord = {
-            totalCompletedCourses: codes.length,
-            completedCourseCodes: codes,
-            gpa: null,
-            transcriptUploadedAt: new Date().toISOString(),
-          };
-          try {
-            localStorage.setItem("career_student_record", JSON.stringify(record));
-          } catch {
-            // ignore
-          }
-          onUpdateStudentRecord?.(record);
+      void parseExcelCourseCodes(file).then((codes) => {
+        if (parseRequestIdRef.current === requestId) {
+          persistTranscriptCodes(codes);
         }
       });
     }
@@ -294,27 +287,15 @@ export function CareerRightPanel({
       fileInputRef.current.value = "";
     }
 
-    const ext = doc.filename.split(".").pop()?.toLowerCase();
+    const ext = getFileExtension(doc.filename);
     if ((ext === "xlsx" || ext === "xls") && doc.file_url) {
       setIsParsingExistingDoc(true);
       try {
         const buf = await fetchFileArrayBuffer(doc.file_url);
         if (parseRequestIdRef.current !== requestId) return;
-        const codes = extractCourseCodesFromArrayBuffer(buf);
-        if (codes.length > 0) {
-          const record: StudentAcademicRecord = {
-            totalCompletedCourses: codes.length,
-            completedCourseCodes: codes,
-            gpa: null,
-            transcriptUploadedAt: new Date().toISOString(),
-          };
-          try {
-            localStorage.setItem("career_student_record", JSON.stringify(record));
-          } catch {
-            // ignore
-          }
-          onUpdateStudentRecord?.(record);
-        }
+        const codes = await extractCourseCodesFromArrayBuffer(buf);
+        if (parseRequestIdRef.current !== requestId) return;
+        persistTranscriptCodes(codes);
       } catch {
         // ignore fetch error; user can still send the document to AI analysis
       } finally {
@@ -327,24 +308,23 @@ export function CareerRightPanel({
     }
   };
 
-  const handleRemoveExistingDoc = () => {
+  const clearTranscriptSelection = () => {
     parseRequestIdRef.current += 1;
     setSelectedExistingDoc(null);
+    setSelectedFile(null);
     setUploadedDocId(null);
     setFileError(null);
     setIsParsingExistingDoc(false);
+    setIsUploading(false);
     setUploadProgress("");
-    try {
-      localStorage.removeItem("career_student_record");
-    } catch {
-      // ignore
+    clearStudentRecord();
+    onUpdateStudentRecord?.(EMPTY_STUDENT_RECORD);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
-    onUpdateStudentRecord?.({
-      totalCompletedCourses: 0,
-      completedCourseCodes: [],
-      gpa: 0,
-    });
   };
+
+  const handleRemoveExistingDoc = clearTranscriptSelection;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -371,28 +351,7 @@ export function CareerRightPanel({
     }
   };
 
-  const handleRemoveFile = () => {
-    parseRequestIdRef.current += 1;
-    setIsParsingExistingDoc(false);
-    setSelectedFile(null);
-    setFileError(null);
-    setUploadedDocId(null);
-    setIsUploading(false);
-    setUploadProgress("");
-    try {
-      localStorage.removeItem("career_student_record");
-    } catch {
-      // ignore
-    }
-    onUpdateStudentRecord?.({
-      totalCompletedCourses: 0,
-      completedCourseCodes: [],
-      gpa: 0,
-    });
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
+  const handleRemoveFile = clearTranscriptSelection;
 
   const handleAnalyzeTranscript = async () => {
     if (!selectedFile && !selectedExistingDoc) return;
@@ -404,27 +363,13 @@ export function CareerRightPanel({
       let docId = uploadedDocId;
 
       if (selectedFile) {
-        // Parse Excel if needed before uploading
-        const ext = selectedFile.name.split(".").pop()?.toLowerCase();
+        const ext = getFileExtension(selectedFile.name);
         if (ext === "xlsx" || ext === "xls") {
           setUploadProgress(
             language === "vi" ? "Đang đọc bảng điểm Excel..." : "Reading Excel transcript..."
           );
           const parsedCourseCodes = await parseExcelCourseCodes(selectedFile);
-          if (parsedCourseCodes.length > 0) {
-            const record: StudentAcademicRecord = {
-              totalCompletedCourses: parsedCourseCodes.length,
-              completedCourseCodes: parsedCourseCodes,
-              gpa: null,
-              transcriptUploadedAt: new Date().toISOString(),
-            };
-            try {
-              localStorage.setItem("career_student_record", JSON.stringify(record));
-            } catch {
-              // ignore
-            }
-            onUpdateStudentRecord?.(record);
-          }
+          persistTranscriptCodes(parsedCourseCodes);
         }
 
         setUploadProgress(

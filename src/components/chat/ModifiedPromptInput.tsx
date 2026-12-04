@@ -1,5 +1,5 @@
-import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
-import { Paperclip, X, FileText, Loader2, Square } from "lucide-react";
+import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { Paperclip, X, FileText, Loader2, Square, Plus, SlidersHorizontal, Mic, Send } from "lucide-react";
 import {
   AgentLevel,
   AGENT_LEVEL_CONFIGS,
@@ -39,7 +39,7 @@ export function ModifiedPromptInput({
   onStop,
   level,
   onLevelChange,
-  placeholder = "Hãy hỏi bất cứ điều gì...",
+  placeholder,
   onVoiceResult,
   mentionedDocumentIds = [],
   onMentionChange,
@@ -93,11 +93,15 @@ export function ModifiedPromptInput({
     };
   }, [onUploadError]);
 
-  const selectedIds = [...new Set([...attachmentIds, ...mentionedDocumentIds])];
-  const attachedDocs = selectedIds.flatMap((id) => {
-    const doc = allDocs.find((item) => item.document_id === id);
-    return doc ? [doc] : [];
-  });
+  const attachedDocs = useMemo(() => {
+    const selectedIds = [...new Set([...attachmentIds, ...mentionedDocumentIds])];
+    if (selectedIds.length === 0) return [];
+    const byId = new Map(allDocs.map((doc) => [doc.document_id, doc]));
+    return selectedIds.flatMap((id) => {
+      const doc = byId.get(id);
+      return doc ? [doc] : [];
+    });
+  }, [allDocs, attachmentIds, mentionedDocumentIds]);
   const processing = attachedDocs.some((doc) => doc.status === "uploading" || doc.status === "processing" || doc.status === "converting");
   const documentFailed = attachedDocs.some((doc) => doc.status === "error");
   const submitDisabled =
@@ -231,8 +235,12 @@ export function ModifiedPromptInput({
 
   const currentConfig = AGENT_LEVEL_CONFIGS[level];
 
-  const mentionFilteredDocs = allDocs.filter((d) =>
-    d.filename.toLowerCase().includes(mentionQuery.toLowerCase()),
+  const mentionFilteredDocs = useMemo(
+    () =>
+      showMentions
+        ? allDocs.filter((d) => d.filename.toLowerCase().includes(mentionQuery.toLowerCase()))
+        : [],
+    [allDocs, mentionQuery, showMentions],
   );
 
   const { t } = useLanguage();
@@ -359,7 +367,7 @@ export function ModifiedPromptInput({
                   className="flex size-11 sm:size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-40"
                   title={t("uploadDoc")}
                 >
-                  <PlusIcon />
+                  <Plus size={18} />
                 </button>
 
                 {/* Nút Effort / Chế độ AI (Standard) */}
@@ -371,7 +379,7 @@ export function ModifiedPromptInput({
                   title={`${t("configEffort")} (${currentConfig.label})`}
                   className="flex h-11 sm:h-9 min-w-0 shrink-0 items-center gap-1.5 rounded-full bg-brand-soft px-3 text-xs font-semibold text-brand-text transition-colors hover:opacity-85 cursor-pointer focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"
                 >
-                  <SlidersIcon />
+                  <SlidersHorizontal size={14} />
                   <span className="truncate">{currentConfig.label}</span>
                 </button>
               </div>
@@ -402,7 +410,7 @@ export function ModifiedPromptInput({
                       : "text-muted-foreground hover:bg-hover hover:text-foreground"
                   }`}
                 >
-                  <MicIcon />
+                  <Mic size={16} />
                 </button>
 
                 {/* Nút Dừng (khi đang stream) hoặc Nút Gửi */}
@@ -428,7 +436,7 @@ export function ModifiedPromptInput({
                     {loading || uploading ? (
                       <Loader2 size={16} className="animate-spin" aria-hidden />
                     ) : (
-                      <SendIcon />
+                      <Send size={16} />
                     )}
                   </button>
                 )}
@@ -452,82 +460,4 @@ export function ModifiedPromptInput({
   );
 }
 
-function PlusIcon() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  );
-}
-
-function SlidersIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="14"
-      height="14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <line x1="4" y1="21" x2="4" y2="14" />
-      <line x1="4" y1="10" x2="4" y2="3" />
-      <line x1="12" y1="21" x2="12" y2="12" />
-      <line x1="12" y1="8" x2="12" y2="3" />
-      <line x1="20" y1="21" x2="20" y2="16" />
-      <line x1="20" y1="12" x2="20" y2="3" />
-      <line x1="1" y1="14" x2="7" y2="14" />
-      <line x1="9" y1="8" x2="15" y2="8" />
-      <line x1="17" y1="16" x2="23" y2="16" />
-    </svg>
-  );
-}
-
-function MicIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="16"
-      height="16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z" />
-      <path d="M19 11a7 7 0 0 1-14 0" />
-      <line x1="12" y1="18" x2="12" y2="22" />
-    </svg>
-  );
-}
-
-function SendIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="16"
-      height="16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M22 2 11 13" />
-      <path d="M22 2 15 22l-4-9-9-4 20-7Z" />
-    </svg>
-  );
-}
 export type { AgentLevel };

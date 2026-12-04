@@ -53,7 +53,9 @@ describe("ProfilePage", () => {
     expect(screen.getByRole("button", { name: "Đăng xuất" })).toBeInTheDocument();
     expect(screen.queryByText("nav.logout")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "An Nguyen" })).toBeInTheDocument();
-    expect(screen.getByText("120 credits")).toBeInTheDocument();
+    // Credits are shown as "left / token limit" (default limit 1000, vi-VN grouping).
+    expect(screen.getByText(/^120 \/ 1[.,]000$/)).toBeInTheDocument();
+    expect(screen.getByText("còn lại / giới hạn token")).toBeInTheDocument();
     await screen.findAllByRole("button", { name: "Đăng xuất phiên" });
   });
 
@@ -64,8 +66,9 @@ describe("ProfilePage", () => {
     expect(screen.getByText("59.0 MB / 236 MB")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Yêu cầu thêm dung lượng/ })).toHaveAttribute(
       "href",
-      "/approve?type=storage_increase",
+      "/request?type=storage_increase",
     );
+    expect(screen.getByRole("link", { name: /Tăng token/ })).toHaveAttribute("href", "/request?type=token_increase");
     await screen.findAllByRole("button", { name: "Đăng xuất phiên" });
   });
 

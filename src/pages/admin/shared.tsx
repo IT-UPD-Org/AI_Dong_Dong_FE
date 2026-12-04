@@ -1,67 +1,51 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { adminApi } from "../../api/admin.api";
+import type { User } from "../../api/types";
 
-import type { PageResponse } from "../../api/pagination";
+export { usePagedList } from "../../hooks/usePagedList";
 
-/** Load one page and its server-filtered total; stale requests cannot replace newer results. */
-export function usePagedList<T>(load: (page: number) => Promise<PageResponse<T>>, pageSize: number, resetKey?: string | null) {
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState<number | null>(null);
-  // Reset counts alongside the page so another filter's total is never displayed.
-  const [seenKey, setSeenKey] = useState(resetKey);
-  if (seenKey !== resetKey) {
-    setSeenKey(resetKey);
-    setPage(1);
-    setTotal(null);
-  }
-  const [items, setItems] = useState<T[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+export type UserLookupStatus = "idle" | "loading" | "missing" | "error";
 
-  // Only the newest request may write results, so a slow older response can't overwrite a newer one.
-  const latest = useRef(0);
-
-  const reload = useCallback(async () => {
-    const request = ++latest.current;
-    setLoading(true);
-    try {
-      const result = await load(page);
-      if (request !== latest.current) return;
-      const lastPage = Math.max(1, Math.ceil(result.total / pageSize));
-      setTotal(result.total);
-      setError("");
-      if (page > lastPage) {
-        setPage(lastPage);
-        return;
-      }
-      setItems(result.items);
-    } catch (err) {
-      if (request !== latest.current) return;
-      setError((err as Error).message);
-      setItems([]);
-      setTotal(null);
-    } finally {
-      if (request === latest.current) setLoading(false);
-    }
-  }, [load, page, pageSize]);
+/** Resolve a single admin user by ID (used when filtering UsersTab / ChatsTab by `user_id`). */
+export function useAdminUserLookup(userId: string | null) {
+  const [state, setState] = useState<{
+    id: string | null;
+    user: User | null;
+    status: UserLookupStatus;
+  }>({ id: null, user: null, status: "idle" });
 
   useEffect(() => {
-    reload();
+    if (!userId) {
+      setState({ id: null, user: null, status: "idle" });
+      return;
+    }
+    let current = true;
+    setState({ id: userId, user: null, status: "loading" });
+    adminApi
+      .getUsers(1, userId)
+      .then((found) => {
+        if (!current) return;
+        const user = found.items[0] ?? null;
+        setState({ id: userId, user, status: user ? "idle" : "missing" });
+      })
+      .catch(() => {
+        if (current) setState({ id: userId, user: null, status: "error" });
+      });
     return () => {
-      latest.current++;
+      current = false;
     };
-  }, [reload]);
+  }, [userId]);
 
+  const setUser = useCallback((updater: (prev: User | null) => User | null) => {
+    setState((prev) => ({ ...prev, user: updater(prev.user) }));
+  }, []);
+
+  const matches = state.id === userId;
   return {
-    page,
-    setPage,
-    items,
-    setItems,
-    loading,
-    error,
-    reload,
-    total,
-    totalPages: total === null ? null : Math.max(1, Math.ceil(total / pageSize)),
+    user: matches ? state.user : null,
+    status: !userId ? ("idle" as const) : matches ? state.status : ("loading" as const),
+    setUser,
   };
 }
 

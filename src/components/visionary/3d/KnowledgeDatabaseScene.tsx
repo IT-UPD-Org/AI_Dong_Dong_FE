@@ -1,16 +1,11 @@
 import { memo, useCallback } from "react";
-import * as THREE from "three";
+import type * as THREE from "three";
 import {
   WireframeModel,
   type SceneBuildContext,
   type SceneUpdateState,
+  type WireframeSceneProps,
 } from "./WireframeModel";
-
-interface SceneProps {
-  className?: string;
-  surfaceTone?: "dark" | "auto";
-  caption?: string;
-}
 
 const CAMERA_POS: [number, number, number] = [0, 1.35, 5.4];
 
@@ -33,17 +28,16 @@ const CYLINDERS: CylinderSpec[] = [
   { x: 1.75, z: 0.2, radius: 0.33, height: 1.05, phase: 5.5 },
 ];
 
-/** Builds a clean cylindrical wireframe with horizontal rings and vertical meridians. */
-function buildWireframeCylinder(
+/** Builds wireframe cylinder line vertices with horizontal rings and vertical meridians. */
+function buildCylinderVertices(
   radius: number,
   height: number,
   radialSegs: number,
   ringCount: number,
-): THREE.BufferGeometry {
+): number[] {
   const points: number[] = [];
   const halfH = height / 2;
 
-  // Horizontal rings
   for (let r = 0; r <= ringCount; r++) {
     const y = -halfH + (r / ringCount) * height;
     for (let s = 0; s < radialSegs; s++) {
@@ -60,7 +54,6 @@ function buildWireframeCylinder(
     }
   }
 
-  // Vertical connecting lines + top cap spokes
   for (let s = 0; s < radialSegs; s++) {
     const a = (s / radialSegs) * Math.PI * 2;
     const cx = Math.cos(a) * radius;
@@ -71,23 +64,23 @@ function buildWireframeCylinder(
     }
   }
 
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
-  return geo;
+  return points;
 }
 
 export const KnowledgeDatabaseScene = memo(function KnowledgeDatabaseScene({
   className = "",
   surfaceTone = "auto",
   caption = "MODEL 02 · KNOWLEDGE DATABASE",
-}: SceneProps) {
+}: WireframeSceneProps) {
   const buildScene = useCallback((ctx: SceneBuildContext) => {
-    const { scene, palette, isMobile, dotTexture } = ctx;
+    const { THREE, scene, palette, isMobile, lineMat, dotMat, posGeo } = ctx;
     const root = new THREE.Group();
     root.position.y = -0.15;
     scene.add(root);
 
     const radialSegs = isMobile ? 12 : 16;
+    const fgMat = lineMat(palette.primary, 0.8);
+    const bgMat = lineMat(palette.secondary, 0.52);
     const cylinderEntries: Array<{
       mesh: THREE.LineSegments;
       baseY: number;
@@ -96,21 +89,17 @@ export const KnowledgeDatabaseScene = memo(function KnowledgeDatabaseScene({
 
     CYLINDERS.forEach((spec, index) => {
       const rings = Math.max(4, Math.round(spec.height * (isMobile ? 4 : 6)));
-      const geo = buildWireframeCylinder(spec.radius, spec.height, radialSegs, rings);
+      const geo = posGeo(
+        buildCylinderVertices(spec.radius, spec.height, radialSegs, rings),
+      );
       const isForeground = index === 0 || index === 3;
-      const mat = new THREE.LineBasicMaterial({
-        color: isForeground ? palette.primary : palette.secondary,
-        transparent: true,
-        opacity: isForeground ? 0.8 : 0.52,
-      });
-      const lines = new THREE.LineSegments(geo, mat);
+      const lines = new THREE.LineSegments(geo, isForeground ? fgMat : bgMat);
       const baseY = spec.height / 2 - 1.05;
       lines.position.set(spec.x, baseY, spec.z);
       root.add(lines);
       cylinderEntries.push({ mesh: lines, baseY, phase: spec.phase });
     });
 
-    // Small data nodes distributed and gently circulating around the database rings
     const nodeCount = isMobile ? 22 : 36;
     const nodeMeta = Array.from({ length: nodeCount }, (_, i) => ({
       angle: (i / nodeCount) * Math.PI * 2,
@@ -119,20 +108,9 @@ export const KnowledgeDatabaseScene = memo(function KnowledgeDatabaseScene({
       speed: 0.14 + (i % 3) * 0.05,
     }));
 
-    const nodePositions = new Float32Array(nodeCount * 3);
-    const nodeGeo = new THREE.BufferGeometry();
-    nodeGeo.setAttribute("position", new THREE.BufferAttribute(nodePositions, 3));
     const nodePoints = new THREE.Points(
-      nodeGeo,
-      new THREE.PointsMaterial({
-        color: palette.primary,
-        size: 0.085,
-        map: dotTexture,
-        transparent: true,
-        opacity: 0.85,
-        alphaTest: 0.2,
-        depthWrite: false,
-      }),
+      posGeo(new Float32Array(nodeCount * 3)),
+      dotMat(palette.primary, 0.085, 0.85),
     );
     root.add(nodePoints);
 
@@ -140,14 +118,12 @@ export const KnowledgeDatabaseScene = memo(function KnowledgeDatabaseScene({
       root.rotation.y = -elapsed * 0.14 + pointerX * 0.25;
       root.rotation.x = 0.06 + pointerY * 0.1;
 
-      // Subtle continuous breathing motion across database columns
       for (let i = 0; i < cylinderEntries.length; i++) {
         const entry = cylinderEntries[i];
         entry.mesh.position.y =
           entry.baseY + Math.sin(elapsed * 0.75 + entry.phase) * 0.045;
       }
 
-      // Smooth orbital flow for data nodes
       const attr = nodePoints.geometry.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < nodeMeta.length; i++) {
         const m = nodeMeta[i];

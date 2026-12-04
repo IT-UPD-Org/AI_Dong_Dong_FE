@@ -24,7 +24,7 @@ vi.mock("../services/chat.service", () => ({
 
 vi.mock("../api/document.api", () => ({
   documentApi: {
-    listDocuments: vi.fn().mockResolvedValue([]),
+    listDocuments: vi.fn().mockResolvedValue({ items: [], total: 0 }),
     subscribe: vi.fn().mockReturnValue(() => {}),
     getDocument: vi.fn(),
   },

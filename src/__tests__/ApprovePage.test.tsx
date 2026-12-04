@@ -23,7 +23,8 @@ vi.mock("../api/approval.api", async (importOriginal) => {
       createAccount: vi.fn(async () => ({})),
       listStorage: vi.fn(async () => []),
       createStorage: vi.fn(async () => ({})),
-      reportBug: vi.fn(() => "abcdef1234"),
+      listToken: vi.fn(async () => []),
+      createToken: vi.fn(async () => ({})),
     },
   };
 });
@@ -62,7 +63,8 @@ describe("ApprovePage", () => {
 
   it("asks signed-out visitors to sign in with Microsoft", () => {
     renderPage();
-    expect(screen.getByRole("heading", { name: /Cấp phép tài khoản UAI/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /Yêu cầu tài khoản UAI/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Đăng nhập để gửi yêu cầu/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Đăng nhập bằng Microsoft/i })).toBeInTheDocument();
   });
 
@@ -103,24 +105,33 @@ describe("ApprovePage", () => {
     expect(screen.getByRole("heading", { name: /Yêu cầu đang chờ duyệt/i })).toBeInTheDocument();
   });
 
-  it("offers storage and bug report to an active account", async () => {
+  it("offers storage and token requests to an active account", async () => {
     signIn("active");
     renderPage();
     expect(screen.getByRole("button", { name: /Tăng dung lượng lưu trữ/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Báo lỗi hệ thống/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Tăng token/i })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: /512 MB/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /1080 MB/i })).toBeInTheDocument();
   });
 
-  it("sends a bug report through Sentry feedback", async () => {
+  it("sends a token limit increase request from ?type=token_increase", async () => {
     signIn("active");
-    renderPage("/approve?type=bug_report");
-    fireEvent.change(screen.getByLabelText(/Tiêu đề/i), { target: { value: "Không gửi được tin nhắn" } });
-    fireEvent.change(screen.getByLabelText(/Mô tả lỗi/i), { target: { value: "Bấm gửi thì không có gì xảy ra." } });
-    fireEvent.click(screen.getByRole("button", { name: /Gửi báo lỗi/i }));
-    expect(requestApi.reportBug).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "Không gửi được tin nhắn", name: "An", email: "a@pduni.edu.vn" }),
+    renderPage("/approve?type=token_increase");
+    await waitFor(() => expect(requestApi.listToken).toHaveBeenCalled());
+
+    // A limit not above the current one (default 1000) is rejected client-side.
+    fireEvent.change(screen.getByLabelText(/Giới hạn token mong muốn/i), { target: { value: "1000" } });
+    fireEvent.change(screen.getByLabelText(/Lý do/i), { target: { value: "Cần thêm token để làm đồ án." } });
+    fireEvent.click(screen.getByRole("button", { name: /Gửi yêu cầu/i }));
+    expect(await screen.findByText(/Giới hạn mới phải lớn hơn giới hạn hiện tại/i)).toBeInTheDocument();
+    expect(requestApi.createToken).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText(/Giới hạn token mong muốn/i), { target: { value: "5000" } });
+    fireEvent.click(screen.getByRole("button", { name: /Gửi yêu cầu/i }));
+
+    await waitFor(() =>
+      expect(requestApi.createToken).toHaveBeenCalledWith(5000, "Cần thêm token để làm đồ án."),
     );
-    expect(await screen.findByText(/Báo lỗi đã được gửi/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Đã gửi yêu cầu/i)).toBeInTheDocument();
   });
 });

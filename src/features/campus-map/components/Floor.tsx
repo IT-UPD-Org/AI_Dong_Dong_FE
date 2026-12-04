@@ -1,6 +1,7 @@
-import type { Building, Floor as FloorData, Room as RoomData, Vec2 } from '../types/campus';
+import type { Building, Floor as FloorData, Room as RoomData } from '../types/campus';
 import { centroid, exposedSegments, signedArea, topFace, wallFaces } from '../maps/geometry';
 import { depthOf, localToWorld, project, type Camera } from '../maps/projection';
+import { buildingPartPolygons } from './Building';
 import { Room } from './Room';
 import { Staircase } from './Staircase';
 import { OfficeBlock } from './OfficeBlock';
@@ -18,19 +19,15 @@ interface FloorProps {
   onSelectRoom: (roomId: string) => void;
   /** tầng không phải tầng đang chọn (trong chế độ tách tầng) */
   muted?: boolean;
+  /** tầng phụ trên lộ trình (vd. tầng xuất phát): làm nhạt nhẹ, vẫn đọc rõ */
+  context?: boolean;
   /** cho phép click vào mặt sàn để chọn tầng (chế độ tách tầng) */
   onPickFloor?: (level: number) => void;
 }
 
-function partPolys(building: Building, floor: FloorData): Vec2[][] {
-  return building.footprint.parts
-    .filter((p) => floor.parts.includes(p.part_id))
-    .map((p) => p.polygon.map((q) => localToWorld(q, building.placement)));
-}
-
 /** Một tầng: sàn (slab) + các phòng dạng khối tường cắt thấp + vùng chưa có dữ liệu. */
-export function Floor({ building, floor, cam, z, selectedRoomId, onSelectRoom, muted, onPickFloor }: FloorProps) {
-  const polys = partPolys(building, floor);
+export function Floor({ building, floor, cam, z, selectedRoomId, onSelectRoom, muted, context, onPickFloor }: FloorProps) {
+  const polys = buildingPartPolygons(building, floor.parts);
   const zTop = cam.mode === 'top' ? z : z + SLAB;
   const slabWalls = wallFaces(exposedSegments(polys), z, zTop, cam, '#dfe4eb', `${floor.floor_id}-slab`);
   const sortedRooms = [...floor.rooms].sort(
@@ -42,7 +39,7 @@ export function Floor({ building, floor, cam, z, selectedRoomId, onSelectRoom, m
 
   return (
     <g
-      className={`floor${muted ? ' is-muted' : ''}${onPickFloor ? ' is-pickable' : ''}`}
+      className={`floor${muted ? ' is-muted' : ''}${context ? ' is-context' : ''}${onPickFloor ? ' is-pickable' : ''}`}
       data-floor={floor.level}
       onClick={onPickFloor ? () => onPickFloor(floor.level) : undefined}
     >
@@ -61,7 +58,7 @@ export function Floor({ building, floor, cam, z, selectedRoomId, onSelectRoom, m
           <title>{a.note}</title>
         </path>
       ))}
-      <OfficeBlock building={building} cam={cam} z={zTop} level={floor.level} present={hasOffice} />
+      <OfficeBlock building={building} cam={cam} z={zTop} present={hasOffice} />
       {sortedRooms.map((room) => {
         const Comp = room.room_type === 'staircase' ? Staircase : Room;
         return (
@@ -89,7 +86,7 @@ export interface LabelItem {
   y: number;
   lines: string[];
   size: number;
-  kind: 'room' | 'room-code' | 'nodata' | 'floor';
+  kind: 'room' | 'room-code' | 'nodata';
   selected?: boolean;
 }
 

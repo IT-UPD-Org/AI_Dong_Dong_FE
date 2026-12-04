@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
+import { X } from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
 
 export type AgentLevel = "L1" | "L2" | "L3";
@@ -148,7 +149,6 @@ export function AgentEffortModal({
   level,
   onLevelChange,
 }: AgentEffortModalProps) {
-  const modalRef = useRef<HTMLDivElement>(null);
   const { t, language } = useLanguage();
 
   useEffect(() => {
@@ -176,10 +176,7 @@ export function AgentEffortModal({
       {/* Backdrop overlay click to close */}
       <div className="absolute inset-0" onClick={onClose} />
 
-      <div
-        ref={modalRef}
-        className="relative z-10 w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-2xl bg-elevated p-4 sm:p-5 shadow-xl border border-border transition-colors"
-      >
+      <div className="relative z-10 w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-2xl bg-elevated p-4 sm:p-5 shadow-xl border border-border transition-colors">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 pb-3 border-b border-border">
           <div className="min-w-0">
@@ -196,16 +193,7 @@ export function AgentEffortModal({
             aria-label={language === "vi" ? "Đóng" : "Close"}
             className="flex size-10 sm:size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground cursor-pointer"
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
+            <X size={20} />
           </button>
         </div>
 

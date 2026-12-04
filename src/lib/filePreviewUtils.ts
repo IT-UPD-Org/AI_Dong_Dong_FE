@@ -1,6 +1,4 @@
-import { authHeaders, buildApiUrl } from '../api/client';
-import * as XLSX from 'xlsx';
-import mammoth from 'mammoth';
+import { authHeaders, buildApiUrl, handleUnauthorized, isTrustedApiUrl } from '../api/client';
 
 export interface PreviewFile {
   id?: string;
@@ -86,15 +84,17 @@ export function formatBytes(bytes?: number, decimals = 1): string {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
 }
 
-export async function fetchWithAuth(url: string): Promise<Response> {
+async function fetchWithAuth(url: string): Promise<Response> {
   const targetUrl = buildApiUrl(url);
-  const isSameOriginOrApi = targetUrl.startsWith('/') || targetUrl.startsWith(window.location.origin) || targetUrl.includes('/api/');
-  const headers = isSameOriginOrApi ? authHeaders() : new Headers();
+  const trusted = isTrustedApiUrl(targetUrl);
+  const headers = trusted ? authHeaders() : new Headers();
 
   const response = await fetch(targetUrl, {
     method: 'GET',
     headers,
   });
+
+  if (trusted) handleUnauthorized(response.status);
 
   if (!response.ok) {
     throw new Error(`Tải dữ liệu thất bại (${response.status})`);
@@ -172,6 +172,16 @@ export function parseCsv(
   let insideQuote = false;
   let totalRowsCount = 0;
 
+  const commitRow = () => {
+    currentRow.push(currentField.trim());
+    currentField = '';
+    if (currentRow.some((f) => f.length > 0)) {
+      totalRowsCount++;
+      if (rows.length < maxRows) rows.push(currentRow);
+    }
+    currentRow = [];
+  };
+
   for (let i = 0; i < csvText.length; i++) {
     const char = csvText[i];
     const nextChar = csvText[i + 1];
@@ -179,7 +189,6 @@ export function parseCsv(
     if (insideQuote) {
       if (char === '"') {
         if (nextChar === '"') {
-          // Escaped quote: "" -> "
           currentField += '"';
           i++;
         } else {
@@ -188,42 +197,23 @@ export function parseCsv(
       } else {
         currentField += char;
       }
+    } else if (char === '"') {
+      insideQuote = true;
+    } else if (char === delimiter) {
+      currentRow.push(currentField.trim());
+      currentField = '';
+    } else if (char === '\r') {
+      if (nextChar === '\n') i++;
+      commitRow();
+    } else if (char === '\n') {
+      commitRow();
     } else {
-      if (char === '"') {
-        insideQuote = true;
-      } else if (char === delimiter) {
-        currentRow.push(currentField.trim());
-        currentField = '';
-      } else if (char === '\r') {
-        if (nextChar === '\n') i++;
-        currentRow.push(currentField.trim());
-        currentField = '';
-        if (currentRow.some((f) => f.length > 0)) {
-          totalRowsCount++;
-          if (rows.length < maxRows) rows.push(currentRow);
-        }
-        currentRow = [];
-      } else if (char === '\n') {
-        currentRow.push(currentField.trim());
-        currentField = '';
-        if (currentRow.some((f) => f.length > 0)) {
-          totalRowsCount++;
-          if (rows.length < maxRows) rows.push(currentRow);
-        }
-        currentRow = [];
-      } else {
-        currentField += char;
-      }
+      currentField += char;
     }
   }
 
-  // Remaining row
   if (currentField.length > 0 || currentRow.length > 0) {
-    currentRow.push(currentField.trim());
-    if (currentRow.some((f) => f.length > 0)) {
-      totalRowsCount++;
-      if (rows.length < maxRows) rows.push(currentRow);
-    }
+    commitRow();
   }
 
   if (rows.length === 0) {
@@ -248,10 +238,11 @@ export interface SheetData {
   totalRows: number;
 }
 
-export function parseExcelWorkbook(
+export async function parseExcelWorkbook(
   arrayBuffer: ArrayBuffer,
   maxRows = 2000,
-): { sheetNames: string[]; sheets: Record<string, SheetData> } {
+): Promise<{ sheetNames: string[]; sheets: Record<string, SheetData> }> {
+  const XLSX = await import('xlsx');
   const workbook = XLSX.read(arrayBuffer, { type: 'array' });
   const sheetNames = workbook.SheetNames || [];
   const sheets: Record<string, SheetData> = {};
@@ -287,6 +278,7 @@ export function parseExcelWorkbook(
 }
 
 export async function parseDocxToHtml(arrayBuffer: ArrayBuffer): Promise<{ html: string; warnings: string[] }> {
+  const { default: mammoth } = await import('mammoth');
   const result = await mammoth.convertToHtml({ arrayBuffer });
   const warnings = result.messages.map((m) => m.message);
   return {

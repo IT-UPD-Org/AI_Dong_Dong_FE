@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import type { AdminConversation, User } from "../api/types";
+import type { PageResponse } from "../api/pagination";
 
 const setMe = vi.hoisted(() => vi.fn());
 vi.mock("../contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "1" }, setUser: setMe }) }));
@@ -43,6 +44,9 @@ const chat = (id: string, userId: string, userName: string | null, title = `Chat
 
 const ALICE = user("4200000000000000001", "Alice");
 
+/** Admin list endpoints return one page plus the server-side total. */
+const pageOf = <T,>(items: T[], total = items.length): PageResponse<T> => ({ items, total });
+
 function LocationProbe() {
   const loc = useLocation();
   return <output data-testid="url">{loc.pathname + loc.search}</output>;
@@ -59,14 +63,16 @@ const renderAdmin = (entry: string) =>
 beforeEach(() => {
   vi.clearAllMocks();
   // Alice is NOT on page 1 of the users list; only the exact lookup finds her.
-  getUsers.mockImplementation(async (_page, userId) => (userId ? (userId === ALICE.id ? [ALICE] : []) : [user("1", "Admin")]));
-  getAllChats.mockResolvedValue([]);
+  getUsers.mockImplementation(async (_page, userId) =>
+    pageOf(userId ? (userId === ALICE.id ? [ALICE] : []) : [user("1", "Admin")]),
+  );
+  getAllChats.mockResolvedValue(pageOf<AdminConversation>([]));
 });
 
 describe("Admin chats -> user", () => {
   it("shows the owner's name, and clicking it opens that exact (off-page) user on the Users tab", async () => {
     const u = userEvent.setup();
-    getAllChats.mockResolvedValue([chat("11", ALICE.id, "Alice")]);
+    getAllChats.mockResolvedValue(pageOf([chat("11", ALICE.id, "Alice")]));
     renderAdmin("/admin?tab=chats");
 
     expect(screen.queryByText(ALICE.id)).not.toBeInTheDocument();
@@ -81,7 +87,7 @@ describe("Admin chats -> user", () => {
   });
 
   it("shows 'Người dùng đã xoá' without a link when the owner was deleted", async () => {
-    getAllChats.mockResolvedValue([chat("12", "777", null)]);
+    getAllChats.mockResolvedValue(pageOf([chat("12", "777", null)]));
     renderAdmin("/admin?tab=chats");
     expect(await screen.findByText("Người dùng đã xoá")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Người dùng đã xoá/ })).not.toBeInTheDocument();
@@ -91,7 +97,7 @@ describe("Admin chats -> user", () => {
 describe("Admin user -> chats", () => {
   it("opens the user details from a link and filters the chats by that user", async () => {
     const u = userEvent.setup();
-    getAllChats.mockImplementation(async (_p, userId) => (userId ? [chat("21", ALICE.id, "Alice", "Alice chat")] : []));
+    getAllChats.mockImplementation(async (_p, userId) => pageOf(userId ? [chat("21", ALICE.id, "Alice", "Alice chat")] : []));
     renderAdmin(`/admin?tab=users&user_id=${ALICE.id}`);
 
     const dialog = await screen.findByRole("dialog");
@@ -114,7 +120,8 @@ describe("Admin user -> chats", () => {
   it("clearing the filter lists everyone again from page 1", async () => {
     const u = userEvent.setup();
     const ten = Array.from({ length: 10 }, (_, i) => chat(String(100 + i), ALICE.id, "Alice"));
-    getAllChats.mockResolvedValue(ten);
+    // 20 matching chats in total, so the pager allows moving to page 2.
+    getAllChats.mockResolvedValue(pageOf(ten, 20));
     renderAdmin(`/admin?tab=chats&user_id=${ALICE.id}`);
 
     await screen.findByText("Chat 100");
@@ -127,25 +134,25 @@ describe("Admin user -> chats", () => {
     expect(getAllChats).not.toHaveBeenCalledWith(2, null);
     expect(screen.getByTestId("url")).toHaveTextContent("/admin?tab=chats");
     expect(screen.queryByText(/Đang lọc theo người dùng/)).not.toBeInTheDocument();
-    expect(await screen.findByText("Trang 1")).toBeInTheDocument();
+    expect(await screen.findByText(/^Trang 1\//)).toBeInTheDocument();
   });
 
   it("ignores a slow response for an older filter", async () => {
     const u = userEvent.setup();
-    let resolveSlow!: (items: AdminConversation[]) => void;
+    let resolveSlow!: (result: PageResponse<AdminConversation>) => void;
     getAllChats.mockImplementation((_p, userId) =>
       userId
-        ? new Promise<AdminConversation[]>((resolve) => {
+        ? new Promise<PageResponse<AdminConversation>>((resolve) => {
             resolveSlow = resolve;
           })
-        : Promise.resolve([chat("31", "9", "Bob", "Everyone chat")]),
+        : Promise.resolve(pageOf([chat("31", "9", "Bob", "Everyone chat")])),
     );
     renderAdmin(`/admin?tab=chats&user_id=${ALICE.id}`);
 
     await u.click(await screen.findByRole("button", { name: "Xoá bộ lọc người dùng" }));
     expect(await screen.findByText("Everyone chat")).toBeInTheDocument();
 
-    await act(async () => resolveSlow([chat("32", ALICE.id, "Alice", "Stale Alice chat")]));
+    await act(async () => resolveSlow(pageOf([chat("32", ALICE.id, "Alice", "Stale Alice chat")])));
 
     expect(screen.getByText("Everyone chat")).toBeInTheDocument();
     expect(screen.queryByText("Stale Alice chat")).not.toBeInTheDocument();
@@ -156,7 +163,7 @@ describe("Admin user editor", () => {
   it("updates the signed-in account when an admin edits their own display name", async () => {
     const u = userEvent.setup();
     const self = user("1", "Admin");
-    getUsers.mockImplementation(async () => [self]);
+    getUsers.mockImplementation(async () => pageOf([self]));
     updateUser.mockResolvedValue({ ...self, display_name: "Boss" });
     renderAdmin("/admin?tab=users&user_id=1");
 
@@ -185,7 +192,7 @@ describe("Admin user editor", () => {
   it("shows the name the server settled on after a blank (cleared) save", async () => {
     const u = userEvent.setup();
     updateUser.mockResolvedValue({ ...ALICE, display_name: "Alice" });
-    getUsers.mockImplementation(async (_p, id) => (id ? [{ ...ALICE, display_name: "Custom" }] : []));
+    getUsers.mockImplementation(async (_p, id) => pageOf(id ? [{ ...ALICE, display_name: "Custom" }] : []));
     renderAdmin(`/admin?tab=users&user_id=${ALICE.id}`);
 
     const input = await screen.findByLabelText("Tên hiển thị");
@@ -223,7 +230,7 @@ describe("Admin user editor", () => {
 
   it("opens the details when a name in the users list is clicked", async () => {
     const u = userEvent.setup();
-    getUsers.mockImplementation(async () => [ALICE]);
+    getUsers.mockImplementation(async () => pageOf([ALICE]));
     renderAdmin("/admin?tab=users");
 
     await u.click(await screen.findByRole("button", { name: "Alice" }));

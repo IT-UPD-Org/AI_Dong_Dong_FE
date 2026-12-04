@@ -2,13 +2,13 @@ import type { Building as BuildingData, Vec2 } from '../types/campus';
 import { centroid, exposedSegments, mix, shade, topFace, wallFaces, windowBand } from '../maps/geometry';
 import { localToWorld, project, toPath, type Camera } from '../maps/projection';
 
-export interface MassingLevel {
+interface MassingLevel {
   level: number;
   parts: string[];
 }
 
 /** Danh sách tầng dùng để dựng khối. Tòa chưa có dữ liệu tầng → dùng placeholder_levels. */
-export function massingLevels(b: BuildingData): MassingLevel[] {
+function massingLevels(b: BuildingData): MassingLevel[] {
   if (b.floors.length) return b.floors.map((f) => ({ level: f.level, parts: f.parts }));
   const all = b.footprint.parts.map((p) => p.part_id);
   return Array.from({ length: b.placeholder_levels ?? 1 }, (_, i) => ({ level: i + 1, parts: all }));
@@ -18,8 +18,14 @@ export function buildingHeight(b: BuildingData): number {
   return massingLevels(b).length * b.floor_height;
 }
 
+/** Đa giác từng khối (part) của tòa nhà trong hệ tọa độ world. */
+export function buildingPartPolygons(b: BuildingData, partIds?: string[]): Vec2[][] {
+  const parts = partIds ? b.footprint.parts.filter((p) => partIds.includes(p.part_id)) : b.footprint.parts;
+  return parts.map((p) => p.polygon.map((q) => localToWorld(q, b.placement)));
+}
+
 export function buildingWorldPoints(b: BuildingData): Vec2[] {
-  return b.footprint.parts.flatMap((p) => p.polygon.map((q) => localToWorld(q, b.placement)));
+  return buildingPartPolygons(b).flat();
 }
 
 export function buildingCenter(b: BuildingData): Vec2 {
@@ -79,10 +85,10 @@ export function Building({ building, cam, maxLevel, onClick, onPickLevel, faded,
           const win = isParking ? null : windowBand(w, cam);
           return (
             <g key={w.key}>
-              <path d={w.d} fill={w.fill} stroke={shade('#c7ced8', w.light ?? 1)} strokeWidth={0.1} />
+              <path d={w.d} fill={w.fill} stroke={shade('#c7ced8', w.light)} strokeWidth={0.1} />
               {win && (
                 <>
-                  <path d={win.band} fill={shade('#9fb6cc', w.light ?? 1)} />
+                  <path d={win.band} fill={shade('#9fb6cc', w.light)} />
                   <path d={win.mullions} className="mullions" />
                 </>
               )}
@@ -103,7 +109,7 @@ export function Building({ building, cam, maxLevel, onClick, onPickLevel, faded,
             />
           );
         })}
-        {lv.parts.length > 1 && (!next || maxLevel === lv.level) && maxLevel === undefined && (
+        {lv.parts.length > 1 && !next && maxLevel === undefined && (
           <RoofSeams polys={polys} z={cam.mode === 'top' ? 0 : z1} cam={cam} color={shade(building.style.roof, 0.86)} />
         )}
       </g>

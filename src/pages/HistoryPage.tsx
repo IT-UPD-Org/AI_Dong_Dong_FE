@@ -3,20 +3,10 @@ import { Link } from "react-router-dom";
 import { MessageSquare, ArrowRight, Clock, Trash2, Search, X } from "lucide-react";
 import { chatApi } from "../api/chat.api";
 import type { Conversation } from "../api/types";
+import { resolveConversationTitle } from "../lib/chatTitle";
 import { useDeleteChat } from "../lib/deleteChat";
 import { formatSnowflakeDate } from "../lib/snowflake";
 import { useLanguage } from "../contexts/LanguageContext";
-
-function isGeneric(title?: string): boolean {
-  if (!title) return true;
-  const lower = title.trim().toLowerCase();
-  return (
-    lower === "new conversation" ||
-    lower === "cuộc trò chuyện mới" ||
-    lower === "cuộc trò chuyện" ||
-    lower === "new chat"
-  );
-}
 
 export function HistoryPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -25,38 +15,48 @@ export function HistoryPage() {
   const { t, language } = useLanguage();
 
   useEffect(() => {
+    let cancelled = false;
     async function load() {
       try {
         const { items: chats } = await chatApi.getConversations(1);
-        setConversations(chats);
+        if (!cancelled) setConversations(chats);
       } catch (err) {
-        console.error("Failed to load history:", err);
+        if (!cancelled) console.error("Failed to load history:", err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
-    load();
+    void load();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const { requestDelete: handleDelete, dialog: deleteDialog } = useDeleteChat((id) =>
     setConversations((current) => current.filter((c) => c.id !== id)),
   );
 
+  const conversationRows = useMemo(
+    () =>
+      conversations.map((conversation) => ({
+        conversation,
+        displayTitle: resolveConversationTitle(conversation.id, conversation.title, t("newChat")),
+        createdAt: formatSnowflakeDate(conversation.id),
+      })),
+    [conversations, t],
+  );
+
   const filteredConversations = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
-    if (!term) return conversations;
+    if (!term) return conversationRows;
 
-    return conversations.filter((c) => {
-      const cachedPrompt = typeof window !== "undefined" ? localStorage.getItem(`chat_first_prompt_${c.id}`) : null;
-      const displayTitle = cachedPrompt || (!isGeneric(c.title) ? c.title : t("newChat"));
-      const titleMatches = displayTitle.toLowerCase().includes(term);
-      const rawTitleMatches = (c.title || "").toLowerCase().includes(term);
-      const dateStr = formatSnowflakeDate(c.id);
-      const dateMatches = dateStr ? dateStr.toLowerCase().includes(term) : false;
-
-      return titleMatches || rawTitleMatches || dateMatches;
-    });
-  }, [conversations, searchTerm, t]);
+    return conversationRows.filter(
+      ({ conversation, displayTitle, createdAt }) =>
+        displayTitle.toLowerCase().includes(term) ||
+        (conversation.title || "").toLowerCase().includes(term) ||
+        (createdAt ? createdAt.toLowerCase().includes(term) : false),
+    );
+  }, [conversationRows, searchTerm]);
 
   return (
     <main className="px-4 py-6 sm:px-6 sm:py-8 text-foreground transition-colors">
@@ -144,11 +144,7 @@ export function HistoryPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            {filteredConversations.map((c) => {
-              const cachedPrompt = typeof window !== "undefined" ? localStorage.getItem(`chat_first_prompt_${c.id}`) : null;
-              const displayTitle = cachedPrompt || (!isGeneric(c.title) ? c.title : t("newChat"));
-
-              return (
+            {filteredConversations.map(({ conversation: c, displayTitle, createdAt }) => (
                 <Link
                   key={c.id}
                   to={`/c/${c.id}`}
@@ -163,10 +159,10 @@ export function HistoryPage() {
                         {displayTitle}
                       </span>
                       <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        {formatSnowflakeDate(c.id) && (
+                        {createdAt && (
                           <span className="flex items-center gap-1 text-xs text-muted-foreground sm:hidden">
                             <Clock size={12} />
-                            {formatSnowflakeDate(c.id)}
+                            {createdAt}
                           </span>
                         )}
                         {c.disabled && (
@@ -179,10 +175,10 @@ export function HistoryPage() {
                   </div>
 
                   <div className="flex items-center gap-2 text-xs text-muted-foreground group-hover:text-brand-text shrink-0">
-                    {formatSnowflakeDate(c.id) && (
+                    {createdAt && (
                       <span className="hidden sm:flex items-center gap-1">
                         <Clock size={12} />
-                        {formatSnowflakeDate(c.id)}
+                        {createdAt}
                       </span>
                     )}
                     <button
@@ -200,8 +196,7 @@ export function HistoryPage() {
                     </button>
                   </div>
                 </Link>
-              );
-            })}
+              ))}
           </div>
         )}
       </div>

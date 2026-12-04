@@ -118,30 +118,30 @@ describe("AppShell sidebar account menu", () => {
       </MemoryRouter>
     );
 
-  it("hides profile, settings and logout until the account card is opened", async () => {
+  it("shows the profile card, settings and logout directly in the account row", async () => {
     const user = userEvent.setup();
     renderShell();
 
-    const card = screen.getByRole("button", { name: /Menu tài khoản Nguyễn Dương/i });
+    // The account row no longer opens a dropdown menu: each control is shown directly.
+    const card = screen.getByRole("link", { name: /Hồ sơ cá nhân: Nguyễn Dương/i });
+    expect(card).toHaveAttribute("href", "/profile");
+    expect(card).toHaveTextContent("Nguyễn Dương");
     expect(card).toHaveTextContent("Sinh viên");
+    expect(screen.getByRole("link", { name: /Cài đặt/i })).toHaveAttribute("href", "/settings");
+    expect(screen.getByRole("button", { name: /Đăng xuất/i })).toBeInTheDocument();
     expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
 
     await user.click(card);
-
-    expect(await screen.findByRole("menuitem", { name: /Hồ sơ cá nhân/i })).toHaveAttribute("href", "/profile");
-    expect(screen.getByRole("menuitem", { name: /Cài đặt/i })).toHaveAttribute("href", "/settings");
-    expect(screen.getByRole("menuitem", { name: /Đăng xuất/i })).toBeInTheDocument();
+    expect(await screen.findByText("profile page")).toBeInTheDocument();
   });
 
-  it("opens with the keyboard and logs out", async () => {
+  it("logs out with the keyboard", async () => {
     const user = userEvent.setup();
     renderShell();
 
-    screen.getByRole("button", { name: /Menu tài khoản Nguyễn Dương/i }).focus();
+    screen.getByRole("button", { name: /Đăng xuất/i }).focus();
     await user.keyboard("{Enter}");
-    expect(await screen.findByRole("menuitem", { name: /Đăng xuất/i })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("menuitem", { name: /Đăng xuất/i }));
     await waitFor(() => expect(mockLogout).toHaveBeenCalledTimes(1));
     expect(await screen.findByText("login screen")).toBeInTheDocument();
   });

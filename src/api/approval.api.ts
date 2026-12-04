@@ -1,5 +1,4 @@
-import * as Sentry from "@sentry/react";
-import { apiClient } from "./client";
+import { apiClient, withStringId } from "./client";
 
 export type RequestStatus = "pending" | "approved" | "rejected";
 export type StudentStatus = "student" | "teacher";
@@ -46,17 +45,6 @@ export interface TokenRequest extends RequestBase {
   reason: string;
 }
 
-export interface BugReportInput {
-  title: string;
-  description: string;
-  affectedPage?: string;
-  /** Who sent it, so the report isn't shown as Anonymous. */
-  name?: string;
-  email?: string;
-}
-
-const withStringId = <T extends { id: string | number }>(item: T): T => ({ ...item, id: String(item.id) });
-
 export const requestApi = {
   /** The signed-in user's access requests, newest first. */
   async listAccount(): Promise<AccountRequest[]> {
@@ -94,31 +82,5 @@ export const requestApi = {
       method: "POST",
       body: JSON.stringify({ max_credits, reason }),
     }));
-  },
-
-  /**
-   * Report a bug through Sentry user feedback, attached to a new event so the
-   * report carries the page, browser, session replay and signed-in user.
-   */
-  reportBug(input: BugReportInput): string {
-    const eventId = Sentry.captureMessage(`Bug report: ${input.title}`, {
-      level: "info",
-      extra: {
-        title: input.title,
-        description: input.description,
-        affectedPage: input.affectedPage || "unspecified"
-      },
-      tags: { 
-        kind: "bug_report"
-      },
-    });
-    Sentry.captureFeedback({
-      message: `Title: ${input.title}\n\nPage: ${input.affectedPage || "unspecified"}\n\nDescription: ${input.description}`,
-      url: window.location.href,
-      name: input.name,
-      email: input.email,
-      associatedEventId: eventId,
-    });
-    return eventId;
   },
 };

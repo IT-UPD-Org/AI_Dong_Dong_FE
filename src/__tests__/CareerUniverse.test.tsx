@@ -25,7 +25,7 @@ vi.mock("../contexts/AuthContext", () => ({
 
 vi.mock("../api/chat.api", () => ({
   chatApi: {
-    getConversations: vi.fn().mockResolvedValue([]),
+    getConversations: vi.fn().mockResolvedValue({ items: [], total: 0 }),
     getConversation: vi.fn(),
     patchTitle: vi.fn(),
   },
@@ -33,7 +33,7 @@ vi.mock("../api/chat.api", () => ({
 
 vi.mock("../api/document.api", () => ({
   documentApi: {
-    listDocuments: vi.fn().mockResolvedValue([]),
+    listDocuments: vi.fn().mockResolvedValue({ items: [], total: 0 }),
     uploadDocument: vi.fn().mockResolvedValue({
       document_id: "doc-test-123",
       title: "BangDiem.pdf",
@@ -249,7 +249,7 @@ describe("Career Universe Page & UI Interaction", () => {
 
   it("allows selecting a previously uploaded document from Tài liệu and analyzing without re-uploading", async () => {
     const user = userEvent.setup();
-    vi.mocked(documentApi.listDocuments).mockResolvedValueOnce([
+    vi.mocked(documentApi.listDocuments).mockResolvedValueOnce({ total: 2, items: [
       {
         document_id: "existing-doc-1",
         title: "Bảng điểm HK1 2026",
@@ -268,7 +268,7 @@ describe("Career Universe Page & UI Interaction", () => {
         file_url: "/api/files/existing-doc-2/download",
         status: "ready",
       },
-    ]);
+    ] });
 
     function ChatStateProbe() {
       const location = useLocation();
@@ -327,7 +327,7 @@ describe("Career Universe Page & UI Interaction", () => {
     const user = userEvent.setup();
     vi.mocked(documentApi.listDocuments)
       .mockRejectedValueOnce(new Error("Mất kết nối máy chủ"))
-      .mockResolvedValueOnce([]);
+      .mockResolvedValueOnce({ items: [], total: 0 });
 
     render(
       <MemoryRouter initialEntries={["/chat/career-universe"]}>

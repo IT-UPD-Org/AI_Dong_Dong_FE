@@ -5,6 +5,14 @@
 
 export type Vec2 = [number, number];
 
+export type MapView = 'campus' | 'building';
+
+export interface Placement {
+  x: number;
+  y: number;
+  rotation_deg: number;
+}
+
 export interface PolygonGeometry {
   type: 'polygon';
   /** Tọa độ vector tương đối với mặt bằng tầng của tòa nhà (không phải GPS). */
@@ -89,7 +97,7 @@ export interface Building {
   detail_available: boolean;
   data_quality: 'simulated' | 'placeholder' | 'surveyed';
   /** Đặt mặt bằng cục bộ vào campus: campus = (x, y) + R(rotation) · local */
-  placement: { x: number; y: number; rotation_deg: number };
+  placement: Placement;
   floor_height: number;
   /** Chỉ dùng cho khối placeholder chưa có dữ liệu tầng. */
   placeholder_levels?: number;

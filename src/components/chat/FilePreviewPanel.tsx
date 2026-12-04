@@ -12,8 +12,6 @@ import {
   ChevronRight,
   AlertCircle,
   Loader2,
-  ExternalLink,
-  RefreshCw,
 } from "lucide-react";
 import {
   PreviewFile,
@@ -135,7 +133,8 @@ export function FilePreviewPanel({
         } else if (ext === "xlsx" || ext === "xls") {
           const buffer = await fetchFileArrayBuffer(file.url);
           if (isCancelled) return;
-          const parsed = parseExcelWorkbook(buffer);
+          const parsed = await parseExcelWorkbook(buffer);
+          if (isCancelled) return;
           setExcelData(parsed);
           if (parsed.sheetNames.length > 0) {
             setActiveSheet(parsed.sheetNames[0]);
@@ -144,14 +143,21 @@ export function FilePreviewPanel({
           const buffer = await fetchFileArrayBuffer(file.url);
           if (isCancelled) return;
           const { html } = await parseDocxToHtml(buffer);
+          if (isCancelled) return;
           setDocxHtml(html);
         } else {
-          // Unsupported direct preview
-          setError("Định dạng file không hỗ trợ xem trước trực tiếp. Bạn có thể tải file về để xem.");
+          setError(
+            isEn
+              ? "Direct preview is not supported for this file format. You can download it instead."
+              : "Định dạng file không hỗ trợ xem trước trực tiếp. Bạn có thể tải file về để xem.",
+          );
         }
       } catch (err) {
         if (isCancelled) return;
-        setError((err as Error).message || "Không thể tải nội dung file.");
+        setError(
+          (err as Error).message ||
+            (isEn ? "Unable to load file content." : "Không thể tải nội dung file."),
+        );
       } finally {
         if (!isCancelled) {
           setLoading(false);
@@ -164,16 +170,22 @@ export function FilePreviewPanel({
     return () => {
       isCancelled = true;
     };
-  }, [file]);
+  }, [file, isEn]);
 
   const handleDownload = async () => {
     if (!file || downloading) return;
     try {
       setDownloading(true);
       await downloadFileWithAuth(file.url, file.name);
-      toast.success(`Đã bắt đầu tải xuống ${file.name}`);
+      toast.success(
+        isEn ? `Started downloading ${file.name}` : `Đã bắt đầu tải xuống ${file.name}`,
+      );
     } catch (err) {
-      toast.error(`Không thể tải xuống: ${(err as Error).message}`);
+      toast.error(
+        isEn
+          ? `Download failed: ${(err as Error).message}`
+          : `Không thể tải xuống: ${(err as Error).message}`,
+      );
     } finally {
       setDownloading(false);
     }

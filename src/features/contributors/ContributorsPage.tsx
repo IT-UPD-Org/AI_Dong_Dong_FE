@@ -38,44 +38,27 @@ export function ContributorsPage() {
             aria-label={t("contributorsStatsAria")}
             className="grid grid-cols-1 gap-2.5 xs:grid-cols-3 sm:gap-3 lg:min-w-[26rem] lg:shrink-0"
           >
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface/65 px-4 py-3 transition-colors xs:flex-col xs:items-start xs:justify-between xs:gap-1.5 sm:px-4 sm:py-3.5">
-              <dt className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <Award size={14} className="shrink-0 text-brand-text" aria-hidden="true" />
-                <span className="leading-snug">{t("contributorsStatTotal")}</span>
-              </dt>
-              <dd
-                data-testid="stat-total-contributors"
-                className="text-xl font-bold tracking-tight text-foreground font-mono sm:text-2xl"
+            {[
+              { testId: "stat-total-contributors", label: t("contributorsStatTotal"), value: totalContributors, Icon: Award },
+              { testId: "stat-main-dev", label: t("contributorsStatMainDev"), value: mainDev.length, Icon: Code2 },
+              { testId: "stat-community-contributors", label: t("contributorsStatCommunity"), value: otherContributors.length, Icon: Users },
+            ].map(({ testId, label, value, Icon }) => (
+              <div
+                key={testId}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface/65 px-4 py-3 transition-colors xs:flex-col xs:items-start xs:justify-between xs:gap-1.5 sm:px-4 sm:py-3.5"
               >
-                {totalContributors}
-              </dd>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface/65 px-4 py-3 transition-colors xs:flex-col xs:items-start xs:justify-between xs:gap-1.5 sm:px-4 sm:py-3.5">
-              <dt className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <Code2 size={14} className="shrink-0 text-brand-text" aria-hidden="true" />
-                <span className="leading-snug">{t("contributorsStatMainDev")}</span>
-              </dt>
-              <dd
-                data-testid="stat-main-dev"
-                className="text-xl font-bold tracking-tight text-foreground font-mono sm:text-2xl"
-              >
-                {mainDev.length}
-              </dd>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface/65 px-4 py-3 transition-colors xs:flex-col xs:items-start xs:justify-between xs:gap-1.5 sm:px-4 sm:py-3.5">
-              <dt className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <Users size={14} className="shrink-0 text-brand-text" aria-hidden="true" />
-                <span className="leading-snug">{t("contributorsStatCommunity")}</span>
-              </dt>
-              <dd
-                data-testid="stat-community-contributors"
-                className="text-xl font-bold tracking-tight text-foreground font-mono sm:text-2xl"
-              >
-                {otherContributors.length}
-              </dd>
-            </div>
+                <dt className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Icon size={14} className="shrink-0 text-brand-text" aria-hidden="true" />
+                  <span className="leading-snug">{label}</span>
+                </dt>
+                <dd
+                  data-testid={testId}
+                  className="text-xl font-bold tracking-tight text-foreground font-mono sm:text-2xl"
+                >
+                  {value}
+                </dd>
+              </div>
+            ))}
           </dl>
         </div>
       </header>
