@@ -46,7 +46,7 @@ const renderPublic = () => render(
 describe("redesigned landing", () => {
   it("shows the local mascot stage and real guest/account CTA destinations", () => {
     const view = render(<MemoryRouter><HeroIntro /></MemoryRouter>);
-    expect(screen.getByRole("heading", { level: 1, name: "UPD AI" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "UAI" })).toBeInTheDocument();
     expect(screen.getByAltText(/Đông Đông, linh vật/)).toHaveAttribute("src", "/assets/mascot/dongdong-front.png");
     expect(screen.getByRole("link", { name: "Thử Ngay" })).toHaveAttribute("href", "/login");
     expect(screen.getByRole("link", { name: "Cấp phép tài khoản" })).toHaveAttribute("href", "/approve");
@@ -108,7 +108,7 @@ describe("redesigned landing", () => {
     await user.click(screen.getByRole("button", { name: /English/ }));
     expect(screen.getByRole("link", { name: "Try it now" })).toHaveAttribute("href", "/login");
     expect(screen.getByText("The AI assistant for Phuong Dong University")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Discover UPD AI" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Discover UAI" })).toBeInTheDocument();
     expect(screen.getAllByText(/Natural, accurate responses/)).toHaveLength(2);
     expect(screen.getByText("Knowledge connects.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Request more storage" })).toHaveAttribute("href", "/approve?type=storage_increase");
@@ -119,7 +119,7 @@ describe("redesigned landing", () => {
     expect(screen.getByRole("link", { name: "Yêu cầu tăng dung lượng" })).toHaveAttribute("href", "/approve?type=storage_increase");
     expect(screen.getByRole("link", { name: "Báo lỗi hệ thống" })).toHaveAttribute("href", "/approve?type=bug_report");
     expect(screen.getByRole("link", { name: "Kho tri thức số" })).toHaveAttribute("href", "/#knowledge");
-    expect(screen.getByAltText("Trường Đại học Phương Đông")).toHaveAttribute("src", "/assets/brand/upd-logo-3d-light.png");
+    expect(screen.getByAltText("Logo CLB IT UPD")).toHaveAttribute("src", "/assets/brand/clb-it-upd-logo.png");
   });
 
   it("keeps the real introduction video accessible without IntersectionObserver", () => {
@@ -127,9 +127,9 @@ describe("redesigned landing", () => {
     // Simulate browsers that do not expose the observer API at all.
     Reflect.deleteProperty(window, "IntersectionObserver");
     render(<ProductDemoVideo />);
-    const video = screen.getByLabelText("Video giới thiệu UPD AI");
+    const video = screen.getByLabelText("Video giới thiệu UAI");
     expect(video).toHaveAttribute("controls");
     expect(video.querySelector("source")).toHaveAttribute("src", "/assets/video/present_video.mp4");
-    expect(screen.getByRole("heading", { name: "Khám phá UPD AI" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Khám phá UAI" })).toBeInTheDocument();
   });
 });

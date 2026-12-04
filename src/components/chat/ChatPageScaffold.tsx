@@ -27,7 +27,7 @@ export const ChatPageScaffold = memo(function ChatPageScaffold() {
             <div className="flex items-center gap-2">
               <BrandLogo compact className="[&_img]:size-6" />
               <span className="font-display text-[25px] font-normal leading-none text-foreground">
-                UPD AI
+                UAI
               </span>
             </div>
           </div>
@@ -46,7 +46,7 @@ export const ChatPageScaffold = memo(function ChatPageScaffold() {
           <div className="flex items-center gap-2.5">
             <BrandLogo className="shrink-0 [&_img]:size-7" />
             <span className="font-display text-[26px] font-normal leading-none tracking-tight text-foreground">
-              UPD AI
+              UAI
             </span>
           </div>
         </div>

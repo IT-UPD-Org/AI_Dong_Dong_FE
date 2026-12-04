@@ -134,6 +134,8 @@
 .upd-landing-footer__university-label { margin-top: 28px; font-size: 10px; line-height: 16px; text-transform: uppercase; color: var(--footer-muted); }
 .upd-landing-footer__university { display: inline-block; max-width: 100%; margin-top: 12px; padding-block: 4px; }
 .upd-landing-footer__university img { display: block; width: 200px; max-width: 100%; height: auto; }
+.upd-landing-footer__club { display: inline-flex; align-items: center; gap: 12px; max-width: 100%; margin-top: 12px; padding-block: 4px; border-radius: 12px; }
+.upd-landing-footer__club-name { font-family: var(--display-font, 'Roslindale Cyrillic', Georgia, serif); font-size: 20px; line-height: 1.2; font-weight: 400; color: var(--footer-foreground); }
 .upd-landing-footer .mono { font-family: inherit; letter-spacing: 0; }
 
 @media (min-width: 640px) {

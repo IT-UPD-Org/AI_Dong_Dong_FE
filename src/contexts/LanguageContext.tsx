@@ -119,7 +119,7 @@ const translations: Record<Language, Translations> = {
     closeMenu: "Đóng menu",
 
     // Contributors Page
-    contributorsEyebrow: "UPD AI · Đại học Phương Đông",
+    contributorsEyebrow: "UAI · University Artificial Intelligence",
     contributorsTitle: "Cộng đồng & Người đóng góp",
     contributorsSubtitle:
       "Mỗi đóng góp đều góp phần xây dựng hệ sinh thái AI của Đại học Phương Đông.",
@@ -130,7 +130,7 @@ const translations: Record<Language, Translations> = {
     contributorsMainDevEyebrow: "Đội ngũ nòng cốt",
     contributorsMainDevTitle: "Đội ngũ phát triển chính",
     contributorsMainDevDesc:
-      "Những người trực tiếp xây dựng và vận hành UPD AI.",
+      "Những người trực tiếp xây dựng và vận hành UAI.",
     contributorsMainDevEmpty:
       "Chưa có thành viên nào trong đội ngũ phát triển chính.",
     contributorsMemberSingular: "thành viên",
@@ -138,7 +138,7 @@ const translations: Record<Language, Translations> = {
     contributorsCommunityEyebrow: "Bảng vinh danh cộng đồng",
     contributorsCommunityTitle: "Cộng đồng đóng góp",
     contributorsCommunityDesc:
-      "Giảng viên, sinh viên và những người đồng hành giúp UPD AI ngày càng hoàn thiện.",
+      "Giảng viên, sinh viên và những người đồng hành giúp UAI ngày càng hoàn thiện.",
     contributorsCommunitySingular: "người đóng góp",
     contributorsCommunityPlural: "người đóng góp",
     contributorsSearchPlaceholder: "Tìm người đóng góp theo tên...",
@@ -264,23 +264,23 @@ const translations: Record<Language, Translations> = {
     closeMenu: "Close menu",
 
     // Contributors Page
-    contributorsEyebrow: "UPD AI · Phuong Dong University",
+    contributorsEyebrow: "UAI · University Artificial Intelligence",
     contributorsTitle: "Community & Contributors",
-    contributorsSubtitle: "Every contribution makes UPD AI better.",
+    contributorsSubtitle: "Every contribution makes UAI better.",
     contributorsStatsAria: "Contributor statistics",
     contributorsStatTotal: "Total Contributors",
     contributorsStatMainDev: "Main Development Team",
     contributorsStatCommunity: "Community Contributors",
     contributorsMainDevEyebrow: "Core Team",
     contributorsMainDevTitle: "Main Development Team",
-    contributorsMainDevDesc: "The people building and maintaining UPD AI.",
+    contributorsMainDevDesc: "The people building and maintaining UAI.",
     contributorsMainDevEmpty: "No core development team members listed yet.",
     contributorsMemberSingular: "member",
     contributorsMemberPlural: "members",
     contributorsCommunityEyebrow: "Community Leaderboard",
     contributorsCommunityTitle: "Community Contributors",
     contributorsCommunityDesc:
-      "Lecturers, students, and everyone helping UPD AI grow.",
+      "Lecturers, students, and everyone helping UAI grow.",
     contributorsCommunitySingular: "contributor",
     contributorsCommunityPlural: "contributors",
     contributorsSearchPlaceholder: "Search contributors by name...",

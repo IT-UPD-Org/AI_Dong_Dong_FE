@@ -394,11 +394,11 @@ export function AppShell() {
             ) : (
               <NavLink
                 to="/"
-                aria-label="UPD AI"
+                aria-label="UAI"
                 className="flex min-w-0 items-center gap-2 text-foreground"
               >
                 <BrandLogo compact className="[&_img]:size-6" />
-                <span className="font-display text-[25px] font-normal leading-none">UPD AI</span>
+                <span className="font-display text-[25px] font-normal leading-none">UAI</span>
               </NavLink>
             )}
           </div>
@@ -444,13 +444,13 @@ export function AppShell() {
           <NavLink
             to="/"
             onClick={() => setMobileDrawerOpen(false)}
-            title="UPD AI"
-            aria-label="UPD AI"
+            title="UAI"
+            aria-label="UAI"
             className="flex min-w-0 shrink-0 items-center gap-2.5 text-foreground"
           >
             <BrandLogo compact className="[&_img]:size-7" />
             <span className={`pt-0.5 font-display text-[26px] font-normal leading-tight ${sidebarCollapsed ? "md:hidden" : ""}`}>
-              UPD AI
+              UAI
             </span>
           </NavLink>
 

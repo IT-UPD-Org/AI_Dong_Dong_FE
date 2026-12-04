@@ -33,8 +33,8 @@ export function LandingPage() {
     <main className="upd-landing">
       <HeroIntro />
       <ProductDemoVideo />
-      <section className="upd-features" aria-label={text("Khả năng của UPD AI")}>
-        <p className="upd-landing-kicker">{text("UAI-01 · UPD AI sẽ làm được những gì")}</p>
+      <section className="upd-features" aria-label={text("Khả năng của UAI")}>
+        <p className="upd-landing-kicker">{text("UAI-01 · UAI sẽ làm được những gì")}</p>
         <div className="upd-features__list">
           <section id="ai-assistant" className="upd-feature" aria-labelledby="upd-assistant-title">
             <div className="upd-feature__heading">

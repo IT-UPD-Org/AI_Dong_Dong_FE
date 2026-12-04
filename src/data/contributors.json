@@ -6,7 +6,7 @@
       "avatar": "",
       "role": "manager",
       "specialty": "Project Management & Product Direction",
-      "description": "Quản lý dự án, điều phối các thành viên và định hướng phát triển hệ sinh thái UPD AI.",
+      "description": "Quản lý dự án, điều phối các thành viên và định hướng phát triển hệ sinh thái UAI.",
       "department": "Ngành Công nghệ Thông tin - Giảng viên",
       "badges": ["Core Team", "Project Lead"],
       "order": 1
@@ -17,7 +17,7 @@
       "avatar": "/assets/images/dev-avt/BE1dev.jpg",
       "role": "developer",
       "specialty": "Frontend & UI Architecture",
-      "description": "Thiết kế và phát triển giao diện người dùng hiện đại, trực quan cho nền tảng UPD AI.",
+      "description": "Thiết kế và phát triển giao diện người dùng hiện đại, trực quan cho nền tảng UAI.",
       "department": "Ngành Công nghệ Thông tin - Sinh viên",
       "badges": ["Core Team", "Frontend"],
       "order": 2
@@ -61,7 +61,7 @@
       "avatar": "/assets/images/dev-avt/FE1dev.jpg",
       "role": "developer",
       "specialty": "Frontend & UI Architecture",
-      "description": "Thiết kế và phát triển giao diện người dùng hiện đại, trực quan cho nền tảng UPD AI.",
+      "description": "Thiết kế và phát triển giao diện người dùng hiện đại, trực quan cho nền tảng UAI.",
       "department": "Ngành Công nghệ Thông tin - Sinh viên",
       "badges": ["Core Team", "Frontend"],
       "order": 5
@@ -107,7 +107,7 @@
       "avatar": "",
       "role": "designer",
       "specialty": "Interface & Experience Design",
-      "description": "Đóng góp thiết kế giao diện, trải nghiệm người dùng và ngôn ngữ thị giác cho UPD AI.",
+      "description": "Đóng góp thiết kế giao diện, trải nghiệm người dùng và ngôn ngữ thị giác cho UAI.",
       "department": "Thiết kế & Truyền thông",
       "badges": ["UI/UX"],
       "order": 3
@@ -118,7 +118,7 @@
       "avatar": "",
       "role": "datalistor",
       "specialty": "University Knowledge Curation",
-      "description": "Biên tập và chuẩn hóa tài liệu học vụ, thư viện phục vụ kho tri thức UPD AI.",
+      "description": "Biên tập và chuẩn hóa tài liệu học vụ, thư viện phục vụ kho tri thức UAI.",
       "department": "Thư viện Đại học Phương Đông",
       "badges": ["Knowledge Curator"],
       "order": 4
@@ -129,7 +129,7 @@
       "avatar": "",
       "role": "supporter",
       "specialty": "Document Pipeline & Testing",
-      "description": "Hỗ trợ kiểm thử tài liệu, phản hồi chất lượng và đồng hành cùng hệ sinh thái UPD AI.",
+      "description": "Hỗ trợ kiểm thử tài liệu, phản hồi chất lượng và đồng hành cùng hệ sinh thái UAI.",
       "department": "Cộng đồng Sinh viên UPD",
       "badges": ["Early Tester"],
       "order": 5

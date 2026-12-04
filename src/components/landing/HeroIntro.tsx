@@ -13,7 +13,7 @@ export function HeroIntro() {
     <section className="upd-hero" aria-labelledby="upd-hero-title">
       <div className="upd-hero__inner">
         <div className="upd-hero__stage">
-          <h1 id="upd-hero-title" className="upd-hero__name">UPD AI</h1>
+          <h1 id="upd-hero-title" className="upd-hero__name">UAI</h1>
           <div className="upd-hero__figure">
             <picture>
               <source srcSet="/assets/mascot/dongdong-front.webp" type="image/webp" />
@@ -38,7 +38,7 @@ export function HeroIntro() {
           </div>
           <div>
             <p className="upd-hero__description">
-              {text("UPD AI là một nền tảng trí tuệ nhân tạo được thiết kế để hỗ trợ sinh viên và giảng viên trong việc tìm kiếm thông tin, giải đáp thắc mắc và nâng cao trải nghiệm học tập tại Đại học Phương Đông.")}
+              {text("UAI (University Artificial Intelligence) là một nền tảng trí tuệ nhân tạo được thiết kế để hỗ trợ sinh viên và giảng viên trong việc tìm kiếm thông tin, giải đáp thắc mắc và nâng cao trải nghiệm học tập tại Đại học Phương Đông.")}
             </p>
             <div className="upd-hero__actions">
               <Link to={isAuthenticated ? "/chat" : "/login"} className="upd-landing-button upd-landing-button--primary">

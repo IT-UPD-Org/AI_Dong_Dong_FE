@@ -82,10 +82,10 @@ export function PublicLayout() {
         className={`upd-public-header safe-top ${mobileMenuOpen ? "z-40" : "z-30"}`}
       >
         <div className="upd-public-header__row">
-          <Link to="/" className="upd-public-header__brand" aria-label={text("UPD AI — Trang chủ")}>
+          <Link to="/" className="upd-public-header__brand" aria-label={text("UAI — Trang chủ")}>
             <BrandLogo className="upd-public-header__full-logo" />
             <img className="upd-public-header__mark" src="/assets/brand/upd-mark-3d.png" width={32} height={32} alt="" />
-            <span className="upd-public-header__name">UPD AI</span>
+            <span className="upd-public-header__name">UAI</span>
           </Link>
 
           {/* Desktop Navigation */}

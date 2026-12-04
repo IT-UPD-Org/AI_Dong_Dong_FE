@@ -17,7 +17,7 @@ export function getRoleLabel(role: ContributorRole): string {
 }
 
 /**
- * Theme-safe role badge classes aligned with UPD AI's Color of Jade tokens
+ * Theme-safe role badge classes aligned with UAI's Color of Jade tokens
  * (Moonlit Cream light mode & Black Jade dark mode).
  */
 export const ROLE_BADGE_STYLES: Record<ContributorRole, string> = {

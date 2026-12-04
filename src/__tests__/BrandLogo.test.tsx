@@ -7,7 +7,7 @@ const BASE = '/assets/brand/';
 describe('UPD brand resources', () => {
   it('exposes one accessible name and local theme variants', () => {
     const { container } = render(<BrandLogo />);
-    expect(screen.getByRole('img', { name: 'UPD AI' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'UAI' })).toBeInTheDocument();
     const images = container.querySelectorAll('img');
     expect(images).toHaveLength(2);
     expect(images[0]).toHaveAttribute('src', `${BASE}upd-logo-3d.png`);

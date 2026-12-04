@@ -12,7 +12,7 @@ export function BrandLogo({ className = "", compact = false, onDark = false }: B
   const imageClass = compact ? "size-8 object-contain" : "h-auto w-[184px] max-w-full object-contain";
 
   return (
-    <span role="img" aria-label="UPD AI" className={`inline-flex shrink-0 items-center ${className}`}>
+    <span role="img" aria-label="UAI" className={`inline-flex shrink-0 items-center ${className}`}>
       {onDark ? (
         <img src={`/assets/brand/${dark}`} alt="" className={imageClass} />
       ) : (

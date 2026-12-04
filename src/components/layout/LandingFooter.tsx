@@ -112,7 +112,7 @@ export function LandingFooter() {
               </h2>
 
               <p className="mt-5 sm:mt-6 max-w-xl text-sm leading-7 text-footer-muted md:text-base">
-                {text("UPD AI — trợ lý trí tuệ nhân tạo đồng hành cùng cộng đồng Đại học Phương Đông trong học tập, nghiên cứu và công việc hằng ngày.")}
+                {text("UAI (University Artificial Intelligence) — trợ lý trí tuệ nhân tạo đồng hành cùng cộng đồng Đại học Phương Đông trong học tập, nghiên cứu và công việc hằng ngày.")}
               </p>
             </div>
 
@@ -150,21 +150,34 @@ export function LandingFooter() {
 
               <div className="min-w-0">
                 <p className="upd-landing-footer__brand-name">
-                  UPD AI
+                  UAI
                 </p>
                 <p className="mono mt-0.5 text-[10px] uppercase tracking-[.15em] text-footer-muted">
-                  UAI-01 · UPD
+                  University Artificial Intelligence
                 </p>
               </div>
             </Link>
 
             <p className="mt-4 sm:mt-5 max-w-xs text-xs leading-6 text-footer-muted">
-              {text("Sản phẩm GenAI thử nghiệm phục vụ hoạt động đào tạo và nghiên cứu của Trường Đại học Phương Đông.")}
+              {text("Một sản phẩm của CLB IT UPD — phục vụ hoạt động đào tạo và nghiên cứu tại Trường Đại học Phương Đông.")}
             </p>
 
             <p className="upd-landing-footer__university-label">{text("Một sản phẩm của")}</p>
-            <a href="https://phuongdong.edu.vn" target="_blank" rel="noreferrer noopener" className="upd-landing-footer__university">
-              <img src="/assets/brand/upd-logo-3d-light.png" alt={text("Trường Đại học Phương Đông")} width={200} height={48} loading="lazy" />
+            <a href="https://www.itupd.io.vn" target="_blank" rel="noreferrer noopener" className="upd-landing-footer__club">
+              <img
+                src="/assets/brand/clb-it-upd-logo.png"
+                alt={text("Logo CLB IT UPD")}
+                width={48}
+                height={48}
+                loading="lazy"
+                className="size-12 shrink-0 rounded-xl object-cover"
+              />
+              <div className="min-w-0">
+                <p className="upd-landing-footer__club-name">CLB IT UPD</p>
+                <p className="text-[11px] leading-4 text-footer-muted">
+                  {text("Trường Đại học Phương Đông")}
+                </p>
+              </div>
             </a>
 
             <div className="mt-5 sm:mt-6 flex flex-wrap gap-2 text-xs">
@@ -282,7 +295,7 @@ export function LandingFooter() {
 
         {/* Bottom bar */}
         <div className="flex flex-col gap-3 border-t border-footer-border pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-xs text-footer-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} UPD AI · {text("Trường Đại học Phương Đông")}</p>
+          <p>© {new Date().getFullYear()} UAI · CLB IT UPD</p>
 
           <div className="flex items-center gap-2">
             <span className="size-1.5 shrink-0 rounded-full bg-brand-bright" />
