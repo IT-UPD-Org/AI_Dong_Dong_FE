@@ -76,12 +76,23 @@
       "department": "Ngành Công nghệ Thông tin - Sinh viên",
       "badges": ["Core Team", "Database"],
       "order": 6
+    },
+    {
+      "id": "dev-008",
+      "name": "Nguyễn Hà My",
+      "avatar": "/assets/images/dev-avt/DB2dev.jpg",
+      "role": "Media Staff",
+      "specialty": "Media & Knowledge Base",
+      "description": "Phụ trách truyền thông, quản lý cơ sở dữ liệu và chuẩn hóa tri thức của dự án.",
+      "department": "Ngành Công nghệ Thông tin - Sinh viên",
+      "badges": ["Core Team", "Media"],
+      "order": 7
     }
   ],
   "other_contributors": [
     {
       "id": "con-001",
-      "name": "Minh Anh",
+      "name": "Test person 1",
       "avatar": "",
       "role": "visioner",
       "specialty": "Product Direction",
@@ -92,7 +103,7 @@
     },
     {
       "id": "con-002",
-      "name": "Tuấn Nguyễn",
+      "name": "Test person 2",
       "avatar": "",
       "role": "idealer",
       "specialty": "AI Research & Retrieval",
@@ -103,7 +114,7 @@
     },
     {
       "id": "con-003",
-      "name": "Linh Phạm",
+      "name": "Test person 3",
       "avatar": "",
       "role": "designer",
       "specialty": "Interface & Experience Design",
@@ -114,7 +125,7 @@
     },
     {
       "id": "con-004",
-      "name": "Hà My",
+      "name": "Test person 4",
       "avatar": "",
       "role": "datalistor",
       "specialty": "University Knowledge Curation",
@@ -125,7 +136,7 @@
     },
     {
       "id": "con-005",
-      "name": "Duy Trần",
+      "name": "Test person 5",
       "avatar": "",
       "role": "supporter",
       "specialty": "Document Pipeline & Testing",
