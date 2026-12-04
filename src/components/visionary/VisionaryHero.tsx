@@ -1,10 +1,7 @@
-import { ArrowRight, Compass, Layers } from "lucide-react";
+import { Compass } from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
-import {
-  AI_EVOLUTION_STAGES,
-  VISIONARY_HERO_CONTENT,
-  pickText,
-} from "../../data/visionaryData";
+import { VISIONARY_HERO_CONTENT, pickText } from "../../data/visionaryData";
+import { AICoreScene } from "./3d/AICoreScene";
 
 export function VisionaryHero() {
   const { language } = useLanguage();
@@ -12,12 +9,12 @@ export function VisionaryHero() {
   return (
     <section
       aria-labelledby="visionary-hero-title"
-      className="relative overflow-hidden rounded-2xl border border-footer-border bg-footer px-6 py-10 text-footer-foreground sm:px-10 sm:py-14 lg:px-14 lg:py-16"
+      className="relative overflow-hidden rounded-2xl border border-footer-border bg-footer px-6 py-8 text-footer-foreground sm:px-10 sm:py-12 lg:px-12"
     >
-      {/* Subtle architectural hairline grid */}
+      {/* Subtle monochrome engineering grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        className="pointer-events-none absolute inset-0 opacity-[0.045]"
         style={{
           backgroundImage:
             "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
@@ -25,95 +22,49 @@ export function VisionaryHero() {
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-5xl">
-        {/* Eyebrow & Identity */}
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-2 rounded-full border border-footer-brand/30 bg-footer-brand/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-footer-brand">
-            <Compass size={13} aria-hidden="true" />
-            {pickText(VISIONARY_HERO_CONTENT.eyebrow, language)}
-          </span>
-          <span className="text-xs font-medium tracking-wide text-footer-muted">
-            {VISIONARY_HERO_CONTENT.identity}
-          </span>
-        </div>
-
-        {/* Main Headline */}
-        <h1
-          id="visionary-hero-title"
-          className="mt-6 font-display text-4xl font-normal leading-[1.04] tracking-tight text-footer-foreground sm:text-5xl lg:text-6xl"
-        >
-          {VISIONARY_HERO_CONTENT.headline}
-        </h1>
-
-        {/* Subheadline */}
-        <p className="mt-3 text-lg font-medium text-footer-brand sm:text-2xl">
-          {VISIONARY_HERO_CONTENT.subheadline}
-        </p>
-
-        {/* Vietnamese / localized tagline */}
-        <p className="mt-4 max-w-3xl text-base leading-relaxed text-footer-foreground/90 sm:text-lg">
-          {pickText(VISIONARY_HERO_CONTENT.vietnameseTagline, language)}
-        </p>
-
-        {/* Supporting text */}
-        <p className="mt-3 max-w-3xl text-sm leading-7 text-footer-muted sm:text-[15px]">
-          {pickText(VISIONARY_HERO_CONTENT.supportingText, language)}
-        </p>
-
-        {/* Subtle visual representation of AI Evolution */}
-        <div
-          aria-label={
-            language === "en"
-              ? "UAI capability evolution overview"
-              : "Tổng quan tiến hóa năng lực UAI"
-          }
-          className="mt-10 rounded-xl border border-footer-border bg-footer-foreground/[0.03] p-4 sm:p-5"
-        >
-          <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-footer-muted">
-            <Layers size={13} aria-hidden="true" className="text-footer-brand" />
-            <span>
-              {language === "en"
-                ? "Capability Trajectory"
-                : "Lộ trình tiến hóa năng lực"}
+      <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-footer-border bg-footer-foreground/[0.04] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-footer-foreground/90">
+              <Compass size={12} aria-hidden="true" className="text-footer-brand" />
+              {pickText(VISIONARY_HERO_CONTENT.eyebrow, language)}
+            </span>
+            <span className="text-[11px] tracking-wide text-footer-muted">
+              {VISIONARY_HERO_CONTENT.identity}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-            {AI_EVOLUTION_STAGES.map((stage, idx) => (
-              <div key={stage.id} className="flex items-center gap-2.5">
-                <div
-                  className={`flex flex-1 flex-col rounded-lg border px-3.5 py-2.5 transition-colors ${
-                    stage.isCurrentFoundation
-                      ? "border-footer-brand/50 bg-footer-brand/12"
-                      : "border-footer-border bg-footer/60"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-widest text-footer-muted">
-                      {stage.mappedVersions}
-                    </span>
-                    {stage.isCurrentFoundation && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-footer-brand">
-                        <span className="size-1.5 rounded-full bg-footer-brand" />
-                        {language === "en" ? "Current" : "Hiện tại"}
-                      </span>
-                    )}
-                  </div>
-                  <span className="mt-1 text-sm font-semibold text-footer-foreground">
-                    {stage.name}
-                  </span>
-                </div>
-                {idx < AI_EVOLUTION_STAGES.length - 1 && (
-                  <ArrowRight
-                    size={14}
-                    aria-hidden="true"
-                    className="hidden shrink-0 text-footer-muted/60 lg:block"
-                  />
-                )}
-              </div>
-            ))}
+          <h1
+            id="visionary-hero-title"
+            className="mt-5 font-display text-4xl font-normal leading-[1.03] tracking-tight text-footer-foreground sm:text-5xl lg:text-6xl"
+          >
+            {VISIONARY_HERO_CONTENT.headline}
+          </h1>
+
+          <p className="mt-3 text-lg font-medium text-footer-brand sm:text-xl">
+            {VISIONARY_HERO_CONTENT.subheadline}
+          </p>
+
+          <p className="mt-4 max-w-xl text-sm leading-7 text-footer-muted sm:text-[15px]">
+            {pickText(VISIONARY_HERO_CONTENT.tagline, language)}
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-footer-border pt-4 text-[11px] uppercase tracking-[0.14em] text-footer-muted">
+            <span className="inline-flex items-center gap-1.5 text-footer-foreground">
+              <span className="size-1.5 rounded-full bg-footer-brand" />
+              V1.0 · Current
+            </span>
+            <span>V1.5 – V2.0 · Planned</span>
+            <span>V2.5 – V3.0 · Vision</span>
           </div>
         </div>
+
+        {/* MODEL 01 — AI CORE */}
+        <AICoreScene
+          surfaceTone="dark"
+          caption="MODEL 01 · AI CORE — NEURAL INTELLIGENCE"
+          className="h-[260px] rounded-xl border border-footer-border/70 bg-footer-foreground/[0.02] sm:h-[300px] lg:h-[320px]"
+        />
       </div>
     </section>
   );
