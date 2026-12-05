@@ -20,6 +20,7 @@ const InfoPage = lazy(() => import("../pages/InfoPage").then((m) => ({ default: 
 const KnowledgePage = lazy(() => import("../pages/KnowledgePage").then((m) => ({ default: m.KnowledgePage })));
 const LandingPage = lazy(() => import("../pages/LandingPage").then((m) => ({ default: m.LandingPage })));
 const LoginPage = lazy(() => import("../pages/LoginPage").then((m) => ({ default: m.LoginPage })));
+const AdminLoginPage = lazy(() => import("../pages/AdminLoginPage").then((m) => ({ default: m.AdminLoginPage })));
 const MapPage = lazy(() => import("../pages/MapPage").then((m) => ({ default: m.MapPage })));
 const ProfilePage = lazy(() => import("../pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
 const ProjectTeamPage = lazy(() => import("../pages/ProjectTeamPage").then((m) => ({ default: m.ProjectTeamPage })));
@@ -86,6 +87,7 @@ export function AppRouter() {
         <Route element={<PublicRoute />}>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
         </Route>
       </Route>

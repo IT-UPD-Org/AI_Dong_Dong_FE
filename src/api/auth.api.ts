@@ -36,10 +36,10 @@ export const authApi = {
     return apiClient<AuthMethods>('/api/auth/methods');
   },
 
-  /** Email and password login, available only while Microsoft isn't configured. */
+  /** Email and password login for the /admin/login page; available when `/api/auth/methods` reports `password`. */
   passwordLogin(email: string, password: string): Promise<User> {
     return completeLogin(
-      apiClient<LoginResponse>('/api/auth/login', {
+      apiClient<LoginResponse>('/api/auth/admin/login', {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       }),

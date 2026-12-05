@@ -109,7 +109,7 @@ export function CreateAccountPage() {
     <main className="grid min-h-[calc(100dvh-var(--public-header-height)-env(safe-area-inset-top,0px)-1px)] place-items-center px-4 py-6 sm:px-6">
       <div className="w-full max-w-lg">
         <Link
-          to="/login"
+          to="/admin/login"
           className="mb-4 sm:mb-6 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft size={16} />
@@ -146,7 +146,7 @@ export function CreateAccountPage() {
             <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
             <span>
               Đã tạo tài khoản <strong>{created}</strong>.{" "}
-              <Link to="/login" className="underline font-semibold text-brand-text">
+              <Link to="/admin/login" className="underline font-semibold text-brand-text">
                 Đăng nhập
               </Link>
             </span>
