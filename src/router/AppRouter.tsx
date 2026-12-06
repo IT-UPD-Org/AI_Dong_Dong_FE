@@ -4,7 +4,8 @@ import { AppShell } from "../components/layout/AppShell";
 import { PublicLayout } from "../components/layout/PublicLayout";
 import { ProtectedRoute } from "../components/auth/ProtectedRoute";
 import { AdminRoute } from "../components/auth/AdminRoute";
-import { AdminPage } from "../pages/admin/AdminPage";
+import { AdminAcademicPage } from "../pages/admin/AdminAcademicPage";
+import { AcademicDashboardPage } from "../pages/AcademicDashboardPage";
 import { PublicRoute } from "../components/auth/PublicRoute";
 import { useAuth } from "../contexts/AuthContext";
 
