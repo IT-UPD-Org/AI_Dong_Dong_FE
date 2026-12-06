@@ -42,7 +42,9 @@ const SIDEBAR_COLLAPSED_KEY = "app_sidebar_collapsed";
 const MORE_NAV_PATHS = [
   "/map",
   "/chat/contributors",
+  "/academic",
   "/admin",
+  "/admin/academic",
   "/knowledge",
   "/chat/career-universe",
   "/visionary",
@@ -239,6 +241,8 @@ export function AppShell() {
     if (location.pathname === "/knowledge") return t("navKnowledge");
     if (location.pathname === "/chat/contributors") return t("navContributors");
     if (location.pathname === "/visionary") return t("navVisionary");
+    if (location.pathname === "/academic") return "Học vụ";
+    if (location.pathname.startsWith("/admin/academic")) return "Quản trị Học vụ";
     if (location.pathname.startsWith("/admin")) return t("navAdmin");
     if (location.pathname === "/profile") return t("profile");
     if (location.pathname === "/settings") return t("settings");
@@ -469,18 +473,45 @@ export function AppShell() {
                 </span>
               </NavLink>
 
-              {isAdmin && (
+              {user?.role !== "teacher" && (
                 <NavLink
-                  to="/admin"
-                  title={t("navAdmin")}
+                  to="/academic"
+                  title="Đánh giá học vụ"
                   onClick={() => setMobileDrawerOpen(false)}
                   className={sideNavClass}
                 >
-                  <ShieldCheckIcon size={17} className="shrink-0" />
+                  <BookOpenIcon size={17} className="shrink-0" />
                   <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
-                    {t("navAdmin")}
+                    Đánh giá học vụ
                   </span>
                 </NavLink>
+              )}
+
+              {isAdmin && (
+                <>
+                  <NavLink
+                    to="/admin"
+                    title={t("navAdmin")}
+                    onClick={() => setMobileDrawerOpen(false)}
+                    className={sideNavClass}
+                  >
+                    <ShieldCheckIcon size={17} className="shrink-0" />
+                    <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
+                      {t("navAdmin")}
+                    </span>
+                  </NavLink>
+                  <NavLink
+                    to="/admin/academic"
+                    title="Quản trị Học vụ"
+                    onClick={() => setMobileDrawerOpen(false)}
+                    className={sideNavClass}
+                  >
+                    <ShieldCheckIcon size={17} className="shrink-0" />
+                    <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
+                      Quản trị Học vụ
+                    </span>
+                  </NavLink>
+                </>
               )}
 
               <button

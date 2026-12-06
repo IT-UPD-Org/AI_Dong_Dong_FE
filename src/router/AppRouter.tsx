@@ -4,29 +4,82 @@ import { AppShell } from "../components/layout/AppShell";
 import { PublicLayout } from "../components/layout/PublicLayout";
 import { ProtectedRoute } from "../components/auth/ProtectedRoute";
 import { AdminRoute } from "../components/auth/AdminRoute";
+import { AdminPage } from "../pages/admin/AdminPage";
 import { PublicRoute } from "../components/auth/PublicRoute";
 import { useAuth } from "../contexts/AuthContext";
 
-const AdminPage = lazy(() => import("../pages/admin/AdminPage").then((m) => ({ default: m.AdminPage })));
-const ApprovePage = lazy(() => import("../pages/ApprovePage").then((m) => ({ default: m.ApprovePage })));
-const AuthVerifyPage = lazy(() => import("../pages/AuthVerifyPage").then((m) => ({ default: m.AuthVerifyPage })));
-const CareerUniversePage = lazy(() => import("../pages/CareerUniversePage").then((m) => ({ default: m.CareerUniversePage })));
-const ChatPage = lazy(() => import("../pages/ChatPage").then((m) => ({ default: m.ChatPage })));
-const ContributorsPage = lazy(() => import("../features/contributors/ContributorsPage").then((m) => ({ default: m.ContributorsPage })));
-const CreateAccountPage = lazy(() => import("../pages/CreateAccountPage").then((m) => ({ default: m.CreateAccountPage })));
-const DocumentsPage = lazy(() => import("../pages/DocumentsPage").then((m) => ({ default: m.DocumentsPage })));
-const HistoryPage = lazy(() => import("../pages/HistoryPage").then((m) => ({ default: m.HistoryPage })));
-const InfoPage = lazy(() => import("../pages/InfoPage").then((m) => ({ default: m.InfoPage })));
-const KnowledgePage = lazy(() => import("../pages/KnowledgePage").then((m) => ({ default: m.KnowledgePage })));
-const LandingPage = lazy(() => import("../pages/LandingPage").then((m) => ({ default: m.LandingPage })));
-const LoginPage = lazy(() => import("../pages/LoginPage").then((m) => ({ default: m.LoginPage })));
-const AdminLoginPage = lazy(() => import("../pages/AdminLoginPage").then((m) => ({ default: m.AdminLoginPage })));
-const MapPage = lazy(() => import("../pages/MapPage").then((m) => ({ default: m.MapPage })));
-const ProfilePage = lazy(() => import("../pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
-const ProjectTeamPage = lazy(() => import("../pages/ProjectTeamPage").then((m) => ({ default: m.ProjectTeamPage })));
-const RegisterPage = lazy(() => import("../pages/RegisterPage").then((m) => ({ default: m.RegisterPage })));
-const SettingsPage = lazy(() => import("../pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
-const VisionaryPage = lazy(() => import("../pages/VisionaryPage").then((m) => ({ default: m.VisionaryPage })));
+const AdminPage = lazy(() =>
+  import("../pages/admin/AdminPage").then((m) => ({ default: m.AdminPage })),
+);
+const ApprovePage = lazy(() =>
+  import("../pages/ApprovePage").then((m) => ({ default: m.ApprovePage })),
+);
+const AuthVerifyPage = lazy(() =>
+  import("../pages/AuthVerifyPage").then((m) => ({
+    default: m.AuthVerifyPage,
+  })),
+);
+const CareerUniversePage = lazy(() =>
+  import("../pages/CareerUniversePage").then((m) => ({
+    default: m.CareerUniversePage,
+  })),
+);
+const ChatPage = lazy(() =>
+  import("../pages/ChatPage").then((m) => ({ default: m.ChatPage })),
+);
+const ContributorsPage = lazy(() =>
+  import("../features/contributors/ContributorsPage").then((m) => ({
+    default: m.ContributorsPage,
+  })),
+);
+const CreateAccountPage = lazy(() =>
+  import("../pages/CreateAccountPage").then((m) => ({
+    default: m.CreateAccountPage,
+  })),
+);
+const DocumentsPage = lazy(() =>
+  import("../pages/DocumentsPage").then((m) => ({ default: m.DocumentsPage })),
+);
+const HistoryPage = lazy(() =>
+  import("../pages/HistoryPage").then((m) => ({ default: m.HistoryPage })),
+);
+const InfoPage = lazy(() =>
+  import("../pages/InfoPage").then((m) => ({ default: m.InfoPage })),
+);
+const KnowledgePage = lazy(() =>
+  import("../pages/KnowledgePage").then((m) => ({ default: m.KnowledgePage })),
+);
+const LandingPage = lazy(() =>
+  import("../pages/LandingPage").then((m) => ({ default: m.LandingPage })),
+);
+const LoginPage = lazy(() =>
+  import("../pages/LoginPage").then((m) => ({ default: m.LoginPage })),
+);
+const AdminLoginPage = lazy(() =>
+  import("../pages/AdminLoginPage").then((m) => ({
+    default: m.AdminLoginPage,
+  })),
+);
+const MapPage = lazy(() =>
+  import("../pages/MapPage").then((m) => ({ default: m.MapPage })),
+);
+const ProfilePage = lazy(() =>
+  import("../pages/ProfilePage").then((m) => ({ default: m.ProfilePage })),
+);
+const ProjectTeamPage = lazy(() =>
+  import("../pages/ProjectTeamPage").then((m) => ({
+    default: m.ProjectTeamPage,
+  })),
+);
+const RegisterPage = lazy(() =>
+  import("../pages/RegisterPage").then((m) => ({ default: m.RegisterPage })),
+);
+const SettingsPage = lazy(() =>
+  import("../pages/SettingsPage").then((m) => ({ default: m.SettingsPage })),
+);
+const VisionaryPage = lazy(() =>
+  import("../pages/VisionaryPage").then((m) => ({ default: m.VisionaryPage })),
+);
 
 function MapShellSwitch() {
   const { isAuthenticated } = useAuth();
@@ -113,10 +166,12 @@ export function AppRouter() {
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/knowledge" element={<KnowledgePage />} />
           <Route path="/documents" element={<DocumentsPage />} />
+          <Route path="/academic" element={<AcademicDashboardPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<AdminPage />} />
+            <Route path="/admin/academic" element={<AdminAcademicPage />} />
           </Route>
         </Route>
       </Route>
