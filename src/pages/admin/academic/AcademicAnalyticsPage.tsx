@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
   CheckCircle2,
@@ -20,6 +21,7 @@ import {
   type AdminStudentStatusRow,
   type NotificationType,
 } from "../../../api/academic.api";
+import { NotificationCenterTab } from "../../../components/reports/NotificationCenterTab";
 import { useAuth } from "../../../contexts/AuthContext";
 import { AcademicDashboardPage } from "../../AcademicDashboardPage";
 import { AcademicAnalyticsHeader } from "./AcademicAnalyticsHeader";
@@ -41,9 +43,37 @@ import {
 } from "./analyticsData";
 import type { AcademicAnalyticsTab, AnalyticsFilterState } from "./types";
 
+const VALID_TABS: readonly AcademicAnalyticsTab[] = [
+  "analytics",
+  "students",
+  "curriculum",
+  "evaluation",
+  "notifications",
+];
+
 export function AcademicAnalyticsPage() {
   const { isAdmin } = useAuth();
-  const [tab, setTab] = useState<AcademicAnalyticsTab>("analytics");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTabParam = searchParams.get("tab") as AcademicAnalyticsTab | null;
+  const [tab, setTabState] = useState<AcademicAnalyticsTab>(
+    initialTabParam && VALID_TABS.includes(initialTabParam) ? initialTabParam : "analytics",
+  );
+
+  const setTab = useCallback(
+    (next: AcademicAnalyticsTab) => {
+      setTabState(next);
+      setSearchParams(
+        (prev) => {
+          const updated = new URLSearchParams(prev);
+          if (next === "analytics") updated.delete("tab");
+          else updated.set("tab", next);
+          return updated;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -213,7 +243,9 @@ export function AcademicAnalyticsPage() {
         </div>
       )}
 
-      {tab === "evaluation" ? (
+      {tab === "notifications" ? (
+        <NotificationCenterTab />
+      ) : tab === "evaluation" ? (
         <div className="-mx-4 sm:-mx-6">
           <AcademicDashboardPage />
         </div>

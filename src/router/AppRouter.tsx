@@ -6,7 +6,6 @@ import { ProtectedRoute } from "../components/auth/ProtectedRoute";
 import { AdminRoute } from "../components/auth/AdminRoute";
 import { AdminAcademicPage } from "../pages/admin/AdminAcademicPage";
 import { AcademicDashboardPage } from "../pages/AcademicDashboardPage";
-import { ReportCenterPage } from "../pages/ReportCenterPage";
 import { PublicRoute } from "../components/auth/PublicRoute";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -183,7 +182,10 @@ export function AppRouter() {
           <Route path="/knowledge" element={<KnowledgePage />} />
           <Route path="/documents" element={<DocumentsPage />} />
           <Route path="/academic" element={<AcademicRouteEntry />} />
-          <Route path="/reports" element={<ReportCenterPage />} />
+          <Route
+            path="/reports"
+            element={<Navigate to="/admin/academic?tab=notifications" replace />}
+          />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route element={<AdminRoute />}>

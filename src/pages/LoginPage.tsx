@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowUpRight,
-  RefreshCw,
-} from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowUpRight, RefreshCw } from "lucide-react";
 import { loadAuthMethods, startMicrosoftLogin } from "../lib/microsoftAuth";
 import type { AuthMethods } from "../api/types";
 
 /** Placeholder while /api/auth/methods loads: the shape of the login form, pulsing. */
 function LoginFormSkeleton() {
   return (
-    <div className="mt-6 space-y-4 animate-pulse" role="status" aria-label="Đang tải phương thức đăng nhập">
+    <div
+      className="mt-6 space-y-4 animate-pulse"
+      role="status"
+      aria-label="Đang tải phương thức đăng nhập"
+    >
       <div className="h-12 w-full rounded-xl bg-muted" />
       <span className="sr-only">Đang tải phương thức đăng nhập...</span>
     </div>
@@ -24,7 +23,9 @@ export function LoginPage() {
 
   const stateFrom = (location.state as { from?: string } | null)?.from;
   const redirectTo: string =
-    typeof stateFrom === "string" && stateFrom.startsWith("/") ? stateFrom : "/chat";
+    typeof stateFrom === "string" && stateFrom.startsWith("/")
+      ? stateFrom
+      : "/chat";
 
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,7 +64,7 @@ export function LoginPage() {
       await startMicrosoftLogin(redirectTo);
     } catch (err) {
       setError(
-        (err as Error).message || "Không thể bắt đầu đăng nhập Microsoft."
+        (err as Error).message || "Không thể bắt đầu đăng nhập Microsoft.",
       );
       setIsSubmitting(false);
     }
@@ -101,7 +102,10 @@ export function LoginPage() {
             role="alert"
             className="mt-5 sm:mt-6 rounded-xl border border-rose-200 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/40 p-3 text-xs font-medium text-rose-700 dark:text-rose-300 flex items-start gap-2 animate-in fade-in duration-200"
           >
-            <AlertCircle size={16} className="shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+            <AlertCircle
+              size={16}
+              className="shrink-0 mt-0.5 text-rose-600 dark:text-rose-400"
+            />
             <span className="break-words">{error}</span>
           </div>
         )}
@@ -120,7 +124,12 @@ export function LoginPage() {
             {isSubmitting ? (
               <RefreshCw className="animate-spin" size={16} />
             ) : (
-              <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 21 21"
+                aria-hidden="true"
+              >
                 <rect x="1" y="1" width="9" height="9" fill="#f25022" />
                 <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
                 <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />

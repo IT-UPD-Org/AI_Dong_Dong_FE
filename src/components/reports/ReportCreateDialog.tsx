@@ -49,10 +49,6 @@ const CATEGORY_DEFAULT_FIELDS: Record<string, Array<{ key: string; label: string
     { key: "course_pass_rate", label: "Tỷ lệ đạt học phần (%)", placeholder: "vd: 88%" },
     { key: "cohort_focus", label: "Khóa / Lớp trọng tâm", placeholder: "vd: K2023 - CNTT" },
   ],
-  executive_summary: [
-    { key: "key_kpis", label: "KPI trọng yếu toàn trường", placeholder: "Tóm tắt chỉ số chính" },
-    { key: "critical_issues", label: "Vấn đề tồn đọng cần chỉ đạo", placeholder: "Mô tả ngắn gọn" },
-  ],
 };
 
 export function ReportCreateDialog({ category, defaultUnit, onClose, onCreated }: Props) {

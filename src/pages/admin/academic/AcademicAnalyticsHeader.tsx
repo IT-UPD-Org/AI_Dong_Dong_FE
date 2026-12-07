@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Bell,
   BookOpen,
   Download,
   GraduationCap,
@@ -22,6 +23,7 @@ const TABS: Array<{ id: AcademicAnalyticsTab; label: string; Icon: typeof BarCha
   { id: "students", label: "Sinh viên & Khuyến nghị", Icon: Users },
   { id: "curriculum", label: "Quản lý CTĐT", Icon: BookOpen },
   { id: "evaluation", label: "Đánh giá học vụ", Icon: GraduationCap },
+  { id: "notifications", label: "Thông báo", Icon: Bell },
 ];
 
 export function AcademicAnalyticsHeader({

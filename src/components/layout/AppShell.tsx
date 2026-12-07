@@ -511,21 +511,6 @@ export function AppShell() {
                   </span>
                 </NavLink>
               )}
-
-              {/* Trung tâm Báo cáo */}
-              {(user?.role === "teacher" || isAdmin) && (
-                <NavLink
-                  to="/reports"
-                  title="Trung tâm Báo cáo"
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className={sideNavClass}
-                >
-                  <FileTextIcon size={15} strokeWidth={1.75} className="shrink-0" />
-                  <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
-                    Trung tâm Báo cáo
-                  </span>
-                </NavLink>
-              )}
             </div>
           )}
         </nav>

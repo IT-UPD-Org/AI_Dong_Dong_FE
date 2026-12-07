@@ -1,4 +1,4 @@
-export type AcademicAnalyticsTab = "analytics" | "students" | "curriculum" | "evaluation";
+export type AcademicAnalyticsTab = "analytics" | "students" | "curriculum" | "evaluation" | "notifications";
 
 export type DataAvailabilityStatus = "ready" | "empty" | "unsupported";
 
