@@ -93,8 +93,8 @@ export function AcademicAnalyticsHeader({
       </div>
 
       {/* Unified view switcher */}
-      <div className="-mx-4 overflow-x-auto border-b border-border px-4 sm:mx-0 sm:px-0">
-        <div className="flex w-max min-w-full gap-1">
+      <div className="border-b border-border">
+        <div className="flex flex-wrap items-center gap-1">
           {TABS.map(({ id, label, Icon }) => (
             <button
               key={id}
