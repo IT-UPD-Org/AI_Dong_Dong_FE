@@ -146,7 +146,7 @@ describe("AppShell sidebar account menu", () => {
     expect(await screen.findByText("login screen")).toBeInTheDocument();
   });
 
-  describe("More navigation", () => {
+  describe("Sidebar navigation structure", () => {
     const openShell = (admin = false, initialEntries: string[] = ["/chat"]) => {
       mockAuth = { ...mockAuth, isAdmin: admin };
       renderShell(initialEntries);
@@ -155,41 +155,41 @@ describe("AppShell sidebar account menu", () => {
     // The unified sidebar serves the desktop rail and mobile top-bar drawer.
     const sidebar = () => within(screen.getByRole("complementary"));
 
-    it.each(["teacher", "admin"])("keeps knowledge browsing available to %s accounts", async (role) => {
+    it.each(["student", "teacher", "admin"])("removes Kho tri thức from the sidebar for %s accounts", async (role) => {
       mockAuth = { ...mockAuth, user: { ...student, role }, isAdmin: role === "admin" };
       renderShell();
       await userEvent.setup().click(sidebar().getByRole("button", { name: /Thêm\.\.\./ }));
-      expect(sidebar().getByRole("link", { name: /Kho tri thức/ })).toHaveAttribute("href", "/knowledge");
+      expect(sidebar().queryByRole("link", { name: /Kho tri thức/ })).not.toBeInTheDocument();
     });
 
-    it("expands the extra items (including Bản đồ trường) in the same list and hides the trigger while open", async () => {
+    it("shows only primary items and Thêm... by default, and toggles secondary items on click", async () => {
       const user = openShell();
+
+      expect(sidebar().getByRole("link", { name: /Lịch sử/ })).toHaveAttribute("href", "/history");
+      expect(sidebar().getByRole("link", { name: /Tài liệu/ })).toHaveAttribute("href", "/documents");
       expect(sidebar().queryByRole("link", { name: /Bản đồ trường/ })).not.toBeInTheDocument();
-      expect(sidebar().queryByRole("link", { name: /Kho tri thức/ })).not.toBeInTheDocument();
+      expect(sidebar().queryByRole("link", { name: /Phân tích đào tạo/ })).not.toBeInTheDocument();
+      expect(sidebar().queryByRole("link", { name: /Quản trị/ })).not.toBeInTheDocument();
 
-      await user.click(sidebar().getByRole("button", { name: /Thêm\.\.\./ }));
+      const moreBtn = sidebar().getByRole("button", { name: /Thêm\.\.\./ });
+      expect(moreBtn).toHaveAttribute("aria-expanded", "false");
 
+      await user.click(moreBtn);
+      expect(moreBtn).toHaveAttribute("aria-expanded", "true");
       expect(sidebar().getByRole("link", { name: /Bản đồ trường/ })).toHaveAttribute("href", "/map");
-      expect(sidebar().queryByRole("link", { name: /Kho tri thức/ })).not.toBeInTheDocument();
       expect(sidebar().getByRole("link", { name: /Cây Nghề Nghiệp/ })).toHaveAttribute("href", "/chat/career-universe");
       expect(sidebar().getByRole("link", { name: /Người đóng góp/ })).toHaveAttribute("href", "/chat/contributors");
-      expect(sidebar().queryByRole("link", { name: /Quản trị/ })).not.toBeInTheDocument();
-      // The "More" trigger is gone; a small "Ẩn" sits at the end of the list instead.
-      expect(sidebar().queryByRole("button", { name: /Thêm\.\.\./ })).not.toBeInTheDocument();
-      expect(sidebar().getByRole("button", { name: "Ẩn" })).toBeInTheDocument();
-    });
+      expect(sidebar().getByRole("link", { name: /Định hướng phát triển/ })).toHaveAttribute("href", "/visionary");
+      expect(sidebar().getByRole("link", { name: /Phân tích đào tạo/ })).toHaveAttribute("href", "/academic");
+      expect(sidebar().queryByRole("link", { name: /Đánh giá học vụ/ })).not.toBeInTheDocument();
 
-    it("collapses again with the Ẩn button", async () => {
-      const user = openShell();
-      await user.click(sidebar().getByRole("button", { name: /Thêm\.\.\./ }));
-      await user.click(sidebar().getByRole("button", { name: "Ẩn" }));
-
+      // Clicking Thêm... again collapses the secondary items
+      await user.click(moreBtn);
+      expect(moreBtn).toHaveAttribute("aria-expanded", "false");
       expect(sidebar().queryByRole("link", { name: /Bản đồ trường/ })).not.toBeInTheDocument();
-      expect(sidebar().queryByRole("link", { name: /Kho tri thức/ })).not.toBeInTheDocument();
-      expect(sidebar().getByRole("button", { name: /Thêm\.\.\./ })).toBeInTheDocument();
     });
 
-    it("auto-expands Thêm... and highlights Bản đồ trường when visiting /map", async () => {
+    it("auto-expands Thêm... and highlights active secondary route when visiting /map or /chat/contributors", async () => {
       const user = openShell(false, ["/map"]);
 
       const mapLink = sidebar().getByRole("link", { name: /Bản đồ trường/ });
@@ -197,16 +197,21 @@ describe("AppShell sidebar account menu", () => {
       expect(mapLink).toHaveAttribute("aria-current", "page");
       expect(mapLink.className).toContain("bg-brand-soft");
 
-      // Folding Thêm... while on /map keeps the active highlight on the trigger button.
-      await user.click(sidebar().getByRole("button", { name: "Ẩn" }));
+      // Collapsing Thêm... while on /map keeps the subtle active highlight on the trigger
       const moreBtn = sidebar().getByRole("button", { name: /Thêm\.\.\./ });
+      await user.click(moreBtn);
       expect(moreBtn.className).toContain("bg-brand-soft");
     });
 
-    it("shows the Admin link only to admins", async () => {
+    it("keeps Administration separate and visible only to admins, and routes Phân tích đào tạo to /admin/academic", async () => {
       const user = openShell(true);
-      await user.click(sidebar().getByRole("button", { name: /Thêm\.\.\./ }));
+
+      // Admin section is visible independently even before expanding Thêm...
       expect(sidebar().getByRole("link", { name: /Quản trị/ })).toHaveAttribute("href", "/admin");
+      expect(sidebar().queryByRole("link", { name: /Quản trị Học vụ/ })).not.toBeInTheDocument();
+
+      await user.click(sidebar().getByRole("button", { name: /Thêm\.\.\./ }));
+      expect(sidebar().getByRole("link", { name: /Phân tích đào tạo/ })).toHaveAttribute("href", "/admin/academic");
     });
   });
 
@@ -252,22 +257,22 @@ describe("AppShell sidebar account menu", () => {
 
       const aside = screen.getByRole("complementary");
       const collapseBtn = within(aside).getByRole("button", { name: /Thu gọn thanh bên/i });
-      expect(aside.className).toContain("md:w-64");
+      expect(aside.className).toContain("md:w-60");
 
       await user.click(collapseBtn);
-      expect(aside.className).toContain("md:w-[4.5rem]");
+      expect(aside.className).toContain("md:w-[3.75rem]");
 
       const expandBtn = within(aside).getByRole("button", { name: /Mở rộng thanh bên/i });
       await user.click(expandBtn);
-      expect(aside.className).toContain("md:w-64");
+      expect(aside.className).toContain("md:w-60");
     });
 
-    it("applies generous safe-area-aware top padding above the brand header without zeroing safe-top", async () => {
+    it("applies compact safe-area-aware top padding above the brand header without zeroing safe-top", async () => {
       renderShell();
       const aside = await screen.findByRole("complementary");
       expect(aside.className).not.toContain("safe-top");
-      expect(aside.className).toContain("pt-[calc(env(safe-area-inset-top,0px)_+_1.5rem)]");
-      expect(aside.className).toContain("md:pt-7");
+      expect(aside.className).toContain("pt-[calc(env(safe-area-inset-top,0px)_+_1rem)]");
+      expect(aside.className).toContain("md:pt-4");
     });
 
     it("keeps Bản đồ trường accessible and active in the collapsed desktop rail on /map", async () => {
@@ -276,7 +281,7 @@ describe("AppShell sidebar account menu", () => {
         renderShell(["/map"]);
 
         const aside = await screen.findByRole("complementary");
-        expect(aside.className).toContain("md:w-[4.5rem]");
+        expect(aside.className).toContain("md:w-[3.75rem]");
         const mapLink = await within(aside).findByRole("link", { name: /Bản đồ trường/ });
         expect(mapLink).toHaveAttribute("href", "/map");
         expect(mapLink).toHaveAttribute("title", "Bản đồ trường");

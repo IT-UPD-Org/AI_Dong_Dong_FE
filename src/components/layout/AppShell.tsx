@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useMatch, useNavigate } from "react-router-dom";
 import {
-  BookOpen as BookOpenIcon,
+  BarChart3 as BarChart3Icon,
   ChevronDown as ChevronDownIcon,
   ChevronUp as ChevronUpIcon,
   Compass as CompassIcon,
@@ -39,15 +39,13 @@ import { useLanguage } from "../../contexts/LanguageContext";
 
 const SIDEBAR_COLLAPSED_KEY = "app_sidebar_collapsed";
 
-const MORE_NAV_PATHS = [
+const SECONDARY_NAV_PATHS = [
   "/map",
-  "/chat/contributors",
-  "/academic",
-  "/admin",
-  "/admin/academic",
-  "/knowledge",
   "/chat/career-universe",
+  "/chat/contributors",
   "/visionary",
+  "/academic",
+  "/admin/academic",
 ] as const;
 
 export function AppShell() {
@@ -56,7 +54,8 @@ export function AppShell() {
   // The shell sits above the routes, so it reads the chat ID from the path itself.
   const currentChatId = useMatch("/c/:id")?.params.id ?? null;
   const { user, isAdmin, logout } = useAuth();
-  const canManageKnowledge = user?.role === "teacher" || user?.role === "admin";
+  const canAccessAcademic = isAdmin || user?.role !== "teacher";
+  const academicRoute = isAdmin ? "/admin/academic" : "/academic";
   const [recentChats, setRecentChats] = useState<Conversation[]>([]);
   const [loadingRecentChats, setLoadingRecentChats] = useState(true);
   const [promptSnippets, setPromptSnippets] = useState<Record<string, string>>(
@@ -162,18 +161,18 @@ export function AppShell() {
     location.pathname === "/chat/career-universe" ||
     isMapRoute;
 
-  const isMoreActive = MORE_NAV_PATHS.some(
+  const isSecondaryRouteActive = SECONDARY_NAV_PATHS.some(
     (path) => location.pathname === path || location.pathname.startsWith(`${path}/`),
   );
 
-  // "Thêm..." expands the extra nav items in place; it opens by itself on one of their pages.
-  const [isMoreOpen, setIsMoreOpen] = useState(() => isMoreActive);
+  // "Thêm..." controls visibility of secondary navigation and auto-expands on any secondary route.
+  const [isMoreOpen, setIsMoreOpen] = useState(() => isSecondaryRouteActive);
 
   useEffect(() => {
-    if (isMoreActive) {
+    if (isSecondaryRouteActive) {
       setIsMoreOpen(true);
     }
-  }, [location.pathname, isMoreActive]);
+  }, [location.pathname, isSecondaryRouteActive]);
 
   // Close mobile drawer automatically on route change.
   useEffect(() => {
@@ -212,14 +211,14 @@ export function AppShell() {
         navigate("/chat", { state: { newChatKey: crypto.randomUUID() } });
     });
 
-  /** Shared look of the sidebar links, adapting smoothly when desktop rail is collapsed. */
+  /** Compact Linear/Vercel-inspired nav item: minimal height, subtle active tint, no hover block or animation. */
   const sideNavClass = ({ isActive }: { isActive: boolean }) =>
-    `flex min-h-11 md:min-h-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+    `flex min-h-9 md:min-h-0 items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] leading-5 transition-none ${
       sidebarCollapsed ? "md:justify-center md:px-0" : ""
     } ${
       isActive
-        ? "bg-brand-soft font-semibold text-brand-text"
-        : "text-fg-secondary hover:bg-brand-soft hover:text-brand-text"
+        ? "bg-brand-soft/60 font-medium text-brand-text"
+        : "text-fg-secondary hover:text-foreground"
     }`;
 
   // Resolve active chat title or localized route title for the compact mobile top bar.
@@ -241,8 +240,8 @@ export function AppShell() {
     if (location.pathname === "/knowledge") return t("navKnowledge");
     if (location.pathname === "/chat/contributors") return t("navContributors");
     if (location.pathname === "/visionary") return t("navVisionary");
-    if (location.pathname === "/academic") return "Học vụ";
-    if (location.pathname.startsWith("/admin/academic")) return "Quản trị Học vụ";
+    if (location.pathname === "/academic") return t("navAcademicAnalytics");
+    if (location.pathname.startsWith("/admin/academic")) return t("navAcademicAnalytics");
     if (location.pathname.startsWith("/admin")) return t("navAdmin");
     if (location.pathname === "/profile") return t("profile");
     if (location.pathname === "/settings") return t("settings");
@@ -310,15 +309,15 @@ export function AppShell() {
       <aside
         id="app-sidebar-drawer"
         aria-label="Điều hướng chính"
-        className={`fixed inset-y-0 left-0 z-40 flex h-[100dvh] w-[min(20rem,86vw)] max-w-[320px] shrink-0 flex-col border-r border-border bg-surface px-4 pt-[calc(env(safe-area-inset-top,0px)_+_1.5rem)] pb-[calc(env(safe-area-inset-bottom,0px)_+_1.25rem)] shadow-2xl transition-[transform,width,padding] duration-200 ease-out md:static md:z-auto md:h-full md:max-w-none md:translate-x-0 md:pt-7 md:pb-5 md:shadow-none ${
+        className={`fixed inset-y-0 left-0 z-40 flex h-[100dvh] w-[min(19rem,84vw)] max-w-[300px] shrink-0 flex-col border-r border-border bg-surface px-3 pt-[calc(env(safe-area-inset-top,0px)_+_1rem)] pb-[calc(env(safe-area-inset-bottom,0px)_+_0.75rem)] shadow-2xl transition-[transform,width,padding] duration-200 ease-out md:static md:z-auto md:h-full md:max-w-none md:translate-x-0 md:pt-4 md:pb-3 md:shadow-none ${
           mobileDrawerOpen
             ? "translate-x-0 visible pointer-events-auto"
             : "-translate-x-full invisible pointer-events-none md:visible md:pointer-events-auto"
-        } ${sidebarCollapsed ? "md:w-[4.5rem] md:px-2.5" : "md:w-64 md:px-4"}`}
+        } ${sidebarCollapsed ? "md:w-[3.75rem] md:px-2" : "md:w-60 md:px-3"}`}
       >
         {/* Sidebar Header: Brand + Mobile Close / Desktop Collapse */}
         <div
-          className={`mb-5 flex shrink-0 items-center gap-2 pt-1 ${
+          className={`mb-3 flex shrink-0 items-center gap-2 ${
             sidebarCollapsed ? "md:flex-col md:justify-center" : "justify-between"
           }`}
         >
@@ -327,10 +326,10 @@ export function AppShell() {
             onClick={() => setMobileDrawerOpen(false)}
             title="UAI"
             aria-label="UAI"
-            className="flex min-w-0 shrink-0 items-center gap-2.5 text-foreground"
+            className="flex min-w-0 shrink-0 items-center gap-2 text-foreground transition-none"
           >
-            <BrandLogo compact className="[&_img]:size-7" />
-            <span className={`pt-0.5 font-display text-[26px] font-normal leading-tight ${sidebarCollapsed ? "md:hidden" : ""}`}>
+            <BrandLogo compact className="[&_img]:size-6" />
+            <span className={`pt-0.5 font-display text-[22px] font-normal leading-none ${sidebarCollapsed ? "md:hidden" : ""}`}>
               UAI
             </span>
           </NavLink>
@@ -343,9 +342,9 @@ export function AppShell() {
               mobileMenuTriggerRef.current?.focus();
             }}
             aria-label={t("closeMenu")}
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl text-fg-secondary transition-colors hover:bg-hover hover:text-foreground md:hidden cursor-pointer"
+            className="flex size-10 shrink-0 items-center justify-center rounded-md text-fg-secondary hover:text-foreground md:hidden cursor-pointer"
           >
-            <X size={20} aria-hidden="true" />
+            <X size={18} aria-hidden="true" />
           </button>
 
           {/* Desktop Collapse / Expand Toggle */}
@@ -355,12 +354,12 @@ export function AppShell() {
             aria-label={sidebarCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
             aria-expanded={!sidebarCollapsed}
             title={sidebarCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
-            className="hidden size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-hover hover:text-foreground md:flex cursor-pointer"
+            className="hidden size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground md:flex cursor-pointer"
           >
             {sidebarCollapsed ? (
-              <PanelLeftOpen size={16} aria-hidden="true" />
+              <PanelLeftOpen size={15} aria-hidden="true" />
             ) : (
-              <PanelLeftClose size={16} aria-hidden="true" />
+              <PanelLeftClose size={15} aria-hidden="true" />
             )}
           </button>
         </div>
@@ -370,18 +369,18 @@ export function AppShell() {
           type="button"
           onClick={handleNewChat}
           title={t("newChat")}
-          className={`mb-4 flex min-h-11 md:min-h-0 w-full shrink-0 items-center gap-2 rounded-full bg-foreground px-3 py-2.5 text-left text-sm font-medium text-background transition-all hover:bg-brand hover:text-brand-foreground shadow-xs cursor-pointer ${
+          className={`mb-3 flex min-h-9 md:min-h-0 w-full shrink-0 items-center gap-2 rounded-lg bg-foreground px-2.5 py-1.5 text-left text-[13px] font-medium text-background hover:opacity-90 cursor-pointer ${
             sidebarCollapsed ? "md:justify-center md:px-0" : ""
           }`}
         >
-          <PlusIcon size={16} strokeWidth={2} className="shrink-0" />
+          <PlusIcon size={15} strokeWidth={2} className="shrink-0" />
           <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
             {t("newChat")}
           </span>
         </button>
 
         {/* Primary Navigation */}
-        <nav className="flex shrink-0 flex-col gap-1">
+        <nav aria-label="Điều hướng" className="flex shrink-0 flex-col gap-0.5">
           {/* Lịch sử */}
           <NavLink
             to="/history"
@@ -389,7 +388,7 @@ export function AppShell() {
             onClick={() => setMobileDrawerOpen(false)}
             className={sideNavClass}
           >
-            <HistoryIcon size={17} className="shrink-0" />
+            <HistoryIcon size={15} strokeWidth={1.75} className="shrink-0" />
             <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
               {t("navHistory")}
             </span>
@@ -402,168 +401,154 @@ export function AppShell() {
             onClick={() => setMobileDrawerOpen(false)}
             className={sideNavClass}
           >
-            <FileTextIcon size={17} className="shrink-0" />
+            <FileTextIcon size={15} strokeWidth={1.75} className="shrink-0" />
             <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
               {t("navDocuments")}
             </span>
           </NavLink>
 
-          {/* Thêm...: expands the extra items in this same list; a small "Ẩn" at the end folds them back. */}
-          {isMoreOpen ? (
-            <>
+          {/* Collapsible "Thêm..." trigger for secondary navigation */}
+          <button
+            type="button"
+            onClick={() => setIsMoreOpen((prev) => !prev)}
+            aria-expanded={isMoreOpen}
+            aria-controls="sidebar-secondary-nav"
+            title={t("navMore")}
+            className={`flex min-h-9 md:min-h-0 w-full items-center justify-between rounded-md px-2 py-1.5 text-[13px] leading-5 transition-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              sidebarCollapsed ? "md:justify-center md:px-0" : ""
+            } ${
+              !isMoreOpen && isSecondaryRouteActive
+                ? "bg-brand-soft/60 font-medium text-brand-text"
+                : "text-fg-secondary hover:text-foreground"
+            }`}
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <MoreHorizontalIcon size={15} strokeWidth={1.75} className="shrink-0" />
+              <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
+                {t("navMore")}
+              </span>
+            </span>
+            {!sidebarCollapsed && (
+              isMoreOpen ? (
+                <ChevronUpIcon size={13} className="shrink-0 opacity-60" aria-hidden="true" />
+              ) : (
+                <ChevronDownIcon size={13} className="shrink-0 opacity-60" aria-hidden="true" />
+              )
+            )}
+          </button>
+
+          {/* Secondary Navigation (visible when "Thêm..." is expanded) */}
+          {isMoreOpen && (
+            <div
+              id="sidebar-secondary-nav"
+              className={`flex flex-col gap-0.5 ${
+                sidebarCollapsed ? "" : "pl-2 border-l border-border/60 ml-3"
+              }`}
+            >
+              {/* Bản đồ trường */}
               <NavLink
                 to="/map"
                 title={t("navMap")}
                 onClick={() => setMobileDrawerOpen(false)}
                 className={sideNavClass}
               >
-                <MapPinIcon size={17} className="shrink-0" />
+                <MapPinIcon size={15} strokeWidth={1.75} className="shrink-0" />
                 <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
                   {t("navMap")}
                 </span>
               </NavLink>
 
-              {canManageKnowledge && (
-                <NavLink
-                  to="/knowledge"
-                  title={t("navKnowledge")}
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className={sideNavClass}
-                >
-                  <BookOpenIcon size={17} className="shrink-0" />
-                  <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
-                    {t("navKnowledge")}
-                  </span>
-                </NavLink>
-              )}
-
+              {/* Cây Nghề Nghiệp */}
               <NavLink
                 to="/chat/career-universe"
                 onClick={() => setMobileDrawerOpen(false)}
                 className={sideNavClass}
                 title="Khám phá tiềm năng nghề nghiệp của bạn"
               >
-                <OrbitIcon size={17} className="shrink-0" />
+                <OrbitIcon size={15} strokeWidth={1.75} className="shrink-0" />
                 <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
                   {t("navCareerUniverse")}
                 </span>
               </NavLink>
 
+              {/* Người đóng góp */}
               <NavLink
                 to="/chat/contributors"
                 title={t("navContributors")}
                 onClick={() => setMobileDrawerOpen(false)}
                 className={sideNavClass}
               >
-                <UsersIcon size={17} className="shrink-0" />
+                <UsersIcon size={15} strokeWidth={1.75} className="shrink-0" />
                 <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
                   {t("navContributors")}
                 </span>
               </NavLink>
 
+              {/* Định hướng phát triển */}
               <NavLink
                 to="/visionary"
                 title={t("navVisionary")}
                 onClick={() => setMobileDrawerOpen(false)}
                 className={sideNavClass}
               >
-                <CompassIcon size={17} className="shrink-0" />
+                <CompassIcon size={15} strokeWidth={1.75} className="shrink-0" />
                 <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
                   {t("navVisionary")}
                 </span>
               </NavLink>
 
-              {user?.role !== "teacher" && (
+              {/* Phân tích đào tạo */}
+              {canAccessAcademic && (
                 <NavLink
-                  to="/academic"
-                  title="Đánh giá học vụ"
+                  to={academicRoute}
+                  title={t("navAcademicAnalytics")}
                   onClick={() => setMobileDrawerOpen(false)}
                   className={sideNavClass}
                 >
-                  <BookOpenIcon size={17} className="shrink-0" />
+                  <BarChart3Icon size={15} strokeWidth={1.75} className="shrink-0" />
                   <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
-                    Đánh giá học vụ
+                    {t("navAcademicAnalytics")}
                   </span>
                 </NavLink>
               )}
-
-              {isAdmin && (
-                <>
-                  <NavLink
-                    to="/admin"
-                    title={t("navAdmin")}
-                    onClick={() => setMobileDrawerOpen(false)}
-                    className={sideNavClass}
-                  >
-                    <ShieldCheckIcon size={17} className="shrink-0" />
-                    <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
-                      {t("navAdmin")}
-                    </span>
-                  </NavLink>
-                  <NavLink
-                    to="/admin/academic"
-                    title="Quản trị Học vụ"
-                    onClick={() => setMobileDrawerOpen(false)}
-                    className={sideNavClass}
-                  >
-                    <ShieldCheckIcon size={17} className="shrink-0" />
-                    <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
-                      Quản trị Học vụ
-                    </span>
-                  </NavLink>
-                </>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setIsMoreOpen(false)}
-                aria-expanded="true"
-                title={t("navLess")}
-                className={`ml-auto flex min-h-9 md:min-h-0 items-center gap-1 rounded-md px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:text-brand-text focus-visible:ring-2 focus-visible:ring-ring cursor-pointer outline-none ${
-                  sidebarCollapsed ? "md:mx-auto" : ""
-                }`}
-              >
-                <ChevronUpIcon size={12} />
-                <span className={sidebarCollapsed ? "md:hidden" : ""}>
-                  {t("navLess")}
-                </span>
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setIsMoreOpen(true)}
-              aria-expanded="false"
-              title={t("navMore")}
-              className={`flex min-h-11 md:min-h-0 w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                sidebarCollapsed ? "md:justify-center md:px-0" : ""
-              } ${
-                isMoreActive
-                  ? "bg-brand-soft font-semibold text-brand-text"
-                  : "text-fg-secondary hover:bg-brand-soft hover:text-brand-text"
-              }`}
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <MoreHorizontalIcon size={17} className="shrink-0" />
-                <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
-                  {t("navMore")}
-                </span>
-              </div>
-              <ChevronDownIcon
-                size={14}
-                className={`opacity-60 shrink-0 ${sidebarCollapsed ? "md:hidden" : ""}`}
-              />
-            </button>
+            </div>
           )}
         </nav>
 
+        {/* Administration Group */}
+        {isAdmin && (
+          <div className="mt-2.5 shrink-0 border-t border-border/70 pt-2.5">
+            <p
+              className={`mb-1 px-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground ${
+                sidebarCollapsed ? "md:hidden" : ""
+              }`}
+            >
+              {t("navAdminSection")}
+            </p>
+            <nav aria-label={t("navAdminSection")} className="flex flex-col gap-0.5">
+              <NavLink
+                to="/admin"
+                end
+                title={t("navAdmin")}
+                onClick={() => setMobileDrawerOpen(false)}
+                className={sideNavClass}
+              >
+                <ShieldCheckIcon size={15} strokeWidth={1.75} className="shrink-0" />
+                <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
+                  {t("navAdmin")}
+                </span>
+              </NavLink>
+            </nav>
+          </div>
+        )}
+
         {/* Section: GẦN ĐÂY (Recent) — hidden on collapsed desktop rail, always shown on mobile drawer */}
         <div
-          className={`mt-5 flex min-h-0 flex-1 flex-col ${
+          className={`mt-2.5 flex min-h-0 flex-1 flex-col border-t border-border/70 pt-2.5 ${
             sidebarCollapsed ? "md:hidden" : ""
           }`}
         >
-          <p className="mb-2 shrink-0 px-2 text-[10px] uppercase text-muted-foreground font-medium">
+          <p className="mb-1 shrink-0 px-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
             {t("recent")}
           </p>
 
@@ -578,18 +563,18 @@ export function AppShell() {
                 {[90, 75, 82, 60].map((widthPercent, i) => (
                   <div
                     key={i}
-                    className="flex min-h-9 items-center gap-2.5 rounded-xl px-2.5 py-2 animate-pulse motion-reduce:animate-none"
+                    className="flex min-h-7 items-center gap-2 rounded-md px-2 py-1 animate-pulse motion-reduce:animate-none"
                   >
-                    <div className="size-3.5 shrink-0 rounded bg-muted/50" />
+                    <div className="size-3 shrink-0 rounded bg-muted/50" />
                     <div
-                      className="h-3 rounded bg-muted/50"
+                      className="h-2.5 rounded bg-muted/50"
                       style={{ width: `${widthPercent}%` }}
                     />
                   </div>
                 ))}
               </div>
             ) : recentChats.length === 0 ? (
-              <p className="px-2 py-3 text-xs text-muted-foreground italic">
+              <p className="px-2 py-2 text-xs text-muted-foreground italic">
                 {t("noRecentChats")}
               </p>
             ) : (
@@ -608,10 +593,10 @@ export function AppShell() {
                       to={`/c/${conversation.id}`}
                       onClick={() => setMobileDrawerOpen(false)}
                       title={displayTitle}
-                      className={`flex min-h-11 md:min-h-0 w-full min-w-0 items-center truncate rounded-lg py-2 pl-2.5 pr-10 md:pr-8 text-left text-xs transition-colors ${
+                      className={`flex min-h-9 md:min-h-0 w-full min-w-0 items-center truncate rounded-md py-1.5 pl-2 pr-8 text-left text-xs transition-none ${
                         isCurrent
-                          ? "bg-brand-soft font-semibold text-brand-text"
-                          : "text-fg-secondary hover:bg-brand-soft hover:text-brand-text"
+                          ? "bg-brand-soft/60 font-medium text-brand-text"
+                          : "text-fg-secondary hover:text-foreground"
                       }`}
                     >
                       <span className="truncate">{displayTitle}</span>
@@ -623,9 +608,9 @@ export function AppShell() {
                       onClick={() =>
                         handleDeleteChat(conversation.id, displayTitle)
                       }
-                      className="absolute right-1 top-1/2 flex size-9 md:size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity hover:bg-destructive/10 hover:text-destructive focus:opacity-100 md:opacity-0 md:group-hover:opacity-100 cursor-pointer"
+                      className="absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded text-muted-foreground opacity-70 hover:text-destructive focus:opacity-100 md:opacity-0 md:group-hover:opacity-100 cursor-pointer"
                     >
-                      <Trash2Icon size={13} />
+                      <Trash2Icon size={12} />
                     </button>
                   </div>
                 );
@@ -637,10 +622,10 @@ export function AppShell() {
         {/* Spacer when desktop rail is collapsed so user controls stay pinned at the bottom */}
         {sidebarCollapsed && <div className="hidden flex-1 md:block" />}
 
-        {/* Account row: profile card (direct link), Settings gear, compact logout */}
+        {/* Account row: profile link, Settings gear, compact logout */}
         <div
-          className={`mt-3 flex shrink-0 items-center gap-1 border-t border-border pt-3 ${
-            sidebarCollapsed ? "md:flex-col md:gap-1.5" : ""
+          className={`mt-2 flex shrink-0 items-center gap-1 border-t border-border pt-2 ${
+            sidebarCollapsed ? "md:flex-col md:gap-1" : ""
           }`}
         >
           {user && (
@@ -650,16 +635,16 @@ export function AppShell() {
               title={t("profile")}
               aria-label={`${t("profile")}: ${user.display_name || user.email}`}
               className={({ isActive }) =>
-                `flex min-h-11 md:min-h-0 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 py-1.5 text-left outline-none transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-ring ${
-                  isActive ? "bg-brand-soft" : "bg-muted"
+                `flex min-h-9 md:min-h-0 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-left outline-none transition-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  isActive ? "bg-brand-soft/60" : "hover:opacity-90"
                 } ${
                   sidebarCollapsed
-                    ? "md:size-9 md:flex-none md:justify-center md:p-0"
+                    ? "md:size-8 md:flex-none md:justify-center md:p-0"
                     : ""
                 }`
               }
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-text font-bold text-xs">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-text font-semibold text-xs">
                 {(user.display_name || user.email).charAt(0).toUpperCase()}
               </div>
               <div
@@ -667,7 +652,7 @@ export function AppShell() {
                   sidebarCollapsed ? "md:hidden" : ""
                 }`}
               >
-                <span className="truncate text-xs font-semibold text-foreground">
+                <span className="truncate text-xs font-medium text-foreground">
                   {user.display_name || user.email}
                 </span>
                 <span className="truncate text-[10px] text-muted-foreground">
@@ -687,23 +672,23 @@ export function AppShell() {
             title={t("settings")}
             aria-label={t("settings")}
             className={({ isActive }) =>
-              `flex size-11 md:size-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
+              `flex size-9 md:size-8 shrink-0 items-center justify-center rounded-md transition-none ${
                 isActive
-                  ? "bg-brand-soft text-brand-text"
-                  : "text-fg-secondary hover:bg-hover hover:text-foreground"
+                  ? "bg-brand-soft/60 text-brand-text"
+                  : "text-fg-secondary hover:text-foreground"
               }`
             }
           >
-            <SettingsIcon size={16} />
+            <SettingsIcon size={15} />
           </NavLink>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex size-11 md:size-9 shrink-0 items-center justify-center rounded-lg text-fg-secondary transition-colors hover:bg-destructive/10 hover:text-destructive cursor-pointer"
+            className="flex size-9 md:size-8 shrink-0 items-center justify-center rounded-md text-fg-secondary hover:text-destructive cursor-pointer"
             title={t("logout")}
             aria-label={t("logout")}
           >
-            <LogOutIcon size={16} />
+            <LogOutIcon size={15} />
           </button>
         </div>
       </aside>

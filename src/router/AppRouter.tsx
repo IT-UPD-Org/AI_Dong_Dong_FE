@@ -107,6 +107,20 @@ function ChatEntry() {
   return <ChatPage key="chat" />;
 }
 
+/**
+ * Backward-compatible `/academic` entry:
+ * - Admins are redirected to the unified Academic Analytics hub (`/admin/academic`).
+ * - Students retain full access to their personal Academic Evaluation dashboard
+ *   without exposing administrative data.
+ */
+function AcademicRouteEntry() {
+  const { isAdmin } = useAuth();
+  if (isAdmin) {
+    return <Navigate to="/admin/academic" replace />;
+  }
+  return <AcademicDashboardPage />;
+}
+
 export function AppRouter() {
   return (
     <Routes>
@@ -167,7 +181,7 @@ export function AppRouter() {
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/knowledge" element={<KnowledgePage />} />
           <Route path="/documents" element={<DocumentsPage />} />
-          <Route path="/academic" element={<AcademicDashboardPage />} />
+          <Route path="/academic" element={<AcademicRouteEntry />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route element={<AdminRoute />}>

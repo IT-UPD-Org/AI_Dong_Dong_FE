@@ -422,20 +422,14 @@ describe("Library and Skills UI", () => {
     });
   });
 
-  describe("AppShell discovery of Knowledge route", () => {
-    it("hides the catalogue in desktop and mobile navigation for students", async () => {
-      const user = userEvent.setup();
+  describe("AppShell sidebar removal of Knowledge link", () => {
+    it("does not display Kho tri thức in the sidebar for students", () => {
       mockAuthUser = { id: "1", display_name: "Sinh viên", email: "student@pduni.edu.vn", role: "student" };
       render(<MemoryRouter><AppShell /></MemoryRouter>);
-      const moreButtons = screen.getAllByRole("button", { name: /Thêm.../i });
-      await user.click(moreButtons[0]);
       expect(screen.queryByRole("link", { name: /Kho tri thức/i })).not.toBeInTheDocument();
-      await user.click(moreButtons[1]);
-      expect(screen.queryByRole("menuitem", { name: /Kho tri thức/i })).not.toBeInTheDocument();
     });
 
-    it("includes Kho tri thức link in More navigation for teachers", async () => {
-      const user = userEvent.setup();
+    it("does not display Kho tri thức in the sidebar for teachers (managed under Administration)", () => {
       mockAuthUser = { id: "2", display_name: "Giảng viên", email: "teacher@pduni.edu.vn", role: "teacher" };
 
       render(
@@ -449,13 +443,7 @@ describe("Library and Skills UI", () => {
         </MemoryRouter>
       );
 
-      // Open the desktop More accordion
-      const moreBtns = screen.getAllByRole("button", { name: /Thêm.../i });
-      await user.click(moreBtns[0]);
-
-      const knowledgeLink = await screen.findByRole("link", { name: /Kho tri thức/i });
-      expect(knowledgeLink).toBeInTheDocument();
-      expect(knowledgeLink).toHaveAttribute("href", "/knowledge");
+      expect(screen.queryByRole("link", { name: /Kho tri thức/i })).not.toBeInTheDocument();
     });
   });
 });

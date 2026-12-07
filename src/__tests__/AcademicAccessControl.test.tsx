@@ -71,7 +71,7 @@ describe("Academic Access Control (RBAC)", () => {
     );
 
     expect(screen.getByText("Redirected Chat")).toBeInTheDocument();
-    expect(screen.queryByText(/Quản trị Đánh giá Học vụ/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /Phân tích đào tạo/i })).not.toBeInTheDocument();
   });
 
   it("blocks ordinary teacher (@phuongdong.edu.vn) from /admin/academic", () => {
@@ -114,7 +114,11 @@ describe("Academic Access Control (RBAC)", () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText(/Quản trị Đánh giá Học vụ/i)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Phân tích đào tạo/i })).toBeInTheDocument();
+    // Unsupported backend metrics must show explicit empty states, never fabricated numbers
+    expect(screen.getAllByText(/Chưa có dữ liệu từ hệ thống/i).length).toBeGreaterThan(0);
+    // Empty faculty/major/cohort arrays must show "Chưa có thông tin"
+    expect(screen.getAllByText(/Chưa có thông tin/i).length).toBeGreaterThan(0);
   });
 
   it("denies ordinary teacher access to student /academic dashboard", () => {
