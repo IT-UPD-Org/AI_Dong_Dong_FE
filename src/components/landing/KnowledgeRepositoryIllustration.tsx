@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { memo, useEffect, useId, useMemo, useState } from "react";
 import { InteractiveIllustration } from "./InteractiveIllustration";
 import {
   createProjector,
@@ -233,7 +233,7 @@ function projectRepository(rotation: Rotation3D) {
   };
 }
 
-function RepositoryScene({
+const RepositoryScene = memo(function RepositoryScene({
   rotation,
   codes,
   id,
@@ -357,15 +357,18 @@ function RepositoryScene({
       </g>
     </svg>
   );
-}
+});
 
 export function KnowledgeRepositoryIllustration({
   className = "",
   autoRotate = true,
 }: KnowledgeRepositoryIllustrationProps) {
   const [codes, setCodes] = useState(() => DOCUMENTS.map(randomCode));
+  const [active, setActive] = useState(true);
   const id = `knowledge-scene-${useId().replace(/:/g, "")}`;
+
   useEffect(() => {
+    if (!active) return;
     const timer = window.setInterval(() => {
       setCodes((current) =>
         current.map((code) =>
@@ -374,22 +377,26 @@ export function KnowledgeRepositoryIllustration({
       );
     }, READOUT_INTERVAL);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [active]);
+
   return (
     <InteractiveIllustration
       label="kho tri thức số"
+      modalTitle="Kho Tri Thức Số Đại Học Phương Đông"
+      modalDescription="Kéo để xoay 360° không gian lập chỉ mục tài liệu số: kết nối giáo trình, bài giảng, quy chế và gợi ý lộ trình tự học theo từng chuyên ngành."
       className={className}
       initialRotation={INITIAL_ROTATION}
       autoRotate={autoRotate}
       autoRotateSpeed={0.10}
       returnOnRelease={true}
+      onVisibilityChange={setActive}
     >
       {(rotation, reducedMotion) => (
         <RepositoryScene
           rotation={rotation}
           codes={codes}
           id={id}
-          animate={!reducedMotion}
+          animate={!reducedMotion && active}
         />
       )}
     </InteractiveIllustration>

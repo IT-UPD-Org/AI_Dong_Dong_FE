@@ -1,5 +1,5 @@
 // src\components\chat\MessageBubble.tsx
-import { forwardRef, useState, useEffect, useRef } from "react";
+import { forwardRef, memo, useState, useEffect, useRef } from "react";
 import { RotateCcw, ThumbsDown, ThumbsUp, Edit2, Copy, Check, Flag } from "lucide-react";
 import type { ChatMessage, WayfindingCandidate } from "../../api/types";
 import { SafeMarkdown } from "./SafeMarkdown";
@@ -34,8 +34,9 @@ interface MessageBubbleProps {
   userPrompt?: string;
 }
 
-export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
-  function MessageBubble(
+export const MessageBubble = memo(
+  forwardRef<HTMLDivElement, MessageBubbleProps>(
+    function MessageBubble(
     {
       message,
       reaction,
@@ -320,4 +321,5 @@ export const MessageBubble = forwardRef<HTMLDivElement, MessageBubbleProps>(
       </div>
     );
   },
+  ),
 );

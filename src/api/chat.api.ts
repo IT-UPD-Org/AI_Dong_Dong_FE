@@ -1,6 +1,7 @@
 import { apiClient } from './client';
 import type { PageResponse } from './pagination';
 import { streamSse, streamSseGet, type SseEvent } from './sse';
+import { cachedRequest, invalidateCachePrefix } from '../lib/requestCache';
 import type {
   AgentLevel,
   BEMessage,
@@ -88,9 +89,11 @@ interface StreamPayload {
 
 export const chatApi = {
   /** The current user's own conversations. Admins list everyone's with `adminApi.getAllChats`. */
-  async getConversations(page = 1): Promise<PageResponse<Conversation>> {
-    const data = await apiClient<PageResponse<ConversationSummary>>(`/api/chats?page=${page}`);
-    return { ...data, items: data.items.map(toConversation) };
+  getConversations(page = 1): Promise<PageResponse<Conversation>> {
+    return cachedRequest(`chats:list:${page}`, async () => {
+      const data = await apiClient<PageResponse<ConversationSummary>>(`/api/chats?page=${page}`);
+      return { ...data, items: data.items.map(toConversation) };
+    });
   },
 
   getConversation(conversationId: string): Promise<ConversationDetail> {
@@ -103,16 +106,18 @@ export const chatApi = {
   },
 
   /** Delete a conversation, stopping its reply first if one is running. */
-  deleteConversation(conversationId: string): Promise<void> {
-    return apiClient<void>(`/api/chats/${conversationId}`, { method: 'DELETE' });
+  async deleteConversation(conversationId: string): Promise<void> {
+    await apiClient<void>(`/api/chats/${conversationId}`, { method: 'DELETE' });
+    invalidateCachePrefix('chats:');
   },
 
   /** Update a conversation title. Used to fix legacy "New Conversation" entries. */
-  patchTitle(conversationId: string, title: string): Promise<void> {
-    return apiClient<void>(`/api/chats/${conversationId}/title`, {
+  async patchTitle(conversationId: string, title: string): Promise<void> {
+    await apiClient<void>(`/api/chats/${conversationId}/title`, {
       method: 'PATCH',
       body: JSON.stringify({ title }),
     });
+    invalidateCachePrefix('chats:');
   },
 
   /**

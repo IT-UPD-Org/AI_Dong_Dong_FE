@@ -14,11 +14,11 @@ export function BrandLogo({ className = "", compact = false, onDark = false }: B
   return (
     <span role="img" aria-label="UAI" className={`inline-flex shrink-0 items-center ${className}`}>
       {onDark ? (
-        <img src={`/assets/brand/${dark}`} alt="" className={imageClass} />
+        <img src={`/assets/brand/${dark}`} alt="" decoding="async" className={imageClass} />
       ) : (
         <>
-          <img src={`/assets/brand/${light}`} alt="" className={`${imageClass} dark:hidden`} />
-          <img src={`/assets/brand/${dark}`} alt="" className={`${imageClass} hidden dark:block`} />
+          <img src={`/assets/brand/${light}`} alt="" decoding="async" className={`${imageClass} dark:hidden`} />
+          <img src={`/assets/brand/${dark}`} alt="" decoding="async" className={`${imageClass} hidden dark:block`} />
         </>
       )}
     </span>

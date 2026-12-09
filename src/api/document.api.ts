@@ -2,6 +2,7 @@ import { ApiError, apiClient } from './client';
 import type { PageResponse } from './pagination';
 import { streamSse } from './sse';
 import type { BEFile, Document, DocumentStatus, FileType, StorageUsage } from './types';
+import { cachedRequest, invalidateCachePrefix } from '../lib/requestCache';
 
 /** Matches MAX_STORAGE_LIMIT in the backend's user model (236 MB). */
 export const STORAGE_QUOTA_BYTES = 236 * 1024 * 1024;
@@ -58,19 +59,23 @@ export const documentApi = {
   },
 
   /** Storage usage is derived from the signed-in user's `storage_used`. */
-  async getStorageUsage(): Promise<StorageUsage> {
-    const me = await apiClient<{ storage_used: number }>('/api/users/@me');
-    const used = me.storage_used;
-    return {
-      total_bytes: STORAGE_QUOTA_BYTES,
-      used_bytes: used,
-      free_bytes: Math.max(STORAGE_QUOTA_BYTES - used, 0),
-    };
+  getStorageUsage(): Promise<StorageUsage> {
+    return cachedRequest('docs:storage', async () => {
+      const me = await apiClient<{ storage_used: number }>('/api/users/@me');
+      const used = me.storage_used;
+      return {
+        total_bytes: STORAGE_QUOTA_BYTES,
+        used_bytes: used,
+        free_bytes: Math.max(STORAGE_QUOTA_BYTES - used, 0),
+      };
+    });
   },
 
-  async listDocuments(page = 1, limit = 100): Promise<PageResponse<Document>> {
-    const files = await apiClient<PageResponse<BEFile>>(`/api/files?page=${page}&limit=${limit}`);
-    return { ...files, items: files.items.map((file) => toDocument(file)) };
+  listDocuments(page = 1, limit = 100): Promise<PageResponse<Document>> {
+    return cachedRequest(`docs:list:${page}:${limit}`, async () => {
+      const files = await apiClient<PageResponse<BEFile>>(`/api/files?page=${page}&limit=${limit}`);
+      return { ...files, items: files.items.map((file) => toDocument(file)) };
+    });
   },
 
   async getDocument(documentId: string): Promise<Document> {
@@ -78,8 +83,9 @@ export const documentApi = {
     return toDocument(file);
   },
 
-  deleteDocument(documentId: string): Promise<void> {
-    return apiClient<void>(`/api/files/${documentId}`, { method: 'DELETE' });
+  async deleteDocument(documentId: string): Promise<void> {
+    await apiClient<void>(`/api/files/${documentId}`, { method: 'DELETE' });
+    invalidateCachePrefix('docs:');
   },
 
   /**
@@ -121,6 +127,7 @@ export const documentApi = {
           current = { ...current, status: STAGE_STATUS[stage] ?? current.status };
           notify(current);
         } else if (evt.event === 'completed') {
+          invalidateCachePrefix('docs:');
           const done = toDocument(evt.data as BEFile);
           notify(done, placeholderId);
           return done;

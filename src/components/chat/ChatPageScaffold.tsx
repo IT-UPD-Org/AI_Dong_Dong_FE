@@ -40,36 +40,36 @@ export const ChatPageScaffold = memo(function ChatPageScaffold() {
       {/* Desktop Sidebar (>= md) */}
       <aside
         aria-label={t("navMore")}
-        className="hidden md:flex md:w-64 md:px-4 md:pt-7 md:pb-5 shrink-0 flex-col border-r border-border bg-surface"
+        className="hidden md:flex md:w-60 md:px-3 md:pt-4 md:pb-3 shrink-0 flex-col border-r border-border bg-surface"
       >
-        <div className="mb-6 flex shrink-0 items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <BrandLogo className="shrink-0 [&_img]:size-7" />
-            <span className="font-display text-[26px] font-normal leading-none tracking-tight text-foreground">
+        <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <BrandLogo compact className="shrink-0 [&_img]:size-6" />
+            <span className="pt-0.5 font-display text-[22px] font-normal leading-none tracking-tight text-foreground">
               UAI
             </span>
           </div>
         </div>
 
         {/* New Chat CTA Skeleton */}
-        <div className="mb-4 flex min-h-11 md:min-h-0 w-full shrink-0 items-center gap-2 rounded-full bg-foreground/90 px-3 py-2.5 text-sm font-medium text-background opacity-90 shadow-xs">
-          <div className="size-4 rounded-full bg-background/40" />
+        <div className="mb-3 flex min-h-9 md:min-h-0 w-full shrink-0 items-center gap-2.5 rounded-lg bg-foreground/90 px-2 py-1.5 text-[13px] font-medium text-background opacity-90">
+          <div className="size-3.5 rounded-full bg-background/40" />
           <span className="truncate">{t("newChat")}</span>
         </div>
 
         {/* Primary Nav Skeleton */}
-        <nav className="flex shrink-0 flex-col gap-1">
-          <div className="flex min-h-11 md:min-h-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-fg-secondary">
-            <div className="size-4 rounded bg-muted/50" />
+        <nav className="flex shrink-0 flex-col gap-0.5">
+          <div className="flex min-h-9 md:min-h-0 items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] leading-5 text-fg-secondary">
+            <div className="size-3.5 rounded bg-muted/50" />
             <span className="truncate">{t("navHistory")}</span>
           </div>
-          <div className="flex min-h-11 md:min-h-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-fg-secondary">
-            <div className="size-4 rounded bg-muted/50" />
+          <div className="flex min-h-9 md:min-h-0 items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] leading-5 text-fg-secondary">
+            <div className="size-3.5 rounded bg-muted/50" />
             <span className="truncate">{t("navDocuments")}</span>
           </div>
-          <div className="flex min-h-11 md:min-h-0 items-center justify-between rounded-xl px-3 py-2.5 text-sm text-fg-secondary">
-            <div className="flex items-center gap-3">
-              <div className="size-4 rounded bg-muted/50" />
+          <div className="flex min-h-9 md:min-h-0 items-center justify-between rounded-md px-2 py-1.5 text-[13px] leading-5 text-fg-secondary">
+            <div className="flex items-center gap-2.5">
+              <div className="size-3.5 rounded bg-muted/50" />
               <span className="truncate">{t("navMore")}</span>
             </div>
           </div>

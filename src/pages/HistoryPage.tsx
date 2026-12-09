@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { MessageSquare, ArrowRight, Clock, Trash2, Search, X } from "lucide-react";
 import { chatApi } from "../api/chat.api";
@@ -46,8 +46,10 @@ export function HistoryPage() {
     [conversations, t],
   );
 
+  const deferredSearchTerm = useDeferredValue(searchTerm);
+
   const filteredConversations = useMemo(() => {
-    const term = searchTerm.trim().toLowerCase();
+    const term = deferredSearchTerm.trim().toLowerCase();
     if (!term) return conversationRows;
 
     return conversationRows.filter(
@@ -56,7 +58,7 @@ export function HistoryPage() {
         (conversation.title || "").toLowerCase().includes(term) ||
         (createdAt ? createdAt.toLowerCase().includes(term) : false),
     );
-  }, [conversationRows, searchTerm]);
+  }, [conversationRows, deferredSearchTerm]);
 
   return (
     <main className="px-4 py-6 sm:px-6 sm:py-8 text-foreground transition-colors">

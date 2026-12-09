@@ -43,7 +43,7 @@ export function ProductDemoVideo() {
           </p>
         </div>
         <div className="upd-demo__video">
-          <video ref={videoRef} muted loop playsInline preload="metadata" controls disablePictureInPicture aria-label={text("Video giới thiệu UAI")}>
+          <video ref={videoRef} muted loop playsInline preload={isVisible ? "metadata" : "none"} controls disablePictureInPicture aria-label={text("Video giới thiệu UAI")}>
             <source src="/assets/video/present_video.mp4" type="video/mp4" />
           </video>
         </div>

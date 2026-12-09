@@ -1,4 +1,3 @@
-import * as XLSX from "xlsx";
 import type {
   AdminAcademicOverview,
   AdminGroupStatItem,
@@ -227,8 +226,9 @@ export function buildAcademicInsights(
   return insights;
 }
 
-export function exportGroupRowsToExcel(rows: GroupComparisonRow[]): void {
+export async function exportGroupRowsToExcel(rows: GroupComparisonRow[]): Promise<void> {
   if (rows.length === 0) return;
+  const XLSX = await import("xlsx");
   const sheetRows = rows.map((r) => ({
     "Phân nhóm": r.dimension === "faculty" ? "Khoa" : r.dimension === "major" ? "Ngành" : "Khóa",
     "Tên đơn vị": r.label,

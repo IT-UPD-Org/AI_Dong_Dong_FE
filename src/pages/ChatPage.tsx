@@ -1,4 +1,4 @@
-import { FormEvent, Fragment, Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, Fragment, Suspense, lazy, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   streamChatMessage,
@@ -64,6 +64,70 @@ function mergeFinalMessage(
 }
 
 type Reaction = "like" | "dislike";
+
+interface MessageRowProps {
+  message: ChatMessage;
+  steps?: import("../lib/groupMessages").ReplyStep[];
+  userPrompt?: string;
+  idx: number;
+  reaction?: Reaction;
+  regenerateDisabled: boolean;
+  attachedFiles?: PreviewFile[];
+  registerMessageRef: (id: string) => (el: HTMLDivElement | null) => void;
+  onReact: (id: string, type: Reaction) => void;
+  onRegenerate: (index: number) => void;
+  onEdit: (index: number, newContent: string) => void;
+  onReport: (id: string) => void;
+  onPreviewFile: (file: PreviewFile) => void;
+  onSelectWayfindingCandidate: (candidate: WayfindingCandidate) => void;
+}
+
+const MemoizedMessageRow = memo(function MemoizedMessageRow({
+  message,
+  steps,
+  userPrompt,
+  idx,
+  reaction,
+  regenerateDisabled,
+  attachedFiles,
+  registerMessageRef,
+  onReact,
+  onRegenerate,
+  onEdit,
+  onReport,
+  onPreviewFile,
+  onSelectWayfindingCandidate,
+}: MessageRowProps) {
+  const isUser = message.role === "user";
+  const handleLike = useCallback(() => onReact(message.id, "like"), [onReact, message.id]);
+  const handleDislike = useCallback(() => onReact(message.id, "dislike"), [onReact, message.id]);
+  const handleRegen = useCallback(() => onRegenerate(idx), [onRegenerate, idx]);
+  const handleEditMsg = useCallback((content: string) => onEdit(idx, content), [onEdit, idx]);
+  const handleReportMsg = useCallback(() => onReport(message.id), [onReport, message.id]);
+  const refCb = useMemo(
+    () => (isUser ? registerMessageRef(message.id) : undefined),
+    [isUser, registerMessageRef, message.id],
+  );
+
+  return (
+    <MessageBubble
+      message={message}
+      steps={steps}
+      userPrompt={userPrompt}
+      ref={refCb}
+      reaction={reaction}
+      onLike={!isUser ? handleLike : undefined}
+      onDislike={!isUser ? handleDislike : undefined}
+      onRegenerate={!isUser ? handleRegen : undefined}
+      onEdit={isUser ? handleEditMsg : undefined}
+      onReport={!isUser ? handleReportMsg : undefined}
+      regenerateDisabled={regenerateDisabled}
+      onPreviewFile={onPreviewFile}
+      attachedFiles={attachedFiles}
+      onSelectWayfindingCandidate={onSelectWayfindingCandidate}
+    />
+  );
+});
 
 function EmptyStatePrompt() {
   const { t } = useLanguage();
@@ -727,6 +791,41 @@ export function ChatPage() {
     setFeedbackFor({ id, mode: "issue" });
   }
 
+  // Keep latest handlers in a ref so memoized message rows never re-render while typing.
+  const handlersRef = useRef({
+    handleReaction,
+    handleRegenerate,
+    handleEdit,
+    handleReport,
+    handleSelectWayfindingCandidate,
+  });
+  handlersRef.current = {
+    handleReaction,
+    handleRegenerate,
+    handleEdit,
+    handleReport,
+    handleSelectWayfindingCandidate,
+  };
+
+  const stableReact = useCallback((id: string, type: Reaction) => {
+    handlersRef.current.handleReaction(id, type);
+  }, []);
+  const stableRegenerate = useCallback((index: number) => {
+    void handlersRef.current.handleRegenerate(index);
+  }, []);
+  const stableEdit = useCallback((index: number, newContent: string) => {
+    void handlersRef.current.handleEdit(index, newContent);
+  }, []);
+  const stableReport = useCallback((id: string) => {
+    handlersRef.current.handleReport(id);
+  }, []);
+  const stableSelectWayfinding = useCallback((candidate: WayfindingCandidate) => {
+    void handlersRef.current.handleSelectWayfindingCandidate(candidate);
+  }, []);
+  const stablePreviewFile = useCallback((file: PreviewFile) => {
+    setPreviewFile(file);
+  }, []);
+
   return (
     <div className="chat-workspace relative flex h-full min-h-0 w-full min-w-0 flex-row overflow-hidden bg-background text-foreground transition-colors">
       {/* Chat Column */}
@@ -786,45 +885,21 @@ export function ChatPage() {
                   const idx = item.kind === "reply" ? item.firstIndex : item.index;
                   return (
                   <Fragment key={message.id}>
-                    <MessageBubble
+                    <MemoizedMessageRow
                       message={message}
                       steps={item.kind === "reply" ? item.steps : undefined}
                       userPrompt={precedingUserPrompt}
-                      ref={
-                        message.role === "user"
-                          ? registerMessageRef(message.id)
-                          : undefined
-                      }
+                      idx={idx}
                       reaction={reactions[message.id]}
-                      onLike={
-                        message.role !== "user"
-                          ? () => handleReaction(message.id, "like")
-                          : undefined
-                      }
-                      onDislike={
-                        message.role !== "user"
-                          ? () => handleReaction(message.id, "dislike")
-                          : undefined
-                      }
-                      onRegenerate={
-                        message.role !== "user"
-                          ? () => handleRegenerate(idx)
-                          : undefined
-                      }
-                      onEdit={
-                        message.role === "user"
-                          ? (newContent) => handleEdit(idx, newContent)
-                          : undefined
-                      }
-                      onReport={
-                        message.role !== "user"
-                          ? () => handleReport(message.id)
-                          : undefined
-                      }
                       regenerateDisabled={loading}
-                      onPreviewFile={(f) => setPreviewFile(f)}
                       attachedFiles={attachedFilesByMessageId.get(message.id)}
-                      onSelectWayfindingCandidate={handleSelectWayfindingCandidate}
+                      registerMessageRef={registerMessageRef}
+                      onReact={stableReact}
+                      onRegenerate={stableRegenerate}
+                      onEdit={stableEdit}
+                      onReport={stableReport}
+                      onPreviewFile={stablePreviewFile}
+                      onSelectWayfindingCandidate={stableSelectWayfinding}
                     />
 
                     {/* Feedback panel: opens under a reply after like/dislike or report */}

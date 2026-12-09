@@ -11,7 +11,9 @@ import { readMicrosoftCallback } from "../lib/microsoftAuth";
 export function AuthVerifyPage() {
   const nav = useNavigate();
   const { microsoftLogin } = useAuth();
-  const [status, setStatus] = useState<"verifying" | "success" | "error">("verifying");
+  const [status, setStatus] = useState<"verifying" | "success" | "error">(
+    "verifying",
+  );
   const [errorMessage, setErrorMessage] = useState("");
   // StrictMode runs effects twice in dev; the code is single-use, so exchange it once.
   const started = useRef(false);
@@ -42,11 +44,19 @@ export function AuthVerifyPage() {
       return;
     }
 
-    microsoftLogin(callback.code, callback.codeVerifier, callback.nonce, callback.redirectUri)
+    microsoftLogin(
+      callback.code,
+      callback.codeVerifier,
+      callback.nonce,
+      callback.redirectUri,
+    )
       .then(() => {
         if (!mounted.current) return;
         setStatus("success");
-        redirectTimer.current = window.setTimeout(() => nav(callback.returnTo, { replace: true }), 800);
+        redirectTimer.current = window.setTimeout(
+          () => nav(callback.returnTo, { replace: true }),
+          800,
+        );
       })
       .catch((err: Error) => {
         if (!mounted.current) return;
@@ -60,25 +70,43 @@ export function AuthVerifyPage() {
       <div className="w-full max-w-md rounded-2xl sm:rounded-3xl border border-border bg-card p-6 sm:p-8 text-center shadow-sm">
         {status === "verifying" && (
           <>
-            <Loader2 className="mx-auto animate-spin text-brand-text" size={36} />
-            <h1 className="mt-5 text-xl font-bold text-foreground">Đang xác thực...</h1>
-            <p className="mt-2 text-sm text-muted-foreground">Vui lòng chờ trong giây lát.</p>
+            <Loader2
+              className="mx-auto animate-spin text-brand-text"
+              size={36}
+            />
+            <h1 className="mt-5 text-xl font-bold text-foreground">
+              Đang xác thực...
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Vui lòng chờ trong giây lát.
+            </p>
           </>
         )}
 
         {status === "success" && (
           <>
             <CheckCircle2 className="mx-auto text-brand-text" size={40} />
-            <h1 className="mt-5 text-xl font-bold text-foreground">Đăng nhập thành công</h1>
-            <p className="mt-2 text-sm text-muted-foreground">Đang chuyển hướng...</p>
+            <h1 className="mt-5 text-xl font-bold text-foreground">
+              Đăng nhập thành công
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Đang chuyển hướng...
+            </p>
           </>
         )}
 
         {status === "error" && (
           <>
-            <AlertCircle className="mx-auto text-rose-600 dark:text-rose-400" size={40} />
-            <h1 className="mt-5 text-xl font-bold text-foreground">Không thể đăng nhập</h1>
-            <p className="mt-2 break-words text-sm text-rose-600 dark:text-rose-400">{errorMessage}</p>
+            <AlertCircle
+              className="mx-auto text-rose-600 dark:text-rose-400"
+              size={40}
+            />
+            <h1 className="mt-5 text-xl font-bold text-foreground">
+              Không thể đăng nhập
+            </h1>
+            <p className="mt-2 break-words text-sm text-rose-600 dark:text-rose-400">
+              {errorMessage}
+            </p>
             <Link
               to="/login"
               replace

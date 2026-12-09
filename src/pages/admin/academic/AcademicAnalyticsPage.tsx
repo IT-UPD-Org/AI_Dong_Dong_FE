@@ -215,7 +215,9 @@ export function AcademicAnalyticsPage() {
         onFilterChange={setFilters}
         faculties={faculties}
         canExport={allGroupRows.length > 0}
-        onExportExcel={() => exportGroupRowsToExcel(allGroupRows)}
+        onExportExcel={() => {
+          void exportGroupRowsToExcel(allGroupRows);
+        }}
       />
 
       {error && (

@@ -1,20 +1,15 @@
-import * as Sentry from "@sentry/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "sonner";
 import App from "./App";
 import { Analytics } from "./lib/analytics";
+import { installChunkErrorRecovery } from "./lib/appInit";
+import { initSentryLazy } from "./lib/sentry";
 import "./index.css";
 
-if (import.meta.env.VITE_SENTRY_DSN) {
-  Sentry.init({
-    dsn: import.meta.env.VITE_SENTRY_DSN,
-    integrations: [Sentry.replayIntegration()],
-    tracesSampleRate: 1.0,
-    replaysOnErrorSampleRate: 1.0,
-  });
-}
+installChunkErrorRecovery();
+initSentryLazy();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

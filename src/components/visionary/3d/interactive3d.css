@@ -1,0 +1,168 @@
+/* Adaptive Light & Dark Scientific Studio 3D Stage & FLIP Expand Modal */
+
+.uai-3d-stage {
+  background:
+    radial-gradient(circle at 50% 44%, #f7faf4 0%, #edf3e8 56%, #e3ece0 100%);
+  border-color: #dde5d5;
+  transition:
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 260ms ease,
+    opacity 220ms ease;
+}
+
+.dark .uai-3d-stage {
+  background:
+    radial-gradient(circle at 50% 44%, #0f1a14 0%, #09100c 58%, #050806 100%);
+  border-color: rgb(52 211 153 / 0.22);
+}
+
+.uai-3d-stage:hover,
+.uai-3d-stage:focus-within {
+  border-color: rgb(0 143 90 / 0.55);
+  box-shadow:
+    0 0 0 1px rgb(0 143 90 / 0.16),
+    0 14px 32px -16px rgb(32 40 32 / 0.18);
+}
+
+.dark .uai-3d-stage:hover,
+.dark .uai-3d-stage:focus-within {
+  border-color: rgb(52 211 153 / 0.6);
+  box-shadow:
+    0 0 0 1px rgb(52 211 153 / 0.22),
+    0 16px 36px -14px rgb(0 168 107 / 0.28);
+}
+
+.uai-3d-stage__grid {
+  background-image:
+    linear-gradient(to right, rgb(0 143 90 / 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 143 90 / 0.085) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 35%, transparent 100%);
+}
+
+.dark .uai-3d-stage__grid {
+  background-image:
+    linear-gradient(to right, rgb(52 211 153 / 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(52 211 153 / 0.1) 1px, transparent 1px);
+}
+
+/* Subtle studio contact shadow beneath floating white 3D silhouettes */
+.uai-3d-stage__shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgb(32 46 36 / 0.16) 0%,
+    rgb(32 46 36 / 0.06) 44%,
+    transparent 72%
+  );
+}
+
+.dark .uai-3d-stage__shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgb(0 168 107 / 0.24) 0%,
+    rgb(0 168 107 / 0.08) 46%,
+    transparent 72%
+  );
+}
+
+/* Full-viewport Modal Backdrop — adapts cleanly between Light frosted blur & Dark focus dim */
+.uai-3d-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(8px, 2.5vw, 32px);
+  background: rgb(32 40 32 / 0);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition:
+    background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-backdrop-filter 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uai-3d-modal-backdrop[data-phase="open"] {
+  background: rgb(28 36 30 / 0.34);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.dark .uai-3d-modal-backdrop[data-phase="open"] {
+  background: rgb(4 8 6 / 0.72);
+}
+
+/* Expanding 3D Modal Shell (FLIP transform target) */
+.uai-3d-modal-shell {
+  position: relative;
+  width: min(1160px, 100%);
+  max-height: min(92dvh, 780px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 18px;
+  border: 1px solid #d5e2d2;
+  background: #ffffff;
+  color: #202820;
+  box-shadow:
+    0 0 0 1px rgb(0 143 90 / 0.08) inset,
+    0 24px 64px -20px rgb(20 32 24 / 0.28),
+    0 8px 24px -10px rgb(0 143 90 / 0.12);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms ease;
+}
+
+@media (min-width: 640px) {
+  .uai-3d-modal-shell {
+    max-height: min(86dvh, 760px);
+    border-radius: 20px;
+  }
+}
+
+.dark .uai-3d-modal-shell {
+  border-color: rgb(52 211 153 / 0.26);
+  background: #0d1410;
+  color: #eef3ea;
+  box-shadow:
+    0 0 0 1px rgb(52 211 153 / 0.12) inset,
+    0 28px 72px -18px rgb(0 0 0 / 0.72),
+    0 8px 28px -10px rgb(0 168 107 / 0.24);
+}
+
+.uai-3d-modal-info {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 340ms cubic-bezier(0.22, 1, 0.36, 1) 120ms,
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+
+.uai-3d-modal-backdrop[data-phase="open"] .uai-3d-modal-info {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.uai-3d-modal-backdrop[data-phase="closing"] .uai-3d-modal-info {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition-delay: 0ms;
+  transition-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uai-3d-stage,
+  .uai-3d-modal-backdrop,
+  .uai-3d-modal-shell,
+  .uai-3d-modal-info {
+    transition: none !important;
+    animation: none !important;
+  }
+}

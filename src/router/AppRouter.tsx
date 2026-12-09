@@ -1,13 +1,27 @@
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useSearchParams } from "react-router-dom";
-import { AppShell } from "../components/layout/AppShell";
 import { PublicLayout } from "../components/layout/PublicLayout";
 import { ProtectedRoute } from "../components/auth/ProtectedRoute";
 import { AdminRoute } from "../components/auth/AdminRoute";
-import { AdminAcademicPage } from "../pages/admin/AdminAcademicPage";
-import { AcademicDashboardPage } from "../pages/AcademicDashboardPage";
 import { PublicRoute } from "../components/auth/PublicRoute";
 import { useAuth } from "../contexts/AuthContext";
+
+const AppShell = lazy(() =>
+  import("../components/layout/AppShell").then((m) => ({
+    default: m.AppShell,
+  })),
+);
+
+const AdminAcademicPage = lazy(() =>
+  import("../pages/admin/AdminAcademicPage").then((m) => ({
+    default: m.AdminAcademicPage,
+  })),
+);
+const AcademicDashboardPage = lazy(() =>
+  import("../pages/AcademicDashboardPage").then((m) => ({
+    default: m.AcademicDashboardPage,
+  })),
+);
 
 const AdminPage = lazy(() =>
   import("../pages/admin/AdminPage").then((m) => ({ default: m.AdminPage })),
@@ -123,7 +137,8 @@ function AcademicRouteEntry() {
 
 export function AppRouter() {
   return (
-    <Routes>
+    <Suspense fallback={null}>
+      <Routes>
       {/* PUBLIC ROUTES */}
       <Route element={<PublicLayout />}>
         <Route
@@ -151,18 +166,22 @@ export function AppRouter() {
             printed to the backend console is what protects it. */}
         <Route path="/admin/create" element={<CreateAccountPage />} />
 
+        {/* Landing Page accessible to both guests and signed-in users via SPA navigation */}
+        <Route path="/" element={<LandingPage />} />
+
         {/* CÁC ROUTE CHỈ CHO NGƯỜI CHƯA ĐĂNG NHẬP */}
         <Route element={<PublicRoute />}>
-          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
         </Route>
       </Route>
 
-      {/* BẢN ĐỒ CAMPUS: mở được cả khi chưa đăng nhập và khi đã vào AppShell */}
+      {/* BẢN ĐỒ CAMPUS & ĐỊNH HƯỚNG PHÁT TRIỂN: mở được cả khi chưa đăng nhập và khi đã vào AppShell */}
       <Route element={<MapShellSwitch />}>
         <Route path="/map" element={<MapRoutePage />} />
+        <Route path="/development" element={<VisionaryPage />} />
+        <Route path="/visionary" element={<VisionaryPage />} />
       </Route>
 
       {/* PROTECTED ROUTES: CHỈ TRUY CẬP ĐƯỢC SAU KHI ĐƯỢC CẤP QUYỀN (PERMISSION) */}
@@ -177,7 +196,6 @@ export function AppRouter() {
             element={<CareerUniversePage />}
           />
           <Route path="/chat/contributors" element={<ContributorsPage />} />
-          <Route path="/visionary" element={<VisionaryPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/knowledge" element={<KnowledgePage />} />
           <Route path="/documents" element={<DocumentsPage />} />
@@ -198,6 +216,7 @@ export function AppRouter() {
       {/* FALLBACK */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }
 

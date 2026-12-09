@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useMatch, useNavigate } from "react-router-dom";
 import {
   BarChart3 as BarChart3Icon,
@@ -38,15 +38,107 @@ import { DocumentProcessingNotifications } from "./DocumentProcessingNotificatio
 import { useLanguage } from "../../contexts/LanguageContext";
 
 const SIDEBAR_COLLAPSED_KEY = "app_sidebar_collapsed";
+const SIDEBAR_MORE_OPEN_KEY = "uai_sidebar_more_open";
 
 const SECONDARY_NAV_PATHS = [
   "/map",
   "/chat/career-universe",
   "/chat/contributors",
+  "/development",
   "/visionary",
-  "/academic",
-  "/admin/academic",
 ] as const;
+
+interface RecentChatsListProps {
+  loading: boolean;
+  recentChats: Conversation[];
+  currentChatId: string | null;
+  promptSnippets: Record<string, string>;
+  onSelectChat: () => void;
+  onDeleteChat: (id: string, title: string) => void;
+  t: (key: string, fallback?: string) => string;
+}
+
+const RecentChatsList = memo(function RecentChatsList({
+  loading,
+  recentChats,
+  currentChatId,
+  promptSnippets,
+  onSelectChat,
+  onDeleteChat,
+  t,
+}: RecentChatsListProps) {
+  if (loading) {
+    return (
+      <div
+        className="flex flex-col gap-1 py-1"
+        role="status"
+        aria-label={t("loadingRecentChats")}
+      >
+        <span className="sr-only">{t("loadingRecentChats")}</span>
+        {[90, 75, 82, 60].map((widthPercent, i) => (
+          <div
+            key={i}
+            className="flex min-h-7 items-center gap-2 rounded-md px-2 py-1 animate-pulse motion-reduce:animate-none"
+          >
+            <div className="size-3 shrink-0 rounded bg-muted/50" />
+            <div
+              className="h-2.5 rounded bg-muted/50"
+              style={{ width: `${widthPercent}%` }}
+            />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (recentChats.length === 0) {
+    return (
+      <p className="px-2 py-2 text-xs text-muted-foreground italic">
+        {t("noRecentChats")}
+      </p>
+    );
+  }
+
+  return (
+    <>
+      {recentChats.map((conversation) => {
+        const isCurrent = currentChatId === conversation.id;
+        const displayTitle = resolveConversationTitle(
+          conversation.id,
+          conversation.title,
+          t("newChat"),
+          promptSnippets[conversation.id],
+        );
+
+        return (
+          <div key={conversation.id} className="group relative">
+            <NavLink
+              to={`/c/${conversation.id}`}
+              onClick={onSelectChat}
+              title={displayTitle}
+              className={`flex min-h-9 md:min-h-0 w-full min-w-0 items-center truncate rounded-md py-1.5 pl-2 pr-8 text-left text-xs transition-colors ${
+                isCurrent
+                  ? "bg-brand-soft/60 font-medium text-brand-text"
+                  : "text-fg-secondary hover:bg-hover hover:text-foreground"
+              }`}
+            >
+              <span className="truncate">{displayTitle}</span>
+            </NavLink>
+            <button
+              type="button"
+              aria-label={`${t("delete")} ${displayTitle}`}
+              title={t("delete")}
+              onClick={() => onDeleteChat(conversation.id, displayTitle)}
+              className="absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded text-muted-foreground opacity-70 hover:text-destructive focus:opacity-100 md:opacity-0 md:group-hover:opacity-100 cursor-pointer"
+            >
+              <Trash2Icon size={12} />
+            </button>
+          </div>
+        );
+      })}
+    </>
+  );
+});
 
 export function AppShell() {
   const navigate = useNavigate();
@@ -165,8 +257,27 @@ export function AppShell() {
     (path) => location.pathname === path || location.pathname.startsWith(`${path}/`),
   );
 
-  // "Thêm..." controls visibility of secondary navigation and auto-expands on any secondary route.
-  const [isMoreOpen, setIsMoreOpen] = useState(() => isSecondaryRouteActive);
+  // "Thêm..." controls visibility of secondary navigation, persists per session, and auto-expands on any secondary route.
+  const [isMoreOpen, setIsMoreOpen] = useState<boolean>(() => {
+    if (isSecondaryRouteActive) return true;
+    try {
+      return sessionStorage.getItem(SIDEBAR_MORE_OPEN_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleMoreOpen = useCallback(() => {
+    setIsMoreOpen((prev) => {
+      const next = !prev;
+      try {
+        sessionStorage.setItem(SIDEBAR_MORE_OPEN_KEY, next ? "1" : "0");
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     if (isSecondaryRouteActive) {
@@ -193,16 +304,20 @@ export function AppShell() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileDrawerOpen]);
 
-  const handleLogout = async () => {
+  const closeMobileDrawer = useCallback(() => {
+    setMobileDrawerOpen(false);
+  }, []);
+
+  const handleLogout = useCallback(async () => {
     setMobileDrawerOpen(false);
     await logout();
     navigate("/login", { replace: true });
-  };
+  }, [logout, navigate]);
 
-  const handleNewChat = () => {
+  const handleNewChat = useCallback(() => {
     setMobileDrawerOpen(false);
     navigate("/chat", { state: { newChatKey: crypto.randomUUID() } });
-  };
+  }, [navigate]);
 
   const { requestDelete: handleDeleteChat, dialog: deleteChatDialog } =
     useDeleteChat((id) => {
@@ -211,35 +326,38 @@ export function AppShell() {
         navigate("/chat", { state: { newChatKey: crypto.randomUUID() } });
     });
 
-  /** Compact Linear/Vercel-inspired nav item: minimal height, subtle active tint, no hover block or animation. */
-  const sideNavClass = ({ isActive }: { isActive: boolean }) =>
-    `flex min-h-9 md:min-h-0 items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] leading-5 transition-none ${
-      sidebarCollapsed ? "md:justify-center md:px-0" : ""
-    } ${
-      isActive
-        ? "bg-brand-soft/60 font-medium text-brand-text"
-        : "text-fg-secondary hover:text-foreground"
-    }`;
+  /** Unified sidebar nav item: identical left alignment, padding, icon/text positioning, and hover/active states. */
+  const sideNavClass = useCallback(
+    ({ isActive }: { isActive: boolean }) =>
+      `flex min-h-9 md:min-h-0 w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] leading-5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+        sidebarCollapsed ? "md:justify-center md:px-0" : ""
+      } ${
+        isActive
+          ? "bg-brand-soft/60 font-medium text-brand-text"
+          : "text-fg-secondary hover:bg-hover hover:text-foreground"
+      }`,
+    [sidebarCollapsed],
+  );
 
   // Resolve active chat title or localized route title for the compact mobile top bar.
-  const activeConversation = currentChatId
-    ? recentChats.find((c) => c.id === currentChatId)
-    : undefined;
-  const activeChatTitle = currentChatId
-    ? promptSnippets[currentChatId] ||
-      (activeConversation && !isGenericTitle(activeConversation.title)
-        ? activeConversation.title
-        : undefined)
-    : undefined;
+  const activeChatTitle = useMemo(() => {
+    if (!currentChatId) return undefined;
+    if (promptSnippets[currentChatId]) return promptSnippets[currentChatId];
+    const activeConversation = recentChats.find((c) => c.id === currentChatId);
+    if (activeConversation && !isGenericTitle(activeConversation.title)) {
+      return activeConversation.title;
+    }
+    return undefined;
+  }, [currentChatId, promptSnippets, recentChats]);
 
-  const mobilePageTitle = (() => {
+  const mobilePageTitle = useMemo(() => {
     if (location.pathname === "/chat/career-universe") return t("navCareerUniverse");
     if (location.pathname === "/map") return t("navMap");
     if (location.pathname === "/history") return t("navHistory");
     if (location.pathname === "/documents") return t("navDocuments");
     if (location.pathname === "/knowledge") return t("navKnowledge");
     if (location.pathname === "/chat/contributors") return t("navContributors");
-    if (location.pathname === "/visionary") return t("navVisionary");
+    if (location.pathname === "/development" || location.pathname === "/visionary") return t("navVisionary");
     if (location.pathname === "/academic") return t("navAcademicAnalytics");
     if (location.pathname.startsWith("/admin/academic")) return t("navAcademicAnalytics");
     if (location.pathname.startsWith("/admin")) return t("navAdmin");
@@ -247,7 +365,7 @@ export function AppShell() {
     if (location.pathname === "/settings") return t("settings");
     if (activeChatTitle) return activeChatTitle;
     return null;
-  })();
+  }, [location.pathname, activeChatTitle, t]);
 
   return (
     <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-background text-foreground transition-colors md:flex-row">
@@ -364,12 +482,12 @@ export function AppShell() {
           </button>
         </div>
 
-        {/* New Chat CTA */}
+        {/* New Chat CTA — aligned on the exact same left rail as every nav item */}
         <button
           type="button"
           onClick={handleNewChat}
           title={t("newChat")}
-          className={`mb-3 flex min-h-9 md:min-h-0 w-full shrink-0 items-center gap-2 rounded-lg bg-foreground px-2.5 py-1.5 text-left text-[13px] font-medium text-background hover:opacity-90 cursor-pointer ${
+          className={`mb-3 flex min-h-9 md:min-h-0 w-full shrink-0 items-center gap-2.5 rounded-lg bg-foreground px-2 py-1.5 text-left text-[13px] font-medium text-background transition-opacity hover:opacity-90 cursor-pointer ${
             sidebarCollapsed ? "md:justify-center md:px-0" : ""
           }`}
         >
@@ -379,13 +497,13 @@ export function AppShell() {
           </span>
         </button>
 
-        {/* Primary Navigation */}
+        {/* Primary Navigation — zero nested indentation; every item shares exact left alignment */}
         <nav aria-label="Điều hướng" className="flex shrink-0 flex-col gap-0.5">
           {/* Lịch sử */}
           <NavLink
             to="/history"
             title={t("navHistory")}
-            onClick={() => setMobileDrawerOpen(false)}
+            onClick={closeMobileDrawer}
             className={sideNavClass}
           >
             <HistoryIcon size={15} strokeWidth={1.75} className="shrink-0" />
@@ -398,7 +516,7 @@ export function AppShell() {
           <NavLink
             to="/documents"
             title={t("navDocuments")}
-            onClick={() => setMobileDrawerOpen(false)}
+            onClick={closeMobileDrawer}
             className={sideNavClass}
           >
             <FileTextIcon size={15} strokeWidth={1.75} className="shrink-0" />
@@ -410,16 +528,16 @@ export function AppShell() {
           {/* Collapsible "Thêm..." trigger for secondary navigation */}
           <button
             type="button"
-            onClick={() => setIsMoreOpen((prev) => !prev)}
+            onClick={toggleMoreOpen}
             aria-expanded={isMoreOpen}
             aria-controls="sidebar-secondary-nav"
             title={t("navMore")}
-            className={`flex min-h-9 md:min-h-0 w-full items-center justify-between rounded-md px-2 py-1.5 text-[13px] leading-5 transition-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            className={`flex min-h-9 md:min-h-0 w-full items-center justify-between rounded-md px-2 py-1.5 text-[13px] leading-5 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               sidebarCollapsed ? "md:justify-center md:px-0" : ""
             } ${
               !isMoreOpen && isSecondaryRouteActive
                 ? "bg-brand-soft/60 font-medium text-brand-text"
-                : "text-fg-secondary hover:text-foreground"
+                : "text-fg-secondary hover:bg-hover hover:text-foreground"
             }`}
           >
             <span className="flex min-w-0 items-center gap-2.5">
@@ -437,19 +555,17 @@ export function AppShell() {
             )}
           </button>
 
-          {/* Secondary Navigation (visible when "Thêm..." is expanded) */}
+          {/* Secondary Navigation — strictly flat alignment with main nav (NO nested indent) */}
           {isMoreOpen && (
             <div
               id="sidebar-secondary-nav"
-              className={`flex flex-col gap-0.5 ${
-                sidebarCollapsed ? "" : "pl-2 border-l border-border/60 ml-3"
-              }`}
+              className="flex flex-col gap-0.5"
             >
               {/* Bản đồ trường */}
               <NavLink
                 to="/map"
                 title={t("navMap")}
-                onClick={() => setMobileDrawerOpen(false)}
+                onClick={closeMobileDrawer}
                 className={sideNavClass}
               >
                 <MapPinIcon size={15} strokeWidth={1.75} className="shrink-0" />
@@ -461,7 +577,7 @@ export function AppShell() {
               {/* Cây Nghề Nghiệp */}
               <NavLink
                 to="/chat/career-universe"
-                onClick={() => setMobileDrawerOpen(false)}
+                onClick={closeMobileDrawer}
                 className={sideNavClass}
                 title="Khám phá tiềm năng nghề nghiệp của bạn"
               >
@@ -475,7 +591,7 @@ export function AppShell() {
               <NavLink
                 to="/chat/contributors"
                 title={t("navContributors")}
-                onClick={() => setMobileDrawerOpen(false)}
+                onClick={closeMobileDrawer}
                 className={sideNavClass}
               >
                 <UsersIcon size={15} strokeWidth={1.75} className="shrink-0" />
@@ -486,9 +602,9 @@ export function AppShell() {
 
               {/* Định hướng phát triển */}
               <NavLink
-                to="/visionary"
+                to="/development"
                 title={t("navVisionary")}
-                onClick={() => setMobileDrawerOpen(false)}
+                onClick={closeMobileDrawer}
                 className={sideNavClass}
               >
                 <CompassIcon size={15} strokeWidth={1.75} className="shrink-0" />
@@ -496,13 +612,43 @@ export function AppShell() {
                   {t("navVisionary")}
                 </span>
               </NavLink>
+            </div>
+          )}
+        </nav>
 
-              {/* Phân tích đào tạo */}
+        {/* Administration / Academic Group */}
+        {(isAdmin || canAccessAcademic) && (
+          <div className="mt-2.5 shrink-0 border-t border-border/70 pt-2.5">
+            <p
+              className={`mb-1 px-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground ${
+                sidebarCollapsed ? "md:hidden" : ""
+              }`}
+            >
+              {isAdmin ? t("navAdminSection") : t("navAcademicSection")}
+            </p>
+            <nav
+              aria-label={isAdmin ? t("navAdminSection") : t("navAcademicSection")}
+              className="flex flex-col gap-0.5"
+            >
+              {isAdmin && (
+                <NavLink
+                  to="/admin"
+                  end
+                  title={t("navAdmin")}
+                  onClick={closeMobileDrawer}
+                  className={sideNavClass}
+                >
+                  <ShieldCheckIcon size={15} strokeWidth={1.75} className="shrink-0" />
+                  <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
+                    {t("navAdmin")}
+                  </span>
+                </NavLink>
+              )}
               {canAccessAcademic && (
                 <NavLink
                   to={academicRoute}
                   title={t("navAcademicAnalytics")}
-                  onClick={() => setMobileDrawerOpen(false)}
+                  onClick={closeMobileDrawer}
                   className={sideNavClass}
                 >
                   <BarChart3Icon size={15} strokeWidth={1.75} className="shrink-0" />
@@ -511,33 +657,6 @@ export function AppShell() {
                   </span>
                 </NavLink>
               )}
-            </div>
-          )}
-        </nav>
-
-        {/* Administration Group */}
-        {isAdmin && (
-          <div className="mt-2.5 shrink-0 border-t border-border/70 pt-2.5">
-            <p
-              className={`mb-1 px-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground ${
-                sidebarCollapsed ? "md:hidden" : ""
-              }`}
-            >
-              {t("navAdminSection")}
-            </p>
-            <nav aria-label={t("navAdminSection")} className="flex flex-col gap-0.5">
-              <NavLink
-                to="/admin"
-                end
-                title={t("navAdmin")}
-                onClick={() => setMobileDrawerOpen(false)}
-                className={sideNavClass}
-              >
-                <ShieldCheckIcon size={15} strokeWidth={1.75} className="shrink-0" />
-                <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
-                  {t("navAdmin")}
-                </span>
-              </NavLink>
             </nav>
           </div>
         )}
@@ -553,69 +672,15 @@ export function AppShell() {
           </p>
 
           <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto [scrollbar-width:thin]">
-            {loadingRecentChats ? (
-              <div
-                className="flex flex-col gap-1 px-1 py-1"
-                role="status"
-                aria-label={t("loadingRecentChats")}
-              >
-                <span className="sr-only">{t("loadingRecentChats")}</span>
-                {[90, 75, 82, 60].map((widthPercent, i) => (
-                  <div
-                    key={i}
-                    className="flex min-h-7 items-center gap-2 rounded-md px-2 py-1 animate-pulse motion-reduce:animate-none"
-                  >
-                    <div className="size-3 shrink-0 rounded bg-muted/50" />
-                    <div
-                      className="h-2.5 rounded bg-muted/50"
-                      style={{ width: `${widthPercent}%` }}
-                    />
-                  </div>
-                ))}
-              </div>
-            ) : recentChats.length === 0 ? (
-              <p className="px-2 py-2 text-xs text-muted-foreground italic">
-                {t("noRecentChats")}
-              </p>
-            ) : (
-              recentChats.map((conversation) => {
-                const isCurrent = currentChatId === conversation.id;
-                const displayTitle = resolveConversationTitle(
-                  conversation.id,
-                  conversation.title,
-                  t("newChat"),
-                  promptSnippets[conversation.id],
-                );
-
-                return (
-                  <div key={conversation.id} className="group relative">
-                    <NavLink
-                      to={`/c/${conversation.id}`}
-                      onClick={() => setMobileDrawerOpen(false)}
-                      title={displayTitle}
-                      className={`flex min-h-9 md:min-h-0 w-full min-w-0 items-center truncate rounded-md py-1.5 pl-2 pr-8 text-left text-xs transition-none ${
-                        isCurrent
-                          ? "bg-brand-soft/60 font-medium text-brand-text"
-                          : "text-fg-secondary hover:text-foreground"
-                      }`}
-                    >
-                      <span className="truncate">{displayTitle}</span>
-                    </NavLink>
-                    <button
-                      type="button"
-                      aria-label={`${t("delete")} ${displayTitle}`}
-                      title={t("delete")}
-                      onClick={() =>
-                        handleDeleteChat(conversation.id, displayTitle)
-                      }
-                      className="absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded text-muted-foreground opacity-70 hover:text-destructive focus:opacity-100 md:opacity-0 md:group-hover:opacity-100 cursor-pointer"
-                    >
-                      <Trash2Icon size={12} />
-                    </button>
-                  </div>
-                );
-              })
-            )}
+            <RecentChatsList
+              loading={loadingRecentChats}
+              recentChats={recentChats}
+              currentChatId={currentChatId}
+              promptSnippets={promptSnippets}
+              onSelectChat={closeMobileDrawer}
+              onDeleteChat={handleDeleteChat}
+              t={t}
+            />
           </div>
         </div>
 

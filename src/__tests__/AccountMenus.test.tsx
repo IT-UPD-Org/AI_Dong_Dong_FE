@@ -33,6 +33,7 @@ const student = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  sessionStorage.clear();
   mockLogout.mockResolvedValue(undefined);
   mockAuth = {
     user: student,
@@ -111,6 +112,7 @@ describe("AppShell sidebar account menu", () => {
           <Route element={<AppShell />}>
             <Route path="/chat" element={<div>chat page</div>} />
             <Route path="/map" element={<div>map page</div>} />
+            <Route path="/development" element={<div>development page</div>} />
             <Route path="/profile" element={<div>profile page</div>} />
           </Route>
           <Route path="/login" element={<div>login screen</div>} />
@@ -162,56 +164,81 @@ describe("AppShell sidebar account menu", () => {
       expect(sidebar().queryByRole("link", { name: /Kho tri thức/ })).not.toBeInTheDocument();
     });
 
-    it("shows only primary items and Thêm... by default, and toggles secondary items on click", async () => {
+    it("shows aligned primary items, Thêm... (4 secondary items including Định hướng phát triển without indent), and places Phân tích đào tạo outside Thêm...", async () => {
       const user = openShell();
 
-      expect(sidebar().getByRole("link", { name: /Lịch sử/ })).toHaveAttribute("href", "/history");
-      expect(sidebar().getByRole("link", { name: /Tài liệu/ })).toHaveAttribute("href", "/documents");
+      const historyLink = sidebar().getByRole("link", { name: /Lịch sử/ });
+      const docsLink = sidebar().getByRole("link", { name: /Tài liệu/ });
+      expect(historyLink).toHaveAttribute("href", "/history");
+      expect(docsLink).toHaveAttribute("href", "/documents");
       expect(sidebar().queryByRole("link", { name: /Bản đồ trường/ })).not.toBeInTheDocument();
-      expect(sidebar().queryByRole("link", { name: /Phân tích đào tạo/ })).not.toBeInTheDocument();
       expect(sidebar().queryByRole("link", { name: /Quản trị/ })).not.toBeInTheDocument();
+      expect(sidebar().queryByRole("link", { name: /Định hướng phát triển/ })).not.toBeInTheDocument();
+
+      // For students, Phân tích đào tạo is outside Thêm... under its own divider section.
+      const academicLink = sidebar().getByRole("link", { name: /Phân tích đào tạo/ });
+      expect(academicLink).toHaveAttribute("href", "/academic");
 
       const moreBtn = sidebar().getByRole("button", { name: /Thêm\.\.\./ });
       expect(moreBtn).toHaveAttribute("aria-expanded", "false");
 
       await user.click(moreBtn);
       expect(moreBtn).toHaveAttribute("aria-expanded", "true");
-      expect(sidebar().getByRole("link", { name: /Bản đồ trường/ })).toHaveAttribute("href", "/map");
-      expect(sidebar().getByRole("link", { name: /Cây Nghề Nghiệp/ })).toHaveAttribute("href", "/chat/career-universe");
-      expect(sidebar().getByRole("link", { name: /Người đóng góp/ })).toHaveAttribute("href", "/chat/contributors");
-      expect(sidebar().getByRole("link", { name: /Định hướng phát triển/ })).toHaveAttribute("href", "/visionary");
-      expect(sidebar().getByRole("link", { name: /Phân tích đào tạo/ })).toHaveAttribute("href", "/academic");
+
+      // Expanded secondary container must have ZERO nested indentation.
+      const secondaryContainer = document.getElementById("sidebar-secondary-nav");
+      expect(secondaryContainer).not.toBeNull();
+      expect(secondaryContainer!.className).not.toContain("pl-");
+      expect(secondaryContainer!.className).not.toContain("ml-");
+      expect(secondaryContainer!.className).not.toContain("border-l");
+
+      expect(within(secondaryContainer!).getByRole("link", { name: /Bản đồ trường/ })).toHaveAttribute("href", "/map");
+      expect(within(secondaryContainer!).getByRole("link", { name: /Cây Nghề Nghiệp/ })).toHaveAttribute("href", "/chat/career-universe");
+      expect(within(secondaryContainer!).getByRole("link", { name: /Người đóng góp/ })).toHaveAttribute("href", "/chat/contributors");
+      expect(within(secondaryContainer!).getByRole("link", { name: /Định hướng phát triển/ })).toHaveAttribute("href", "/development");
+
+      // Phân tích đào tạo stays outside Thêm... in its dedicated divider section.
+      expect(within(secondaryContainer!).queryByRole("link", { name: /Phân tích đào tạo/ })).not.toBeInTheDocument();
       expect(sidebar().queryByRole("link", { name: /Đánh giá học vụ/ })).not.toBeInTheDocument();
 
       // Clicking Thêm... again collapses the secondary items
       await user.click(moreBtn);
       expect(moreBtn).toHaveAttribute("aria-expanded", "false");
       expect(sidebar().queryByRole("link", { name: /Bản đồ trường/ })).not.toBeInTheDocument();
+      expect(sidebar().queryByRole("link", { name: /Định hướng phát triển/ })).not.toBeInTheDocument();
     });
 
-    it("auto-expands Thêm... and highlights active secondary route when visiting /map or /chat/contributors", async () => {
-      const user = openShell(false, ["/map"]);
+    it("auto-expands Thêm... and highlights active secondary route when visiting /map or /development", async () => {
+      const user = openShell(false, ["/development"]);
 
-      const mapLink = sidebar().getByRole("link", { name: /Bản đồ trường/ });
-      expect(mapLink).toHaveAttribute("href", "/map");
-      expect(mapLink).toHaveAttribute("aria-current", "page");
-      expect(mapLink.className).toContain("bg-brand-soft");
+      const devLink = sidebar().getByRole("link", { name: /Định hướng phát triển/ });
+      expect(devLink).toHaveAttribute("href", "/development");
+      expect(devLink).toHaveAttribute("aria-current", "page");
+      expect(devLink.className).toContain("bg-brand-soft");
 
-      // Collapsing Thêm... while on /map keeps the subtle active highlight on the trigger
+      // Collapsing Thêm... while on /development keeps the subtle active highlight on the trigger
       const moreBtn = sidebar().getByRole("button", { name: /Thêm\.\.\./ });
       await user.click(moreBtn);
       expect(moreBtn.className).toContain("bg-brand-soft");
     });
 
-    it("keeps Administration separate and visible only to admins, and routes Phân tích đào tạo to /admin/academic", async () => {
-      const user = openShell(true);
+    it("places Quản trị and Phân tích đào tạo together in the Administration section for admins", async () => {
+      openShell(true);
 
-      // Admin section is visible independently even before expanding Thêm...
-      expect(sidebar().getByRole("link", { name: /Quản trị/ })).toHaveAttribute("href", "/admin");
+      // Both Quản trị and Phân tích đào tạo are visible directly in the Administration nav without expanding Thêm...
+      const adminNav = await sidebar().findByRole("navigation", { name: /Quản trị/ });
+      expect(within(adminNav).getByRole("link", { name: /Quản trị/ })).toHaveAttribute("href", "/admin");
+      expect(within(adminNav).getByRole("link", { name: /Phân tích đào tạo/ })).toHaveAttribute("href", "/admin/academic");
       expect(sidebar().queryByRole("link", { name: /Quản trị Học vụ/ })).not.toBeInTheDocument();
+      await waitFor(() => expect(sidebar().queryByRole("status")).not.toBeInTheDocument());
+    });
 
-      await user.click(sidebar().getByRole("button", { name: /Thêm\.\.\./ }));
-      expect(sidebar().getByRole("link", { name: /Phân tích đào tạo/ })).toHaveAttribute("href", "/admin/academic");
+    it("hides both Quản trị and Phân tích đào tạo for ordinary teacher accounts", async () => {
+      mockAuth = { ...mockAuth, user: { ...student, role: "teacher" }, isAdmin: false };
+      renderShell();
+      await waitFor(() => expect(sidebar().queryByRole("status")).not.toBeInTheDocument());
+      expect(sidebar().queryByRole("link", { name: /Quản trị/ })).not.toBeInTheDocument();
+      expect(sidebar().queryByRole("link", { name: /Phân tích đào tạo/ })).not.toBeInTheDocument();
     });
   });
 

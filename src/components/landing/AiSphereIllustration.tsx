@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { memo, useEffect, useId, useMemo, useState } from "react";
 import { InteractiveIllustration } from "./InteractiveIllustration";
 import {
   createProjector,
@@ -81,7 +81,7 @@ interface SphereSceneProps {
   id: string;
 }
 
-function SphereScene({ rotation, readouts, id }: SphereSceneProps) {
+const SphereScene = memo(function SphereScene({ rotation, readouts, id }: SphereSceneProps) {
   // Label refreshes reuse the geometry; only a change of angle needs projection.
   const geometry = useMemo(() => {
     const project = createProjector(rotation, CENTER, 1200);
@@ -194,31 +194,37 @@ function SphereScene({ rotation, readouts, id }: SphereSceneProps) {
       </g>
     </svg>
   );
-}
+});
 
 export function AiSphereIllustration({
   className = "",
   autoRotate = true,
 }: AiSphereIllustrationProps) {
   const [readouts, setReadouts] = useState(createReadouts);
+  const [active, setActive] = useState(true);
   const id = `ai-sphere-${useId().replace(/:/g, "")}`;
+
   useEffect(() => {
+    if (!active) return;
     const timer = window.setInterval(
       () => setReadouts(createReadouts()),
       READOUT_INTERVAL,
     );
     return () => window.clearInterval(timer);
-  }, []);
+  }, [active]);
 
   return (
     <InteractiveIllustration
       label="quả cầu AI"
+      modalTitle="Trợ lý Trí tuệ Nhân tạo UAI"
+      modalDescription="Kéo để xoay 360° quả cầu mạng nơ-ron mô phỏng lõi suy luận ngữ cảnh của UAI, tích hợp mô hình ngôn ngữ lớn và cơ chế truy xuất tri thức học thuật 24/7."
       className={className}
       initialRotation={INITIAL_ROTATION}
       shape="circle"
       autoRotate={autoRotate}
       autoRotateSpeed={0.18}
       returnOnRelease={true}
+      onVisibilityChange={setActive}
     >
       {(rotation) => (
         <SphereScene rotation={rotation} readouts={readouts} id={id} />

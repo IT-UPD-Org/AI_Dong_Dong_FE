@@ -1,0 +1,108 @@
+{
+  "projectStartTimestamp": "2026-09-01T00:00:00+07:00",
+  "symbolicGrowth": {
+    "intervalSeconds": 10,
+    "dailyCarryoverRate": 0.1
+  },
+  "events": [
+    {
+      "id": "evt-2025-10-core-chat",
+      "type": "feature_completed",
+      "description": {
+        "vi": "Hoàn thiện nền tảng trò chuyện Generative AI streaming SSE theo ngữ cảnh học thuật",
+        "en": "Completed SSE streaming Generative AI chat foundation with academic context"
+      },
+      "points": 320,
+      "timestamp": "2026-09-08T09:00:00+07:00",
+      "module": "AI Core · V1.0"
+    },
+    {
+      "id": "evt-2025-12-university-rag",
+      "type": "knowledge_base_updated",
+      "description": {
+        "vi": "Triển khai University RAG kèm trích dẫn nguồn văn bản và kiểm chứng tài liệu nội bộ",
+        "en": "Deployed University RAG with grounded source citations and institutional document retrieval"
+      },
+      "points": 380,
+      "timestamp": "2026-09-19T14:30:00+07:00",
+      "module": "Knowledge RAG · V1.0"
+    },
+    {
+      "id": "evt-2026-01-auth-rbac",
+      "type": "security_performance_improved",
+      "description": {
+        "vi": "Tích hợp Microsoft SSO PKCE & kiểm soát phân quyền RBAC cho Sinh viên, Giảng viên và Quản trị",
+        "en": "Integrated Microsoft PKCE SSO and role-based access control for Students, Lecturers, and Admins"
+      },
+      "points": 290,
+      "timestamp": "2026-09-30T10:15:00+07:00",
+      "module": "Auth & RBAC · V1.0"
+    },
+    {
+      "id": "evt-2026-03-doc-ingestion",
+      "type": "document_collection_integrated",
+      "description": {
+        "vi": "Tích hợp đường ống đọc hiểu tài liệu Word / Excel / PDF & xem trước tệp trực tiếp trong phòng chat",
+        "en": "Integrated Word / Excel / PDF document understanding pipeline and in-chat file preview"
+      },
+      "points": 340,
+      "timestamp": "2026-10-12T16:45:00+07:00",
+      "module": "Document Engine · V2.0"
+    },
+    {
+      "id": "evt-2026-05-workflow-forms",
+      "type": "workflow_deployed",
+      "description": {
+        "vi": "Triển khai Procedure Navigator, Form Finder, AI Draft Generation & Structured Output",
+        "en": "Deployed Procedure Navigator, Form Finder, AI Draft Generation, and Structured Output"
+      },
+      "points": 410,
+      "timestamp": "2026-10-24T11:20:00+07:00",
+      "module": "Workflow AI · V1.5"
+    },
+    {
+      "id": "evt-2026-07-campus-wayfinding",
+      "type": "feature_completed",
+      "description": {
+        "vi": "Ra mắt bản đồ campus 2.5D và công cụ chỉ đường thông minh tích hợp thẻ tương tác trong chat",
+        "en": "Launched 2.5D campus map and smart indoor wayfinding integrated with interactive chat cards"
+      },
+      "points": 260,
+      "timestamp": "2026-11-05T15:00:00+07:00",
+      "module": "Campus Map · V1.5"
+    },
+    {
+      "id": "evt-2026-09-study-code-copilot",
+      "type": "ai_capability_improved",
+      "description": {
+        "vi": "Nâng cấp Study & Code Assistant cùng cấu hình mức độ suy luận Agent Effort (L1 / L2 / L3)",
+        "en": "Upgraded Study & Code Assistant with configurable Agent Effort reasoning tiers (L1 / L2 / L3)"
+      },
+      "points": 350,
+      "timestamp": "2026-11-18T13:10:00+07:00",
+      "module": "Academic Copilot · V2.0"
+    },
+    {
+      "id": "evt-2026-11-academic-analytics",
+      "type": "workflow_deployed",
+      "description": {
+        "vi": "Triển khai trung tâm Phân tích đào tạo, đánh giá chuẩn đầu ra PLO/PI và Cây Nghề Nghiệp",
+        "en": "Deployed Academic Analytics hub, PLO/PI curriculum assessment, and Career Universe graph"
+      },
+      "points": 310,
+      "timestamp": "2026-11-29T17:00:00+07:00",
+      "module": "Academic Analytics · V2.0"
+    },
+    {
+      "id": "evt-2026-12-3d-perf-upgrade",
+      "type": "security_performance_improved",
+      "description": {
+        "vi": "Tối ưu hóa kiến trúc 1 WebGL context dùng chung, modal 3D tương tác và giảm 50% gói khởi tạo JS",
+        "en": "Optimized shared single-context WebGL 3D engine, interactive expand modals, and cut boot JS by 50%"
+      },
+      "points": 240,
+      "timestamp": "2026-12-09T10:00:00+07:00",
+      "module": "WebGL & Performance"
+    }
+  ]
+}

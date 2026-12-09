@@ -17,6 +17,46 @@ export default defineConfig(({ mode }) => {
         '@': path.resolve(__dirname, './src'),
       },
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'vendor-react',
+                test: /[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+                priority: 30,
+              },
+              {
+                name: 'vendor-three',
+                test: /[\\/]node_modules[\\/]three[\\/]/,
+                priority: 25,
+              },
+              {
+                name: 'vendor-xlsx',
+                test: /[\\/]node_modules[\\/]xlsx[\\/]/,
+                priority: 25,
+              },
+              {
+                name: 'vendor-mammoth',
+                test: /[\\/]node_modules[\\/]mammoth[\\/]/,
+                priority: 25,
+              },
+              {
+                name: 'vendor-sentry',
+                test: /[\\/]node_modules[\\/]@sentry[\\/]/,
+                priority: 25,
+              },
+              {
+                name: 'vendor-d3',
+                test: /[\\/]node_modules[\\/]d3-[^\\/]+[\\/]/,
+                priority: 20,
+              },
+            ],
+          },
+        },
+      },
+    },
     server: {
       port: 3000,
       host: '0.0.0.0',

@@ -1,0 +1,158 @@
+/* Adaptive Light & Dark UAI Evolution Progress Bar & Animated Data Particles */
+
+.uai-evo-panel {
+  background: linear-gradient(180deg, #ffffff 0%, #fafcf8 100%);
+  box-shadow:
+    0 1px 3px rgb(32 40 32 / 0.05),
+    0 14px 36px -20px rgb(0 143 90 / 0.16);
+}
+
+.dark .uai-evo-panel {
+  background: linear-gradient(180deg, #131b16 0%, #0d1410 100%);
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.35),
+    0 18px 42px -20px rgb(0 168 107 / 0.22);
+}
+
+.uai-evo-glass {
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgb(32 40 32 / 0.04);
+}
+
+.dark .uai-evo-glass {
+  background: rgb(19 27 22 / 0.85);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.26);
+}
+
+.uai-evo-track {
+  position: relative;
+  overflow: hidden;
+  background: #eaf0e5;
+  box-shadow: inset 0 1px 2px rgb(32 40 32 / 0.08);
+}
+
+.dark .uai-evo-track {
+  background: #0a100d;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.55);
+}
+
+.uai-evo-fill {
+  position: relative;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #006b43 0%, #008f5a 58%, #00b06f 100%);
+  box-shadow:
+    0 0 16px -3px rgb(0 143 90 / 0.42),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+  transition: width 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .uai-evo-fill {
+  background: linear-gradient(90deg, #047857 0%, #00a86b 55%, #34d399 100%);
+  box-shadow:
+    0 0 22px -2px rgb(52 211 153 / 0.52),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.uai-evo-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.34) 48%,
+    transparent 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: uai-evo-shimmer 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.uai-evo-particle {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 0 6px 1px rgb(255 255 255 / 0.85);
+  transform: translate3d(-16px, -50%, 0);
+  opacity: 0;
+  animation: uai-evo-particle-stream var(--p-dur, 2.8s) linear var(--p-delay, 0s) infinite;
+  pointer-events: none;
+}
+
+.uai-evo-beacon {
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #008f5a;
+  transform: translateY(-50%);
+  box-shadow: 0 0 0 3px rgb(0 143 90 / 0.22);
+}
+
+.dark .uai-evo-beacon {
+  border-color: #34d399;
+  box-shadow: 0 0 10px 2px rgb(52 211 153 / 0.45);
+}
+
+.uai-evo-pulse-ring {
+  animation: uai-evo-point-bump 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes uai-evo-shimmer {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  55%,
+  100% {
+    transform: translate3d(140%, 0, 0);
+  }
+}
+
+@keyframes uai-evo-particle-stream {
+  0% {
+    left: 0%;
+    opacity: 0;
+    transform: translate3d(0, -50%, 0) scale(0.6);
+  }
+  12% {
+    opacity: 0.95;
+  }
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    left: 98%;
+    opacity: 0;
+    transform: translate3d(0, -50%, 0) scale(1.1);
+  }
+}
+
+@keyframes uai-evo-point-bump {
+  0% {
+    box-shadow: 0 0 0 0 rgb(0 168 107 / 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgb(0 168 107 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uai-evo-fill {
+    transition: none;
+  }
+  .uai-evo-fill::after,
+  .uai-evo-particle,
+  .uai-evo-pulse-ring {
+    animation: none !important;
+  }
+  .uai-evo-particle {
+    display: none;
+  }
+}

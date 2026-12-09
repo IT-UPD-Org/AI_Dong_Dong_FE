@@ -1,0 +1,146 @@
+{
+  "version": "1.0.0",
+  "milestones": [
+    {
+      "id": "v1-0",
+      "version": "V1.0",
+      "stage": "Generative AI Foundation",
+      "status": "current_foundation",
+      "statusLabel": {
+        "vi": "Hiện tại",
+        "en": "Current"
+      },
+      "shortDescription": {
+        "vi": "Trợ lý Generative AI đa năng kết hợp kho tri thức đặc thù của nhà trường.",
+        "en": "General-purpose Generative AI assistant integrated with university knowledge."
+      },
+      "coreConcept": {
+        "vi": "Suy luận, giải thích, sáng tạo và am hiểu thông tin nội bộ nhà trường.",
+        "en": "Think, explain, create and understand university-specific knowledge."
+      },
+      "features": [
+        { "id": "v1-generative-chat", "label": "Generative AI Chat", "status": "completed" },
+        { "id": "v1-university-rag", "label": "University RAG", "status": "completed" },
+        { "id": "v1-source-citation", "label": "Source Citation", "status": "completed" },
+        { "id": "v1-document-understanding", "label": "Document Understanding", "status": "completed" },
+        { "id": "v1-auth-rbac", "label": "Auth & RBAC", "status": "completed" }
+      ],
+      "detailNote": {
+        "vi": "Nền tảng đang vận hành: kết hợp LLM hiện đại với kho tri thức nội bộ (không chỉ là chatbot tra cứu tài liệu).",
+        "en": "Active foundation: combines modern Generative AI with RAG knowledge governance (not a simple lookup bot)."
+      }
+    },
+    {
+      "id": "v1-5",
+      "version": "V1.5",
+      "stage": "Intelligent Workflow AI",
+      "status": "planned",
+      "statusLabel": {
+        "vi": "Hoạch định",
+        "en": "Planned"
+      },
+      "shortDescription": {
+        "vi": "Chuyển từ trả lời câu hỏi sang hỗ trợ hoàn thành quy trình và tác vụ có cấu trúc.",
+        "en": "Move from answering questions to guiding structured university workflows."
+      },
+      "coreConcept": {
+        "vi": "Từ giải đáp thông tin đến đồng hành hoàn thành công việc thực tế.",
+        "en": "From answering questions to getting structured work done."
+      },
+      "features": [
+        { "id": "v15-procedure-navigator", "label": "Procedure Navigator", "status": "completed" },
+        { "id": "v15-form-finder", "label": "Form Finder", "status": "completed" },
+        { "id": "v15-ai-draft-generation", "label": "AI Draft Generation", "status": "completed" },
+        { "id": "v15-structured-output", "label": "Structured Output", "status": "completed" }
+      ],
+      "detailNote": {
+        "vi": "Ví dụ: Giảng viên cần soạn đề xuất → UAI nhận diện loại văn bản, tìm biểu mẫu chuẩn, thu thập thông tin và tạo bản nháp.",
+        "en": "Example: A lecturer requests a proposal → UAI selects the template, gathers details and drafts the document."
+      }
+    },
+    {
+      "id": "v2-0",
+      "version": "V2.0",
+      "stage": "Academic AI Copilot",
+      "status": "planned",
+      "statusLabel": {
+        "vi": "Hoạch định",
+        "en": "Planned"
+      },
+      "shortDescription": {
+        "vi": "Mở rộng thành trợ lý học thuật chuyên sâu cho sinh viên, giảng viên và nghiên cứu.",
+        "en": "Specialized academic companion for learning, teaching and research."
+      },
+      "coreConcept": {
+        "vi": "Người đồng hành học thuật toàn diện cho đào tạo và nghiên cứu.",
+        "en": "An AI companion for learning, teaching, research and productivity."
+      },
+      "features": [
+        { "id": "v2-study-code-assistant", "label": "Study & Code Assistant", "status": "completed" },
+        { "id": "v2-writing-research", "label": "Writing & Research", "status": "planned" },
+        { "id": "v2-data-assistant", "label": "Data Assistant", "status": "planned" },
+        { "id": "v2-word-excel-pdf", "label": "Word / Excel / PDF", "status": "completed" }
+      ],
+      "detailNote": {
+        "vi": "Tập trung nâng cao hiệu suất học tập, giảng dạy, phân tích dữ liệu và xuất tài liệu chuẩn định dạng.",
+        "en": "Focused on academic productivity, research support, data analysis and formatted document generation."
+      }
+    },
+    {
+      "id": "v2-5",
+      "version": "V2.5",
+      "stage": "Agentic AI",
+      "status": "future_vision",
+      "statusLabel": {
+        "vi": "Tầm nhìn",
+        "en": "Future Vision"
+      },
+      "shortDescription": {
+        "vi": "Tác tử AI lập kế hoạch và thực thi tác vụ nhiều bước qua công cụ có kiểm soát.",
+        "en": "Agents planning and executing multi-step tasks via controlled tool calling."
+      },
+      "coreConcept": {
+        "vi": "Thực thi tác vụ nhiều bước dưới sự giám sát và phê duyệt của con người.",
+        "en": "Multi-step task execution under human-in-the-loop supervision."
+      },
+      "features": [
+        { "id": "v25-task-planning", "label": "Task Planning", "status": "planned" },
+        { "id": "v25-tool-calling", "label": "Tool Calling", "status": "planned" },
+        { "id": "v25-context-memory", "label": "Context & Memory", "status": "planned" },
+        { "id": "v25-human-approval", "label": "Human Approval", "status": "planned" }
+      ],
+      "detailNote": {
+        "vi": "Định hướng tương lai (chưa triển khai): Mọi chuỗi hành động nhiều bước đều yêu cầu phân quyền và xác nhận của người dùng.",
+        "en": "Future milestone (not yet available): All multi-step actions operate within strict permissions and human approval."
+      }
+    },
+    {
+      "id": "v3-0",
+      "version": "V3.0",
+      "stage": "Multi-Agent Ecosystem",
+      "status": "long_term_vision",
+      "statusLabel": {
+        "vi": "Dài hạn",
+        "en": "Long-term Vision"
+      },
+      "shortDescription": {
+        "vi": "Hệ sinh thái đa tác tử chuyên biệt kết nối có kiểm soát với dịch vụ số đại học.",
+        "en": "Coordinated specialized agents integrated with digital university services."
+      },
+      "coreConcept": {
+        "vi": "Hạ tầng trí tuệ kết nối hỗ trợ vận hành số toàn trường đại học.",
+        "en": "A connected AI ecosystem supporting digital university operations."
+      },
+      "features": [
+        { "id": "v3-multi-agent-orchestration", "label": "Multi-Agent Orchestration", "status": "planned" },
+        { "id": "v3-shared-knowledge", "label": "Shared Knowledge", "status": "planned" },
+        { "id": "v3-cross-system-integration", "label": "Cross-system Integration", "status": "planned" },
+        { "id": "v3-governance-audit", "label": "Governance & Audit", "status": "planned" }
+      ],
+      "detailNote": {
+        "vi": "Tầm nhìn chiến lược dài hạn: Academic, Student Service, Teacher Assistant, Research, Administrative & Knowledge Agents.",
+        "en": "Long-term strategic vision: Academic, Student Service, Teacher Assistant, Research, Administrative & Knowledge Agents."
+      }
+    }
+  ]
+}

@@ -103,6 +103,15 @@
 .upd-features { border-top: 1px solid var(--border); padding: 64px 24px; }
 .upd-features__list { display: flex; flex-direction: column; gap: 80px; margin-top: 48px; }
 .upd-feature { min-width: 0; scroll-margin-top: 104px; }
+/* Defer rendering cost of strictly below-the-fold sections (paired with contain-intrinsic-size to prevent CLS). */
+.upd-below-fold {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 640px;
+}
+.upd-visionary-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 980px;
+}
 .upd-feature__heading { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 24px; }
 .upd-feature__heading > svg { flex-shrink: 0; color: var(--brand-bright); margin-top: 4px; }
 .upd-feature__heading h2 { margin: 0; font-family: var(--display-font, 'Roslindale Cyrillic', Georgia, serif); font-size: 32px; line-height: 1.1; font-weight: 400; letter-spacing: 0; }

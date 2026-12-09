@@ -1,9 +1,10 @@
-import * as Sentry from '@sentry/react';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { authApi } from '../api/auth.api';
 import { getStoredToken, removeStoredToken } from '../api/client';
 import type { User } from '../api/types';
 import { cancelIdentifyUser, identifyUser } from '../lib/analytics';
+import { clearAllRequestCaches } from '../lib/requestCache';
+import { setSentryUser } from '../lib/sentry';
 
 interface AuthContextType {
   user: User | null;
@@ -32,12 +33,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!user) {
       cancelIdentifyUser();
-      Sentry.setUser(null);
+      setSentryUser(null);
       trackedUserId.current = null;
       return;
     }
 
-    Sentry.setUser({ id: user.id, username: user.display_name, email: user.email });
+    setSentryUser({ id: user.id, username: user.display_name, email: user.email });
 
     if (trackedUserId.current !== user.id) {
       trackedUserId.current = user.id;
@@ -46,6 +47,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [user]);
 
   const clearSession = useCallback(() => {
+    clearAllRequestCaches();
     removeStoredToken();
     setUser(null);
   }, []);
@@ -107,6 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Local session is cleared regardless of network error
     } finally {
+      clearAllRequestCaches();
       setUser(null);
     }
   }, []);

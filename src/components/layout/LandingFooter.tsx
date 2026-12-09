@@ -32,6 +32,7 @@ const navigation: NavGroup[] = [
       { label: "Trợ lý AI", href: "#ai-assistant" },
       { label: "Kho tri thức số", href: "#knowledge" },
       { label: "Hỗ trợ hành chính", href: "#administration" },
+      { label: "Định hướng phát triển", href: "/development" },
     ],
   },
   {

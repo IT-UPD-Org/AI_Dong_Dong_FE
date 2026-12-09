@@ -72,9 +72,14 @@ export function PublicLayout() {
 
   const navLinks = [
     { to: "/", label: t("home") },
+    { to: "/development", label: t("navVisionary") },
     { to: "/map", label: t("navMap") },
     { to: "/donate", label: t("donate") },
   ];
+
+  const handleNavClick = () => {
+    setMobileMenuOpen(false);
+  };
 
   return (
     <>
@@ -90,20 +95,25 @@ export function PublicLayout() {
 
           {/* Desktop Navigation */}
           <nav aria-label={text("Điều hướng chính")} className="upd-public-header__nav">
-            {navLinks.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                aria-current={location.pathname === link.to ? "page" : undefined}
-                className={`whitespace-nowrap transition-colors hover:text-brand-text ${
-                  location.pathname === link.to
-                    ? "font-semibold text-brand-text"
-                    : ""
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const isActive =
+                link.to === "/development"
+                  ? location.pathname === "/development" || location.pathname === "/visionary"
+                  : location.pathname === link.to;
+              return (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onClick={handleNavClick}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`whitespace-nowrap transition-colors hover:text-brand-text ${
+                    isActive ? "font-semibold text-brand-text" : ""
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Action Button & Mobile Menu Toggle */}
@@ -199,13 +209,16 @@ export function PublicLayout() {
           >
             <div className="flex flex-col gap-1">
               {navLinks.map((link) => {
-                const isActive = location.pathname === link.to;
+                const isActive =
+                  link.to === "/development"
+                    ? location.pathname === "/development" || location.pathname === "/visionary"
+                    : location.pathname === link.to;
                 return (
                   <Link
                     key={link.to}
                     to={link.to}
                     aria-current={isActive ? "page" : undefined}
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={handleNavClick}
                     className={`flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                       isActive
                         ? "bg-brand-soft font-semibold text-brand-text"
