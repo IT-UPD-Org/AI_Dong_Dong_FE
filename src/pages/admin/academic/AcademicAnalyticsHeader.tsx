@@ -20,7 +20,7 @@ interface AcademicAnalyticsHeaderProps {
 
 const TABS: Array<{ id: AcademicAnalyticsTab; label: string; Icon: typeof BarChart3 }> = [
   { id: "analytics", label: "Phân tích tổng quan", Icon: BarChart3 },
-  { id: "students", label: "Sinh viên & Khuyến nghị", Icon: Users },
+  { id: "students", label: "Quản lý Sinh viên", Icon: Users },
   { id: "curriculum", label: "Quản lý CTĐT", Icon: BookOpen },
   { id: "evaluation", label: "Đánh giá học vụ", Icon: GraduationCap },
   { id: "notifications", label: "Thông báo", Icon: Bell },

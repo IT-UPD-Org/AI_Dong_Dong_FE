@@ -1,0 +1,28 @@
+{
+  "teachers": [
+    {
+      "teacher_id": "GV001",
+      "email": "dung.nm@phuongdong.edu.vn",
+      "name": "Nguyễn Mạnh Dũng",
+      "role": "homeroom_teacher",
+      "classes": [
+        {
+          "class_id": "7254801B01",
+          "class_name": "7254801B01",
+          "academic_year": "",
+          "major": "",
+          "student_count": 0,
+          "status": "active"
+        },
+        {
+          "class_id": "7254801B02",
+          "class_name": "7254801B02",
+          "academic_year": "",
+          "major": "",
+          "student_count": 0,
+          "status": "active"
+        }
+      ]
+    }
+  ]
+}

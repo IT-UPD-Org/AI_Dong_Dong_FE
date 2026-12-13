@@ -6,8 +6,6 @@ import {
   Download,
   Loader2,
   RefreshCw,
-  Search,
-  Send,
   ShieldAlert,
   Trash2,
   Upload,
@@ -18,9 +16,8 @@ import {
   type AdminAcademicOverview,
   type AdminCurriculumImportJob,
   type AdminCurriculumVersion,
-  type AdminStudentStatusRow,
-  type NotificationType,
 } from "../../../api/academic.api";
+import { StudentManagementWorkspace } from "../../../components/academic-analytics/StudentManagementWorkspace";
 import { NotificationCenterTab } from "../../../components/reports/NotificationCenterTab";
 import { useAuth } from "../../../contexts/AuthContext";
 import { AcademicDashboardPage } from "../../AcademicDashboardPage";
@@ -82,21 +79,8 @@ export function AcademicAnalyticsPage() {
     faculty: "all",
   });
 
-  // Live backend state
+  // Live backend state (overview + curriculum)
   const [overview, setOverview] = useState<AdminAcademicOverview | null>(null);
-  const [students, setStudents] = useState<AdminStudentStatusRow[]>([]);
-  const [studentsTotal, setStudentsTotal] = useState(0);
-  const [studentPage, setStudentPage] = useState(1);
-  const [searchQ, setSearchQ] = useState("");
-  const [uploadFilter, setUploadFilter] = useState<"" | "uploaded" | "not_uploaded">("");
-  const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
-  const [recType, setRecType] = useState<NotificationType>("upload_transcript");
-  const [recTitle, setRecTitle] = useState("Khuyến nghị tải lên bảng điểm học vụ");
-  const [recMessage, setRecMessage] = useState(
-    "Vui lòng tải lên bảng điểm cá nhân tại mục Phân tích đào tạo trên UAI để hệ thống đánh giá tiến độ tín chỉ và chuẩn đầu ra.",
-  );
-  const [sendingRec, setSendingRec] = useState(false);
-
   const [versions, setVersions] = useState<AdminCurriculumVersion[]>([]);
   const [versionLabel, setVersionLabel] = useState("2026.08-QD901");
   const [importingDocx, setImportingDocx] = useState(false);
@@ -107,26 +91,18 @@ export function AcademicAnalyticsPage() {
     setLoading(true);
     setError(null);
     try {
-      const [ov, stu, cur] = await Promise.all([
+      const [ov, cur] = await Promise.all([
         academicApi.getAdminOverview(),
-        academicApi.listAdminStudents({
-          q: searchQ || undefined,
-          upload_filter: uploadFilter || undefined,
-          page: studentPage,
-          limit: 20,
-        }),
         academicApi.listAdminCurriculumVersions(1, 50),
       ]);
       setOverview(ov);
-      setStudents(stu.items);
-      setStudentsTotal(stu.total);
       setVersions(cur.items);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không thể tải dữ liệu phân tích đào tạo.");
     } finally {
       setLoading(false);
     }
-  }, [isAdmin, searchQ, uploadFilter, studentPage]);
+  }, [isAdmin]);
 
   useEffect(() => {
     void loadData();
@@ -166,29 +142,6 @@ export function AcademicAnalyticsPage() {
       </main>
     );
   }
-
-  const handleSendRecommendations = async () => {
-    if (selectedStudentIds.length === 0) return;
-    setSendingRec(true);
-    setError(null);
-    setNotice(null);
-    try {
-      const res = await academicApi.sendRecommendations({
-        recipient_user_ids: selectedStudentIds,
-        notification_type: recType,
-        title: recTitle,
-        message: recMessage,
-      });
-      setNotice(
-        `Đã gửi ${res.sent_count} khuyến nghị (bỏ qua ${res.skipped_duplicate_count} trùng lặp trong ngày).`,
-      );
-      setSelectedStudentIds([]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gửi khuyến nghị thất bại.");
-    } finally {
-      setSendingRec(false);
-    }
-  };
 
   const handleCurriculumUpload = async (file: File) => {
     setImportingDocx(true);
@@ -251,6 +204,8 @@ export function AcademicAnalyticsPage() {
         <div className="-mx-4 sm:-mx-6">
           <AcademicDashboardPage />
         </div>
+      ) : tab === "students" ? (
+        <StudentManagementWorkspace />
       ) : loading ? (
         <div
           className="space-y-4 animate-pulse"
@@ -302,7 +257,7 @@ export function AcademicAnalyticsPage() {
                     onClick={() => setTab("students")}
                     className="font-medium text-brand-text hover:underline cursor-pointer"
                   >
-                    Quản lý hồ sơ SV →
+                    Quản lý Sinh viên →
                   </button>
                 </div>
               )}
@@ -334,159 +289,6 @@ export function AcademicAnalyticsPage() {
                 onExportCsv={exportGroupRowsToCsv}
                 onExportExcel={exportGroupRowsToExcel}
               />
-            </div>
-          )}
-
-          {tab === "students" && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <div className="relative flex-1 min-w-56">
-                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                  <input
-                    type="text"
-                    value={searchQ}
-                    onChange={(e) => {
-                      setSearchQ(e.target.value);
-                      setStudentPage(1);
-                    }}
-                    placeholder="Tìm theo email hoặc họ tên sinh viên..."
-                    className="h-9 w-full rounded-md border border-border bg-card pl-8 pr-3 text-xs text-foreground outline-none focus:border-brand"
-                  />
-                </div>
-                <select
-                  value={uploadFilter}
-                  onChange={(e) => {
-                    setUploadFilter(e.target.value as "" | "uploaded" | "not_uploaded");
-                    setStudentPage(1);
-                  }}
-                  className="h-9 rounded-md border border-border bg-card px-3 text-xs text-foreground outline-none focus:border-brand cursor-pointer"
-                >
-                  <option value="">Tất cả trạng thái tải lên</option>
-                  <option value="uploaded">Đã tải bảng điểm</option>
-                  <option value="not_uploaded">Chưa tải bảng điểm</option>
-                </select>
-              </div>
-
-              <div className="overflow-x-auto rounded-lg border border-border bg-card">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-border bg-surface/50 text-[11px] text-muted-foreground">
-                      <th className="p-2.5 w-8">Chọn</th>
-                      <th className="p-2.5">Sinh viên</th>
-                      <th className="p-2.5">Email</th>
-                      <th className="p-2.5">Ngành</th>
-                      <th className="p-2.5">Bảng điểm</th>
-                      <th className="p-2.5 text-right">Tiến độ</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/60">
-                    {students.length === 0 ? (
-                      <tr>
-                        <td colSpan={6} className="p-6 text-center text-muted-foreground">
-                          Chưa có thông tin sinh viên phù hợp.
-                        </td>
-                      </tr>
-                    ) : (
-                      students.map((s) => (
-                        <tr key={s.user_id} className="hover:bg-hover/60">
-                          <td className="p-2.5">
-                            <input
-                              type="checkbox"
-                              checked={selectedStudentIds.includes(s.user_id)}
-                              onChange={(e) => {
-                                setSelectedStudentIds((prev) =>
-                                  e.target.checked
-                                    ? [...prev, s.user_id]
-                                    : prev.filter((id) => id !== s.user_id),
-                                );
-                              }}
-                            />
-                          </td>
-                          <td className="p-2.5 font-medium text-foreground">{s.display_name}</td>
-                          <td className="p-2.5 font-mono text-muted-foreground">{s.email}</td>
-                          <td className="p-2.5 text-muted-foreground">{s.major_code ?? "—"}</td>
-                          <td className="p-2.5">
-                            {s.has_uploaded_transcript ? (
-                              <span className="rounded bg-emerald-500/12 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
-                                {s.transcript_status ?? "Đã tải"}
-                              </span>
-                            ) : (
-                              <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
-                                Chưa tải
-                              </span>
-                            )}
-                          </td>
-                          <td className="p-2.5 text-right font-mono text-foreground tabular-nums">
-                            {s.progress_percent !== null ? `${s.progress_percent}%` : "—"}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Tổng: {studentsTotal} sinh viên</span>
-                <div className="flex gap-1.5">
-                  <button
-                    type="button"
-                    disabled={studentPage <= 1}
-                    onClick={() => setStudentPage((p) => p - 1)}
-                    className="h-7 rounded border border-border px-2.5 text-foreground disabled:opacity-40 cursor-pointer"
-                  >
-                    Trước
-                  </button>
-                  <button
-                    type="button"
-                    disabled={studentPage * 20 >= studentsTotal}
-                    onClick={() => setStudentPage((p) => p + 1)}
-                    className="h-7 rounded border border-border px-2.5 text-foreground disabled:opacity-40 cursor-pointer"
-                  >
-                    Sau
-                  </button>
-                </div>
-              </div>
-
-              {/* Recommendation Sender */}
-              <div className="rounded-lg border border-border bg-card p-4 space-y-3">
-                <h2 className="text-xs font-semibold text-foreground">
-                  Gửi khuyến nghị tới sinh viên đã chọn ({selectedStudentIds.length})
-                </h2>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <select
-                    value={recType}
-                    onChange={(e) => setRecType(e.target.value as NotificationType)}
-                    className="h-8 rounded-md border border-border bg-background px-2.5 text-xs text-foreground"
-                  >
-                    <option value="upload_transcript">Khuyến nghị tải lên bảng điểm</option>
-                    <option value="confirm_transcript">Nhắc xác nhận dữ liệu bảng điểm</option>
-                    <option value="assessment_available">Thông báo kết quả đánh giá sẵn sàng</option>
-                  </select>
-                  <input
-                    type="text"
-                    value={recTitle}
-                    onChange={(e) => setRecTitle(e.target.value)}
-                    placeholder="Tiêu đề thông báo"
-                    className="h-8 rounded-md border border-border bg-background px-2.5 text-xs text-foreground"
-                  />
-                </div>
-                <textarea
-                  rows={2}
-                  value={recMessage}
-                  onChange={(e) => setRecMessage(e.target.value)}
-                  className="w-full rounded-md border border-border bg-background p-2.5 text-xs text-foreground"
-                />
-                <button
-                  type="button"
-                  disabled={selectedStudentIds.length === 0 || sendingRec}
-                  onClick={() => void handleSendRecommendations()}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md bg-brand px-3.5 text-xs font-medium text-brand-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer"
-                >
-                  <Send size={13} />
-                  {sendingRec ? "Đang gửi..." : "Gửi khuyến nghị"}
-                </button>
-              </div>
             </div>
           )}
 
