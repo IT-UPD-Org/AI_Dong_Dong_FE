@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Bot, CalendarDays, FolderOpen, GraduationCap, Inbox, MessagesSquare, Server, Sparkles, Users } from "lucide-react";
+import { BarChart3, BookOpen, Bot, CalendarDays, FolderOpen, GraduationCap, Inbox, MessagesSquare, Server, Settings, Sparkles, Users } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ChatsTab } from "./ChatsTab";
 import { FilesTab } from "./FilesTab";
@@ -6,6 +6,7 @@ import { LibraryTab } from "./LibraryTab";
 import { ModelsTab } from "./ModelsTab";
 import { ProvidersTab } from "./ProvidersTab";
 import { RequestsTab } from "./RequestsTab";
+import { SettingsTab } from "./SettingsTab";
 import { SkillsTab } from "./SkillsTab";
 import { TeacherClassesTab } from "./TeacherClassesTab";
 import { UsersTab } from "./UsersTab";
@@ -20,6 +21,7 @@ const TABS = [
   { id: "teacher-classes", label: "Lớp & phân công", Icon: GraduationCap, Component: TeacherClassesTab },
   { id: "models", label: "Models", Icon: Bot, Component: ModelsTab },
   { id: "providers", label: "Providers", Icon: Server, Component: ProvidersTab },
+  { id: "settings", label: "Cài đặt", Icon: Settings, Component: SettingsTab },
 ] as const;
 
 export function AdminPage() {
