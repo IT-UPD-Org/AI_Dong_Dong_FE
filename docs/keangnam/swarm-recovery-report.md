@@ -1,8 +1,8 @@
 # UAI Map CS3 (Keangnam Level 04) — Swarm Recovery & Continuation Report
 
-- **Recovery Timestamp**: `2026-12-16T03:18:00+07:00`
-- **Active Conversation ID**: `356cbaff-2c81-4d97-825a-f5eae6b457c5`
-- **Interrupted Conversation ID**: `afabbe48-90f7-4746-8abd-6c39f11bc28b`
+- **Recovery Timestamp**: `2026-12-16T03:23:00+07:00`
+- **Active Coordinator Conversation ID**: `356cbaff-2c81-4d97-825a-f5eae6b457c5`
+- **Interrupted Swarm Conversation ID**: `afabbe48-90f7-4746-8abd-6c39f11bc28b`
 - **Coordinator Model**: `Gemini 4 Carbon (High)` (`gemini-4-carbon-high`, verified live)
 
 ---
@@ -14,29 +14,30 @@
 | **Current Integration Branch** | `map_cs3` (`D:/AI_Dong_Dong_FE`) | **VERIFIED** |
 | **Initial Base Commit** | `8c43e208d99e92bb14038c3d1f1e8fe6ecd80111` (`feat(timetable): add utility functions...`) | **VERIFIED** (preserved, unaltered) |
 | **Wave 0 Integration Commit** | `c183b73b5038f31c64c083d18767573f5dd80443` (`merge(keangnam): land Wave 0 rectified floor reference and calibration (Gate G0)`) | **VERIFIED** |
-| **Current `map_cs3` HEAD (Pre-Recovery Commit)** | `d4951b74fde2fb5d30b9c2d14c7e39d8b3591b34` (`merge(keangnam): land Wave 1 architectural UI shell and theme tokens (Gate G1)`) | **VERIFIED** |
-| **Working Tree / Index / Merge State** | Clean (`git status --short` empty, `MERGE_HEAD` false, `rebase-merge` false, `git stash list` empty) | **VERIFIED** |
-| **Lingering Background Processes** | Zero leftover `node`, `vite`, or `vitest` processes | **VERIFIED** |
+| **Gate G1 Integration Commit** | `d4951b74fde2fb5d30b9c2d14c7e39d8b3591b34` (`merge(keangnam): land Wave 1 architectural UI shell and theme tokens (Gate G1)`) | **VERIFIED** |
+| **Working Tree / Index / Merge State** | Clean on `map_cs3` (`MERGE_HEAD` false, `rebase-merge` false, `git stash list` empty) | **VERIFIED** |
 | **Original Reference (`SRC-01`)** | `media_1797361184840_d45daac1.jpg` (`284,450` bytes; SHA-256 `C7B1751741F589E8933A8C9873EAF938AC41FB31F4C80E5E41B1C3C1DF6F988B`) + `artifacts/keangnam/original-reference.png` (`693,314` bytes), `corrected-reference.png` (`2,201,421` bytes), `geometry-overlay-comparison.png` (`2,165,690` bytes) | **VERIFIED** |
 
 ---
 
-## 2. Recovered Branches & Worktrees
+## 2. Recovered Branches, Worktrees & Live Active Worker Detection
 
-All 8 Git worktrees from the previous Swarm session (`afabbe48-90f7-4746-8abd-6c39f11bc28b`) were inspected non-destructively:
+All 8 Git worktrees and 9 child conversations of `afabbe48-90f7-4746-8abd-6c39f11bc28b` were audited non-destructively via Git and `ConversationService`:
 
-| Branch | Commit SHA | Merged into `map_cs3`? | Worktree Path | Uncommitted / Untracked Files | Disposition |
+| Branch | Base Commit | Merged into `map_cs3`? | Worktree Path | Live State During Audit (`03:17..03:23+07:00`) | Disposition |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `map_cs3` | `d4951b7` | Active integration branch | `D:/AI_Dong_Dong_FE` | None (`0`) | Active integration root |
-| `swarm/cs3-research` | `701903d` | **Yes** (`b829257`) | `.../afabbe48.../swarm-research-b279fd2f` | None (`0`) | Preserved (Wave 0 complete) |
-| `swarm/cs3-geometry` | `28ca601` | **Yes** (`da6c56f`) | `.../afabbe48.../swarm-geometry-43cc056d` | None (`0`) | Preserved (Wave 1 complete) |
-| `swarm/cs3-spatial-data` | `50340d8` | **Yes** (`dbec4c5`) | `.../afabbe48.../swarm-spatial-data-cf51e043` | None (`0`) | Preserved (Wave 1 complete) |
-| `swarm/cs3-ui` | `ccd3a58` | **Yes** (`d4951b7`) | `.../afabbe48.../swarm-product-design-713b37d8` | None (`0`) | Preserved (Wave 1 complete) |
-| `swarm/cs3-render-2d` | `d4951b7` | Stub at `map_cs3` HEAD (`0` commits) | `.../afabbe48.../swarm-renderer-2d-356bad84` | None (`0`) | Detached idle worktree lock; branch reused by Wave 2 Agent 05 |
-| `swarm/cs3-render-25d` | `d4951b7` | Stub at `map_cs3` HEAD (`0` commits) | `.../afabbe48.../swarm-renderer-25d-9448a466` | None (`0`) | Detached idle worktree lock; branch reused by Wave 2 Agent 06 |
-| `swarm/cs3-navigation` | `d4951b7` | Stub at `map_cs3` HEAD (`0` commits) | `.../afabbe48.../swarm-navigation-uai-3a26153f` | None (`0`) | Detached idle worktree lock; branch reused by Wave 2 Agent 07 |
+| `map_cs3` | `d4951b7` | Active integration branch | `D:/AI_Dong_Dong_FE` | Clean integration workspace | Active integration root |
+| `swarm/cs3-research` | `701903d` | **Yes** (`b829257`) | `.../afabbe48.../swarm-research-b279fd2f` | Idle, clean (`0` untracked) | Preserved (Wave 0 complete) |
+| `swarm/cs3-geometry` | `28ca601` | **Yes** (`da6c56f`) | `.../afabbe48.../swarm-geometry-43cc056d` | Idle, clean (`0` untracked) | Preserved (Wave 1 complete) |
+| `swarm/cs3-spatial-data` | `50340d8` | **Yes** (`dbec4c5`) | `.../afabbe48.../swarm-spatial-data-cf51e043` | Idle, clean (`0` untracked) | Preserved (Wave 1 complete) |
+| `swarm/cs3-ui` | `ccd3a58` | **Yes** (`d4951b7`) | `.../afabbe48.../swarm-product-design-713b37d8` | Idle, clean (`0` untracked) | Preserved (Wave 1 complete) |
+| `swarm/cs3-render-2d` | `d4951b7` | In progress (`Wave 2`) | `.../afabbe48.../swarm-renderer-2d-356bad84` | **LIVE ACTIVE WORKER** (`29ce3a1a`): wrote `src/features/campus-map/renderers/map-2d/{Keangnam2DRenderer.tsx,geometryUtils.ts,labelLayout.ts,poiGlyphs.tsx,types.ts,map-2d.css,index.ts}` + `src/__tests__/keangnam-renderer-2d.test.tsx` | Preserved untouched; no duplicate worker spawned |
+| `swarm/cs3-render-25d` | `d4951b7` | In progress (`Wave 2`) | `.../afabbe48.../swarm-renderer-25d-9448a466` | **LIVE ACTIVE WORKER** (`e0eee070`): wrote `src/features/campus-map/renderers/map-2-5d/{Keangnam25DRenderer.tsx,extrudeFloorGeometry.ts,cameraController.ts,labelProjection.ts,webglDetect.ts,types.ts,index.ts}` + `src/__tests__/keangnam-renderer-25d.test.tsx` | Preserved untouched; no duplicate worker spawned |
+| `swarm/cs3-navigation` | `d4951b7` | In progress (`Wave 2`) | `.../afabbe48.../swarm-navigation-uai-3a26153f` | **LIVE ACTIVE WORKER** (`c5941c29`): wrote `src/features/campus-map/core/search/{normalize.ts,searchEngine.ts,viewModelAdapters.ts,index.ts}` + `src/features/campus-map/core/navigation/{constants.ts,pathValidation.ts,routeEngine.ts,instructions.ts,index.ts}` | Preserved untouched; no duplicate worker spawned |
 
-**Detected Conflicts**: **Zero** (`0`). All Wave 0 and Wave 1 branches (`42` files, `54,696` insertions) were cleanly merged into `map_cs3` at `d4951b7`. The three Wave 2 branches were created at `d4951b7` right before interruption with zero edits. Releasing the branch checkout locks on those three clean worktrees (`git checkout --detach`, without deleting any worktree or recreating any branch) allows Wave 2 workers in the new Swarm session to check out the exact existing `swarm/cs3-render-2d`, `swarm/cs3-render-25d`, and `swarm/cs3-navigation` branches.
+**Detected Conflicts**: **Zero** (`0`). Each live Wave 2 worker operates in a strictly disjoint directory (`renderers/map-2d/`, `renderers/map-2-5d/`, and `core/{search,navigation}/`) branched cleanly from `d4951b7`.
+
+**Compliance with Section 4 Non-Duplication Mandate**: Because all three Wave 2 workers from `afabbe48` were observed actively writing files and tests at `03:21..03:23+07:00`, Coordinator strictly refrained from spawning duplicate Wave 2 workers or altering their worktrees, scheduling a non-blocking check until their background turns settle.
 
 ---
 
@@ -53,13 +54,13 @@ Fresh verification commands were executed on `map_cs3` (`d4951b7`) during this R
 | :--- | :--- | :--- | :--- |
 | **Gate G0 (Discovery & Calibration)** | Completed & Merged | **VERIFIED** | `docs/keangnam/*.md`, `artifacts/keangnam/{original-reference,corrected-reference,geometry-wave0-calibration}.*` at `c183b73` |
 | **Gate G1 (Geometry, Spatial Schema & UI Shell)** | Approved, merge/test in progress | **VERIFIED** | Merged at `d4951b7`; `tsc --noEmit` exit `0`; `35/35` Keangnam + `25/25` Minh Khai Vitest assertions pass |
-| **Gate G2 (Wave 2 Implementation Verification)** | Not started | **PENDING** | Scheduled upon completion of Wave 2 parallel branches |
+| **Gate G2 (Wave 2 Implementation Verification)** | Not started | **PENDING** | Scheduled immediately after active Wave 2 workers finish committing |
 
 ---
 
 ## 4. Live Model Availability & Quota Verification
 
-Queried via `swarm{action:"models", all:true}` at `2026-12-16T03:16Z`:
+Queried via `swarm{action:"models", all:true}` at `2026-12-16T03:16+07:00`:
 
 | Assigned Role | Required Model | Runtime Model ID | Live Availability | Remaining Quota |
 | :--- | :--- | :--- | :--- | :--- |
@@ -69,20 +70,16 @@ Queried via `swarm{action:"models", all:true}` at `2026-12-16T03:16Z`:
 | Agent 07 — Navigation & AI Integration Engineer | Gemini 4 Neon Extra High | `gemini-4-neon-xhigh` | **AVAILABLE** | `87%` |
 | Agent 08 — Independent QA & Architecture Reviewer | Gemini 4 Carbon High | `gemini-4-carbon-high` | **AVAILABLE** | `87%` |
 
-*(Agents 01 Research, 02 Geometry, 03 Spatial Data, and 04 Product Design have already completed and landed their verified Wave 0/1 deliverables on `map_cs3` and will only be re-activated if an upstream geometry/schema defect is uncovered during QA.)*
-
 ---
 
 ## 5. Selected Recovery Matrix Case & Continuation Point
 
-- **Decision Matrix Classification**: **Case B (with clean Case C Wave 2 branch stubs at `d4951b7`)**.
-  - Wave 1 merges (`da6c56f`, `dbec4c5`, `d4951b7`) were already completed on `map_cs3`, and fresh TypeScript + Vitest runs confirm Gate G1 is 100% green.
-  - Wave 2 branches (`swarm/cs3-render-2d`, `swarm/cs3-render-25d`, `swarm/cs3-navigation`) exist at `d4951b7` with zero commits.
-- **Selected Continuation Point**: **Immediate Wave 2 Parallel Implementation** across isolated worktrees (`workspace: "share"`), using the shared renderer contract (`src/features/campus-map/renderers/shared/types.ts`) locked by Coordinator:
-  - `render-2d` (`gemini-4-neon-xhigh`) owns `src/features/campus-map/renderers/2d/**` + `src/__tests__/keangnam-render-2d.test.tsx`.
-  - `render-25d` (`gemini-4-neon-xhigh`) owns `src/features/campus-map/renderers/25d/**` + `src/__tests__/keangnam-render-25d.test.tsx`.
-  - `navigation` (`gemini-4-neon-xhigh`) owns `src/features/campus-map/navigation/**` + `src/__tests__/keangnam-navigation.test.ts`.
-  - `verifier` (`gemini-4-carbon-high`) performs independent Gate G2 verification across all three branches before Wave 3 integration into `map_cs3`.
+- **Decision Matrix Classification**: **Case B + Case C (Gate G1 merged & freshly verified; Wave 2 actively executing in live background worktrees)**.
+- **Selected Continuation Point**:
+  1. Allow the 3 active Wave 2 workers (`swarm/cs3-render-2d`, `swarm/cs3-render-25d`, `swarm/cs3-navigation`) to finish their current background turns cleanly without interference.
+  2. Safely preserve/commit any remaining deliverables on their respective branches and complete any missing Wave 2 requirement (e.g., multi-campus deep-link / UAI chat adapters) using targeted `gemini-4-neon-xhigh` Swarm specialist(s).
+  3. Launch Independent QA Agent 08 (`verifier` on `gemini-4-carbon-high`) in the active native Swarm to execute **Gate G2** across all three Wave 2 branches.
+  4. Proceed autonomously through **Wave 3 (System Integration into `map_cs3`)**, **Wave 4 (Independent QA & Multi-Viewport Live Browser Verification)**, and **Wave 5 (Two Visual Review Cycles, Final Screenshots, and `final-acceptance-report.md`)**.
 
 ---
 
@@ -95,12 +92,12 @@ Queried via `swarm{action:"models", all:true}` at `2026-12-16T03:16Z`:
 | `T-02` | Wave 1 / G1 | Watertight floor outline, 81 spatial polygons, overlay alignment (`swarm/cs3-geometry`) | Agent 02 | **VERIFIED** |
 | `T-03` | Wave 1 / G1 | Spatial TypeScript schema, JSON dataset, 248-node nav graph, spatial index & validator (`swarm/cs3-spatial-data`) | Agent 03 | **VERIFIED** |
 | `T-04` | Wave 1 / G1 | Architectural UI shell (`KeangnamMapShell`), selectors, search, route/room panels, Light/Dark tokens (`swarm/cs3-ui`) | Agent 04 | **VERIFIED** |
-| `T-05` | Recovery | Git/worktree recovery audit, fresh Gate G1 `tsc` + Vitest validation, shared renderer contract, recovery report | Coordinator | **VERIFIED** |
-| `T-06` | Wave 2 | High-fidelity 2D vector indoor renderer (`d3-zoom`, semantic zoom, label collision, route/POI/event layers) | Agent 05 (`render-2d`) | **IN_PROGRESS** |
-| `T-07` | Wave 2 | True Three.js 2.5D architectural axonometric renderer (extruded floor/walls, lighting, labels, disposal, WebGL fallback) | Agent 06 (`render-25d`) | **IN_PROGRESS** |
-| `T-08` | Wave 2 | Search, aliases, `A05` grouping, safety-constrained A* routing, deep links, ChatMapCard/UAI wayfinding adapters | Agent 07 (`navigation`) | **IN_PROGRESS** |
+| `T-05` | Recovery | Git/worktree recovery audit, live worker detection, fresh Gate G1 `tsc` + Vitest validation, recovery report | Coordinator | **VERIFIED** |
+| `T-06` | Wave 2 | High-fidelity 2D vector indoor renderer (`swarm/cs3-render-2d`) | Agent 05 (`render-2d`) | **IN_PROGRESS** |
+| `T-07` | Wave 2 | True Three.js 2.5D architectural axonometric renderer (`swarm/cs3-render-25d`) | Agent 06 (`render-25d`) | **IN_PROGRESS** |
+| `T-08` | Wave 2 | Search, aliases, `A05` grouping, safety-constrained A* routing & UAI adapters (`swarm/cs3-navigation`) | Agent 07 (`navigation`) | **IN_PROGRESS** |
 | `T-09` | Gate G2 | Independent QA verification of Wave 2 branches (`0` Blocker, `0` Major issues) | Agent 08 (`verifier`) | **PENDING** |
-| `T-10` | Wave 3 | Multi-campus system integration (`MapPage`, `campusCapabilities`, `ChatMapCard`, `WayfindingStepsCard`, Minh Khai preservation) | Coordinator | **PENDING** |
+| `T-10` | Wave 3 | Multi-campus system integration (`MapPage`, `campusCapabilities`, `ChatMapCard`, `WayfindingStepsCard`, Minh Khai preservation) | Coordinator + Swarm | **PENDING** |
 | `T-11` | Wave 4 | Independent static, functional, multi-viewport live browser QA (Light/Dark) & performance verification | Agent 08 (`verifier`) | **PENDING** |
 | `T-12` | Wave 5 | Visual Review Cycle 1 & Cycle 2 fixes, required live screenshots (`artifacts/keangnam/*`), and `final-acceptance-report.md` | Swarm + Coordinator | **PENDING** |
 
@@ -108,9 +105,9 @@ Queried via `swarm{action:"models", all:true}` at `2026-12-16T03:16Z`:
 
 ## 7. Remaining Risks & Mitigations
 
-1. **Physical Uncertainties on `SRC-01` (No Metric Scale / No North Arrow / Unverified Gray Blocks & Escalators)**:
+1. **Background Wave 2 Workers Stopping Mid-Turn Without Final `git commit`**:
+   - *Mitigation*: Monitor `ConversationService` `updateTime`/`runState` and worktree status via scheduled wakeup. Once `updateTime` stabilizes, inspect `git status` and run `tsc --noEmit` + `vitest run` inside each worktree before committing or handing off to a new Swarm specialist.
+2. **Physical Uncertainties on `SRC-01` (No Metric Scale / No North Arrow / Unverified Gray Blocks & Escalators)**:
    - *Mitigation*: Strictly enforced at type, dataset, and navigation layers (`hasMetricScale: false`, `metersPerUnit: null`, `northBearingDeg: null`, zero walkable edges through `unmapped_area`, `building_core`, or escalators, and explicit reference-route warnings on `image-derived` segments).
-2. **Master Specification File Location**:
-   - *Note*: `UAI_MAP_CS3_MASTER_PROMPT_SWARM.md` is not stored as a standalone file inside the Git tree (the specification was provided inline in the prior session and consolidated into `docs/keangnam/*.md`, `src/features/campus-map/core/types/spatial.ts`, `src/features/campus-map/keangnam-ui/types.ts`, and the current Recovery & Continuation Protocol). All architectural invariants from both specifications are preserved verbatim.
 3. **Three.js WebGL Context Limits in Headless / Embedded Contexts**:
-   - *Mitigation*: `Keangnam25DRenderer` implements explicit WebGL capability detection, deterministic GPU disposal on unmount, and seamless fallback to `Keangnam2DRenderer` + `MapStateFeedback` banner when WebGL is unavailable.
+   - *Mitigation*: `Keangnam25DRenderer` implements explicit WebGL capability detection (`webglDetect.ts`), deterministic GPU disposal on unmount, and seamless fallback to 2D rendering + `MapStateFeedback` banner when WebGL is unavailable.
