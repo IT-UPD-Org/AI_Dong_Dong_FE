@@ -1,0 +1,1113 @@
+{
+  "floorId": "keangnam-floor-04",
+  "corridors": [
+    {
+      "id": "keangnam-f04-corridor-c-north",
+      "floorId": "keangnam-floor-04",
+      "nameVi": "Hành lang chính Bắc Khu C",
+      "nameEn": "Zone C North Main Corridor",
+      "kind": "main_corridor",
+      "polygon": [
+        {
+          "x": 1520,
+          "y": 3275
+        },
+        {
+          "x": 1860,
+          "y": 3275
+        },
+        {
+          "x": 2115,
+          "y": 3275
+        },
+        {
+          "x": 2275,
+          "y": 3275
+        },
+        {
+          "x": 2275,
+          "y": 3305
+        },
+        {
+          "x": 2825,
+          "y": 3305
+        },
+        {
+          "x": 2825,
+          "y": 3290
+        },
+        {
+          "x": 3135,
+          "y": 3290
+        },
+        {
+          "x": 3135,
+          "y": 2875
+        },
+        {
+          "x": 3215,
+          "y": 2875
+        },
+        {
+          "x": 3215,
+          "y": 3365
+        },
+        {
+          "x": 3440,
+          "y": 3365
+        },
+        {
+          "x": 3965,
+          "y": 3365
+        },
+        {
+          "x": 4275,
+          "y": 3365
+        },
+        {
+          "x": 4590,
+          "y": 3365
+        },
+        {
+          "x": 4590,
+          "y": 3340
+        },
+        {
+          "x": 5310,
+          "y": 3340
+        },
+        {
+          "x": 5310,
+          "y": 3355
+        },
+        {
+          "x": 5510,
+          "y": 3355
+        },
+        {
+          "x": 5680,
+          "y": 3355
+        },
+        {
+          "x": 5830,
+          "y": 3355
+        },
+        {
+          "x": 5840,
+          "y": 3355
+        },
+        {
+          "x": 5840,
+          "y": 3470
+        },
+        {
+          "x": 5825,
+          "y": 3470
+        },
+        {
+          "x": 5380,
+          "y": 3470
+        },
+        {
+          "x": 5355,
+          "y": 3470
+        },
+        {
+          "x": 5355,
+          "y": 3405
+        },
+        {
+          "x": 5030,
+          "y": 3405
+        },
+        {
+          "x": 5030,
+          "y": 3470
+        },
+        {
+          "x": 4970,
+          "y": 3470
+        },
+        {
+          "x": 4970,
+          "y": 3485
+        },
+        {
+          "x": 4620,
+          "y": 3485
+        },
+        {
+          "x": 4320,
+          "y": 3485
+        },
+        {
+          "x": 4050,
+          "y": 3485
+        },
+        {
+          "x": 3780,
+          "y": 3485
+        },
+        {
+          "x": 3385,
+          "y": 3485
+        },
+        {
+          "x": 3385,
+          "y": 3420
+        },
+        {
+          "x": 3050,
+          "y": 3420
+        },
+        {
+          "x": 2840,
+          "y": 3420
+        },
+        {
+          "x": 2250,
+          "y": 3420
+        },
+        {
+          "x": 1520,
+          "y": 3420
+        },
+        {
+          "x": 1520,
+          "y": 3410
+        }
+      ],
+      "centerline": [
+        {
+          "x": 1650,
+          "y": 3350
+        },
+        {
+          "x": 3175,
+          "y": 3350
+        },
+        {
+          "x": 3175,
+          "y": 3385
+        },
+        {
+          "x": 5885,
+          "y": 3385
+        }
+      ],
+      "connectedZoneIds": [
+        "zone-c",
+        "zone-b"
+      ],
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-corridor-c-central-ns",
+      "floorId": "keangnam-floor-04",
+      "nameVi": "Sảnh nối dọc Trung tâm Khu C–E",
+      "nameEn": "Central North–South Cross-Corridor",
+      "kind": "concourse",
+      "polygon": [
+        {
+          "x": 3050,
+          "y": 3420
+        },
+        {
+          "x": 3385,
+          "y": 3420
+        },
+        {
+          "x": 3385,
+          "y": 3485
+        },
+        {
+          "x": 3385,
+          "y": 3795
+        },
+        {
+          "x": 3385,
+          "y": 4085
+        },
+        {
+          "x": 3375,
+          "y": 4085
+        },
+        {
+          "x": 3375,
+          "y": 4220
+        },
+        {
+          "x": 3375,
+          "y": 4715
+        },
+        {
+          "x": 3270,
+          "y": 4715
+        },
+        {
+          "x": 3270,
+          "y": 4220
+        },
+        {
+          "x": 3270,
+          "y": 4085
+        },
+        {
+          "x": 3050,
+          "y": 4085
+        },
+        {
+          "x": 3050,
+          "y": 3955
+        },
+        {
+          "x": 3050,
+          "y": 3725
+        }
+      ],
+      "centerline": [
+        {
+          "x": 3322,
+          "y": 3425
+        },
+        {
+          "x": 3322,
+          "y": 4775
+        }
+      ],
+      "connectedZoneIds": [
+        "zone-c",
+        "zone-d"
+      ],
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-corridor-cd-main",
+      "floorId": "keangnam-floor-04",
+      "nameVi": "Hành lang ngang Khu C–D",
+      "nameEn": "Zone C–D Horizontal Corridor",
+      "kind": "main_corridor",
+      "polygon": [
+        {
+          "x": 1905,
+          "y": 4085
+        },
+        {
+          "x": 2250,
+          "y": 4085
+        },
+        {
+          "x": 2650,
+          "y": 4085
+        },
+        {
+          "x": 3050,
+          "y": 4085
+        },
+        {
+          "x": 3270,
+          "y": 4085
+        },
+        {
+          "x": 3270,
+          "y": 4220
+        },
+        {
+          "x": 2955,
+          "y": 4220
+        },
+        {
+          "x": 2630,
+          "y": 4220
+        },
+        {
+          "x": 2300,
+          "y": 4220
+        },
+        {
+          "x": 1980,
+          "y": 4220
+        },
+        {
+          "x": 1980,
+          "y": 4715
+        },
+        {
+          "x": 1980,
+          "y": 4785
+        },
+        {
+          "x": 1905,
+          "y": 4785
+        }
+      ],
+      "centerline": [
+        {
+          "x": 1942,
+          "y": 4775
+        },
+        {
+          "x": 1942,
+          "y": 4152
+        },
+        {
+          "x": 3322,
+          "y": 4152
+        }
+      ],
+      "connectedZoneIds": [
+        "zone-c",
+        "zone-d"
+      ],
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-corridor-cd-east",
+      "floorId": "keangnam-floor-04",
+      "nameVi": "Hành lang ngang Đông Khu C–D",
+      "nameEn": "Zone C–D East Horizontal Corridor",
+      "kind": "main_corridor",
+      "polygon": [
+        {
+          "x": 3375,
+          "y": 4085
+        },
+        {
+          "x": 3385,
+          "y": 4085
+        },
+        {
+          "x": 3780,
+          "y": 4085
+        },
+        {
+          "x": 4050,
+          "y": 4085
+        },
+        {
+          "x": 4320,
+          "y": 4085
+        },
+        {
+          "x": 4620,
+          "y": 4085
+        },
+        {
+          "x": 4970,
+          "y": 4085
+        },
+        {
+          "x": 4970,
+          "y": 3795
+        },
+        {
+          "x": 4970,
+          "y": 3485
+        },
+        {
+          "x": 4970,
+          "y": 3470
+        },
+        {
+          "x": 5030,
+          "y": 3470
+        },
+        {
+          "x": 5030,
+          "y": 4530
+        },
+        {
+          "x": 5030,
+          "y": 4715
+        },
+        {
+          "x": 4970,
+          "y": 4715
+        },
+        {
+          "x": 4970,
+          "y": 4220
+        },
+        {
+          "x": 4650,
+          "y": 4220
+        },
+        {
+          "x": 4330,
+          "y": 4220
+        },
+        {
+          "x": 4010,
+          "y": 4220
+        },
+        {
+          "x": 3690,
+          "y": 4220
+        },
+        {
+          "x": 3375,
+          "y": 4220
+        }
+      ],
+      "centerline": [
+        {
+          "x": 3322,
+          "y": 4152
+        },
+        {
+          "x": 5000,
+          "y": 4152
+        },
+        {
+          "x": 5000,
+          "y": 4775
+        }
+      ],
+      "connectedZoneIds": [
+        "zone-c",
+        "zone-d",
+        "zone-b"
+      ],
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-corridor-de-main",
+      "floorId": "keangnam-floor-04",
+      "nameVi": "Hành lang ngang Khu D–E (Thư viện)",
+      "nameEn": "Zone D–E South Horizontal Corridor",
+      "kind": "main_corridor",
+      "polygon": [
+        {
+          "x": 1885,
+          "y": 4785
+        },
+        {
+          "x": 1905,
+          "y": 4785
+        },
+        {
+          "x": 1980,
+          "y": 4785
+        },
+        {
+          "x": 1980,
+          "y": 4715
+        },
+        {
+          "x": 2300,
+          "y": 4715
+        },
+        {
+          "x": 2630,
+          "y": 4715
+        },
+        {
+          "x": 2955,
+          "y": 4715
+        },
+        {
+          "x": 3270,
+          "y": 4715
+        },
+        {
+          "x": 3375,
+          "y": 4715
+        },
+        {
+          "x": 3690,
+          "y": 4715
+        },
+        {
+          "x": 4010,
+          "y": 4715
+        },
+        {
+          "x": 4330,
+          "y": 4715
+        },
+        {
+          "x": 4650,
+          "y": 4715
+        },
+        {
+          "x": 4970,
+          "y": 4715
+        },
+        {
+          "x": 5030,
+          "y": 4715
+        },
+        {
+          "x": 5030,
+          "y": 4720
+        },
+        {
+          "x": 5825,
+          "y": 4720
+        },
+        {
+          "x": 5830,
+          "y": 4720
+        },
+        {
+          "x": 5830,
+          "y": 4845
+        },
+        {
+          "x": 5460,
+          "y": 4845
+        },
+        {
+          "x": 4550,
+          "y": 4845
+        },
+        {
+          "x": 4170,
+          "y": 4845
+        },
+        {
+          "x": 3790,
+          "y": 4845
+        },
+        {
+          "x": 3435,
+          "y": 4845
+        },
+        {
+          "x": 3160,
+          "y": 4845
+        },
+        {
+          "x": 3160,
+          "y": 4870
+        },
+        {
+          "x": 2820,
+          "y": 4870
+        },
+        {
+          "x": 2820,
+          "y": 4835
+        },
+        {
+          "x": 2540,
+          "y": 4835
+        },
+        {
+          "x": 2260,
+          "y": 4835
+        },
+        {
+          "x": 1985,
+          "y": 4835
+        },
+        {
+          "x": 1985,
+          "y": 5335
+        },
+        {
+          "x": 1885,
+          "y": 5335
+        }
+      ],
+      "centerline": [
+        {
+          "x": 1942,
+          "y": 4775
+        },
+        {
+          "x": 5885,
+          "y": 4775
+        }
+      ],
+      "connectedZoneIds": [
+        "zone-d",
+        "zone-e",
+        "zone-b"
+      ],
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-corridor-b-spine",
+      "floorId": "keangnam-floor-04",
+      "nameVi": "Hành lang dọc Khu B (Tây Lõi Tháp)",
+      "nameEn": "Zone B Vertical Spine Corridor",
+      "kind": "main_corridor",
+      "polygon": [
+        {
+          "x": 5840,
+          "y": 2025
+        },
+        {
+          "x": 5940,
+          "y": 2025
+        },
+        {
+          "x": 5940,
+          "y": 2145
+        },
+        {
+          "x": 5940,
+          "y": 2250
+        },
+        {
+          "x": 5940,
+          "y": 3075
+        },
+        {
+          "x": 5940,
+          "y": 3280
+        },
+        {
+          "x": 5940,
+          "y": 3575
+        },
+        {
+          "x": 5940,
+          "y": 3775
+        },
+        {
+          "x": 5940,
+          "y": 4075
+        },
+        {
+          "x": 5940,
+          "y": 4275
+        },
+        {
+          "x": 5940,
+          "y": 5115
+        },
+        {
+          "x": 5940,
+          "y": 5245
+        },
+        {
+          "x": 5940,
+          "y": 5565
+        },
+        {
+          "x": 5940,
+          "y": 5685
+        },
+        {
+          "x": 5790,
+          "y": 5685
+        },
+        {
+          "x": 5790,
+          "y": 5365
+        },
+        {
+          "x": 5830,
+          "y": 5365
+        },
+        {
+          "x": 5830,
+          "y": 4845
+        },
+        {
+          "x": 5830,
+          "y": 4720
+        },
+        {
+          "x": 5825,
+          "y": 4720
+        },
+        {
+          "x": 5825,
+          "y": 4530
+        },
+        {
+          "x": 5825,
+          "y": 4095
+        },
+        {
+          "x": 5825,
+          "y": 3645
+        },
+        {
+          "x": 5825,
+          "y": 3470
+        },
+        {
+          "x": 5840,
+          "y": 3470
+        },
+        {
+          "x": 5840,
+          "y": 3355
+        },
+        {
+          "x": 5840,
+          "y": 2875
+        },
+        {
+          "x": 5840,
+          "y": 2450
+        }
+      ],
+      "centerline": [
+        {
+          "x": 5885,
+          "y": 2185
+        },
+        {
+          "x": 5885,
+          "y": 5580
+        }
+      ],
+      "connectedZoneIds": [
+        "zone-b",
+        "zone-e"
+      ],
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-corridor-a-spine",
+      "floorId": "keangnam-floor-04",
+      "nameVi": "Hành lang dọc Khu A (Đông Lõi Tháp)",
+      "nameEn": "Zone A Vertical Spine Corridor",
+      "kind": "main_corridor",
+      "polygon": [
+        {
+          "x": 6780,
+          "y": 1685
+        },
+        {
+          "x": 6905,
+          "y": 1685
+        },
+        {
+          "x": 6905,
+          "y": 2015
+        },
+        {
+          "x": 6905,
+          "y": 2430
+        },
+        {
+          "x": 6905,
+          "y": 2845
+        },
+        {
+          "x": 6870,
+          "y": 2845
+        },
+        {
+          "x": 6870,
+          "y": 3260
+        },
+        {
+          "x": 6870,
+          "y": 3705
+        },
+        {
+          "x": 6870,
+          "y": 3850
+        },
+        {
+          "x": 6910,
+          "y": 3850
+        },
+        {
+          "x": 6910,
+          "y": 4055
+        },
+        {
+          "x": 6910,
+          "y": 4530
+        },
+        {
+          "x": 6910,
+          "y": 4910
+        },
+        {
+          "x": 6915,
+          "y": 4910
+        },
+        {
+          "x": 6915,
+          "y": 5310
+        },
+        {
+          "x": 6915,
+          "y": 5560
+        },
+        {
+          "x": 6800,
+          "y": 5560
+        },
+        {
+          "x": 6800,
+          "y": 5520
+        },
+        {
+          "x": 6800,
+          "y": 5245
+        },
+        {
+          "x": 6800,
+          "y": 5115
+        },
+        {
+          "x": 6795,
+          "y": 5115
+        },
+        {
+          "x": 6795,
+          "y": 4275
+        },
+        {
+          "x": 6790,
+          "y": 4275
+        },
+        {
+          "x": 6790,
+          "y": 4075
+        },
+        {
+          "x": 6790,
+          "y": 3775
+        },
+        {
+          "x": 6790,
+          "y": 3575
+        },
+        {
+          "x": 6790,
+          "y": 3280
+        },
+        {
+          "x": 6790,
+          "y": 3075
+        },
+        {
+          "x": 6790,
+          "y": 2250
+        },
+        {
+          "x": 6780,
+          "y": 2250
+        },
+        {
+          "x": 6780,
+          "y": 2120
+        }
+      ],
+      "centerline": [
+        {
+          "x": 6845,
+          "y": 1750
+        },
+        {
+          "x": 6845,
+          "y": 5520
+        }
+      ],
+      "connectedZoneIds": [
+        "zone-a"
+      ],
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-corridor-ab-cross-0",
+      "floorId": "keangnam-floor-04",
+      "nameVi": "Hành lang ngang Bắc Lõi A–B",
+      "nameEn": "North A–B Core Cross-Corridor",
+      "kind": "cross_corridor",
+      "polygon": [
+        {
+          "x": 5940,
+          "y": 2145
+        },
+        {
+          "x": 5990,
+          "y": 2145
+        },
+        {
+          "x": 6370,
+          "y": 2145
+        },
+        {
+          "x": 6370,
+          "y": 2120
+        },
+        {
+          "x": 6780,
+          "y": 2120
+        },
+        {
+          "x": 6780,
+          "y": 2250
+        },
+        {
+          "x": 5940,
+          "y": 2250
+        }
+      ],
+      "centerline": [
+        {
+          "x": 5885,
+          "y": 2195
+        },
+        {
+          "x": 6845,
+          "y": 2195
+        }
+      ],
+      "connectedZoneIds": [
+        "zone-b",
+        "zone-a"
+      ],
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-corridor-ab-cross-1",
+      "floorId": "keangnam-floor-04",
+      "nameVi": "Hành lang ngang Giữa-Bắc Lõi A–B (Kết nối 4MF)",
+      "nameEn": "Mid-North A–B Core Cross-Corridor (4MF Link)",
+      "kind": "cross_corridor",
+      "polygon": [
+        {
+          "x": 5940,
+          "y": 3575
+        },
+        {
+          "x": 6790,
+          "y": 3575
+        },
+        {
+          "x": 6790,
+          "y": 3775
+        },
+        {
+          "x": 5940,
+          "y": 3775
+        }
+      ],
+      "centerline": [
+        {
+          "x": 5885,
+          "y": 3675
+        },
+        {
+          "x": 6845,
+          "y": 3675
+        }
+      ],
+      "connectedZoneIds": [
+        "zone-b",
+        "zone-a"
+      ],
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-corridor-ab-cross-2",
+      "floorId": "keangnam-floor-04",
+      "nameVi": "Hành lang ngang Giữa-Nam Lõi A–B",
+      "nameEn": "Mid-South A–B Core Cross-Corridor",
+      "kind": "cross_corridor",
+      "polygon": [
+        {
+          "x": 5940,
+          "y": 4075
+        },
+        {
+          "x": 6790,
+          "y": 4075
+        },
+        {
+          "x": 6790,
+          "y": 4275
+        },
+        {
+          "x": 5940,
+          "y": 4275
+        }
+      ],
+      "centerline": [
+        {
+          "x": 5885,
+          "y": 4175
+        },
+        {
+          "x": 6845,
+          "y": 4175
+        }
+      ],
+      "connectedZoneIds": [
+        "zone-b",
+        "zone-a"
+      ],
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-corridor-ab-cross-3",
+      "floorId": "keangnam-floor-04",
+      "nameVi": "Hành lang ngang Nam Lõi A–B (Phía Bắc A11)",
+      "nameEn": "South A–B Core Cross-Corridor (North of A11)",
+      "kind": "cross_corridor",
+      "polygon": [
+        {
+          "x": 5940,
+          "y": 5115
+        },
+        {
+          "x": 6795,
+          "y": 5115
+        },
+        {
+          "x": 6800,
+          "y": 5115
+        },
+        {
+          "x": 6800,
+          "y": 5245
+        },
+        {
+          "x": 6690,
+          "y": 5245
+        },
+        {
+          "x": 6560,
+          "y": 5245
+        },
+        {
+          "x": 6445,
+          "y": 5245
+        },
+        {
+          "x": 5940,
+          "y": 5245
+        }
+      ],
+      "centerline": [
+        {
+          "x": 5885,
+          "y": 5180
+        },
+        {
+          "x": 6845,
+          "y": 5180
+        }
+      ],
+      "connectedZoneIds": [
+        "zone-b",
+        "zone-a"
+      ],
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    }
+  ]
+}
