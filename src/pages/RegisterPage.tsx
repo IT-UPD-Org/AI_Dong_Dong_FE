@@ -13,13 +13,13 @@ export function RegisterPage() {
         </Link>
 
         <p className="font-mono text-xs uppercase tracking-[.18em] text-brand-text">
-          Kích hoạt tài khoản
+          Tài khoản
         </p>
         <h1 className="mt-2 text-3xl sm:text-4xl font-bold tracking-[-.06em] md:text-5xl text-foreground">
           Không cần đăng ký trước.
         </h1>
         <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-          Hệ thống IT UPD GenAI liên kết trực tiếp với email nhà trường. Tất cả sinh viên và cán bộ giảng viên đều đã có tài khoản sẵn sàng sử dụng.
+          Hệ thống IT UPD GenAI liên kết trực tiếp với email nhà trường. Tài khoản được tạo và kích hoạt tự động ở lần đăng nhập đầu tiên bằng email nhà trường.
         </p>
 
         <div className="mt-6 sm:mt-8 rounded-2xl border border-border bg-surface p-4 sm:p-5">
@@ -40,12 +40,7 @@ export function RegisterPage() {
           >
             Đăng nhập bằng Email nhà trường <ArrowRight size={16} className="shrink-0" />
           </Link>
-          <Link
-            to="/request"
-            className="flex min-h-11 items-center justify-center rounded-xl border border-border px-4 py-2.5 text-xs font-medium text-fg-secondary hover:border-brand-bright hover:text-brand-text transition-colors"
-          >
-            Cấp phép tài khoản
-          </Link>
+
         </div>
       </div>
     </main>

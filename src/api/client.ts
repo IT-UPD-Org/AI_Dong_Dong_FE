@@ -75,7 +75,7 @@ export function describeError(body: unknown, status: number): string {
     }
     if (detail && typeof detail === 'object' && 'code' in detail) {
       if ((detail as { code: unknown }).code === 'account_not_active') {
-        return 'Tài khoản chưa được kích hoạt. Hãy gửi yêu cầu cấp quyền tại trang Yêu cầu tài khoản (/request).';
+        return 'Tài khoản đang bị khoá. Vui lòng liên hệ quản trị viên.';
       }
       if ('message' in detail) return String((detail as { message: unknown }).message);
     }

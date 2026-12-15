@@ -8,8 +8,13 @@ import {
 } from "../ui/dialog";
 import { formatPeriodRangeVi } from "../../lib/periodUtils";
 import { conversationService } from "../../services/conversation.service";
+import { studentService } from "../../services/student.service";
 import type { AnalysisPeriod, DataLoadStatus } from "../../types/academic-analytics";
-import type { ConversationSummaryItem, Student } from "../../types/student";
+import type {
+  ConversationSummaryItem,
+  Student,
+  StudentDetailResponse,
+} from "../../types/student";
 import { StudentChatHistory } from "./StudentChatHistory";
 
 interface StudentDetailPanelProps {
@@ -31,6 +36,31 @@ export function StudentDetailPanel({
   const [listStatus, setListStatus] = useState<DataLoadStatus>("idle");
   const [listMessage, setListMessage] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
+  // Detail fetched with the same start/end dates as the list, so count and IDs match it.
+  const [detail, setDetail] = useState<StudentDetailResponse | null>(null);
+  const [detailError, setDetailError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDetail(null);
+    setDetailError(null);
+    if (!student) return;
+    const controller = new AbortController();
+    studentService
+      .getStudentDetail(student.class_id, student.id, period, {
+        signal: controller.signal,
+      })
+      .then((res) => {
+        if (controller.signal.aborted) return;
+        if (res.status === "ready") setDetail(res.data);
+      })
+      .catch((err) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setDetailError(
+          err instanceof Error ? err.message : "Không thể tải thông tin sinh viên.",
+        );
+      });
+    return () => controller.abort();
+  }, [student, period, reloadNonce]);
 
   useEffect(() => {
     if (!student) return;
@@ -94,7 +124,12 @@ export function StudentDetailPanel({
 
             <div className="min-h-0 flex-1 overflow-y-auto p-6 space-y-6">
               {/* Essential Student Metadata (including internal Student ID here in Detail View) */}
-              <dl className="grid grid-cols-2 gap-4 rounded-xl bg-surface/45 p-4 text-xs sm:grid-cols-4">
+              {detailError && (
+                <p role="alert" className="text-xs text-destructive">
+                  {detailError}
+                </p>
+              )}
+              <dl className="grid grid-cols-2 gap-4 rounded-xl bg-surface/45 p-4 text-xs sm:grid-cols-5">
                 <div>
                   <dt className="text-[11px] text-muted-foreground">Student ID</dt>
                   <dd className="mt-1 font-mono font-medium text-foreground truncate" title={student.id}>
@@ -116,13 +151,26 @@ export function StudentDetailPanel({
                 <div>
                   <dt className="text-[11px] text-muted-foreground">Trạng thái</dt>
                   <dd className="mt-1 font-medium text-foreground">
-                    {student.status === "active" ? "Active" : "Inactive"}
+                    {(detail?.student.status ?? student.status) === "active"
+                      ? "Active"
+                      : "Inactive"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] text-muted-foreground">Hội thoại trong kỳ</dt>
+                  <dd className="mt-1 font-mono font-medium text-foreground tabular-nums">
+                    {detail
+                      ? detail.conversation_ids.length
+                      : listStatus === "ready" || listStatus === "empty"
+                        ? conversations.length
+                        : "—"}
                   </dd>
                 </div>
               </dl>
 
               <StudentChatHistory
                 conversations={conversations}
+                period={period}
                 listStatus={listStatus}
                 listMessage={listMessage}
                 initialSelectedChatId={initialChatId}

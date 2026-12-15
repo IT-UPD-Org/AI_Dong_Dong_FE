@@ -21,15 +21,11 @@ import {
 
 const ROLE_LABEL: Record<UserRole, string> = { student: "Sinh viên", teacher: "Giảng viên", admin: "Quản trị" };
 const STATE_LABEL: Record<UserState, string> = {
-  inactive: "Chưa kích hoạt",
-  pending: "Chờ duyệt",
   active: "Hoạt động",
-  disable: "Đã khoá",
+  disable: "Khóa",
 };
 const STATE_STYLE: Record<UserState, string> = {
-  inactive: "border-border bg-muted text-muted-foreground",
   active: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
-  pending: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300",
   disable: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300",
 };
 

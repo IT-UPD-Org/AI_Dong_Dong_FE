@@ -29,7 +29,7 @@ import {
 } from '../BuildingScene';
 import { useTween } from '../../hooks/useTween';
 import type { ProjectionMode } from '../../maps/projection';
-import { buildRouteToRoom } from '../../maps/wayfinding';
+import { resolveChatRoute } from '../../maps/chatRoute';
 import {
   DEFAULT_PHI,
   buildRoomMapHref,
@@ -38,7 +38,6 @@ import {
   formatRoomLabel,
   formatRouteTrail,
   getUnavailableBuildingNotice,
-  hasRouteToRoom,
   projectRoomFocusPoint,
 } from '../../utils/sceneView';
 import '../../campus-map.css';
@@ -50,6 +49,8 @@ export interface ChatMapModalInitialState {
   mode?: FloorMode;
   level: number;
   selectedRoomId: string | null;
+  /** Phòng xuất phát của lộ trình phòng → phòng (từ thẻ <Map>). */
+  routeFromRoomId?: string | null;
   projection: ProjectionMode;
   showRoute: boolean;
 }
@@ -69,7 +70,7 @@ function resolveModalMode(initialState: ChatMapModalInitialState): FloorMode {
     initialState.projection !== 'top'
   ) {
     const ref = getRoomRef(initialState.selectedRoomId);
-    if (ref && hasRouteToRoom(ref)) {
+    if (ref && resolveChatRoute(ref, initialState.routeFromRoomId) !== null) {
       return 'exploded';
     }
   }
@@ -103,6 +104,9 @@ export function ChatMapFullscreenModal({
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(initialState.selectedRoomId);
   const [projection, setProjection] = useState<ProjectionMode>(initialState.projection);
   const [showRoute, setShowRoute] = useState<boolean>(initialState.showRoute);
+  const [routeFromRoomId, setRouteFromRoomId] = useState<string | null>(
+    initialState.routeFromRoomId ?? null,
+  );
   const [phiTarget, setPhiTarget] = useState<number>(DEFAULT_PHI);
   const [toast, setToast] = useState<string | null>(null);
   const [focusTick, setFocusTick] = useState(0);
@@ -121,6 +125,7 @@ export function ChatMapFullscreenModal({
     setSelectedRoomId(initialState.selectedRoomId);
     setProjection(initialState.projection);
     setShowRoute(initialState.showRoute);
+    setRouteFromRoomId(initialState.routeFromRoomId ?? null);
     setPhiTarget(DEFAULT_PHI);
     setToast(null);
     setStepsCollapsed(false);
@@ -169,10 +174,10 @@ export function ChatMapFullscreenModal({
   const detailBuilding = view === 'building' && building?.detail_available ? building : null;
   const roomRef = selectedRoomId ? getRoomRef(selectedRoomId) ?? null : null;
 
-  const route = useMemo(() => {
-    if (!roomRef) return null;
-    return buildRouteToRoom(roomRef.building, roomRef.floor, roomRef.room);
-  }, [roomRef]);
+  const route = useMemo(
+    () => resolveChatRoute(roomRef, routeFromRoomId),
+    [roomRef, routeFromRoomId],
+  );
 
   const activeRoute = showRoute ? route : null;
 
@@ -232,19 +237,23 @@ export function ChatMapFullscreenModal({
     canvasRef.current?.reset(false);
   }, []);
 
-  const showRoomRoute = useCallback((id: string) => {
-    const ref = getRoomRef(id);
-    if (!ref) return;
-    const hasRoute = hasRouteToRoom(ref);
-    setSelectedRoomId(id);
-    setLevel(ref.floor.level);
-    setShowRoute(true);
-    setMode(hasRoute ? 'exploded' : 'floor');
-    if (hasRoute) {
-      setProjection('iso');
-      canvasRef.current?.reset(true);
-    }
-  }, []);
+  // Chọn phòng khác: vẫn giữ phòng xuất phát của thẻ, không tự quay về Lối vào chính.
+  const showRoomRoute = useCallback(
+    (id: string) => {
+      const ref = getRoomRef(id);
+      if (!ref) return;
+      const hasRoute = resolveChatRoute(ref, routeFromRoomId) !== null;
+      setSelectedRoomId(id);
+      setLevel(ref.floor.level);
+      setShowRoute(true);
+      setMode(hasRoute ? 'exploded' : 'floor');
+      if (hasRoute) {
+        setProjection('iso');
+        canvasRef.current?.reset(true);
+      }
+    },
+    [routeFromRoomId],
+  );
 
   const pickLevel = useCallback(
     (l: number) => {

@@ -2,7 +2,6 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import {
   adminApi,
-  type AdminAccountRequest,
   type AdminRequest,
   type RequestKind,
 } from "../../api/admin.api";
@@ -18,35 +17,9 @@ const STATUS_STYLE: Record<RequestStatus, string> = {
   rejected: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300",
 };
 const KIND_LABEL: Record<RequestKind, string> = {
-  account: "Cấp quyền truy cập",
   token: "Tăng token",
   storage: "Tăng dung lượng",
 };
-
-function AccountDetails({ request }: { request: AdminAccountRequest }) {
-  const rows: [string, string | null][] = [
-    ["Họ tên", request.full_name],
-    ["Ngày sinh", request.date_of_birth],
-    ["Vai trò", request.student_status === "student" ? "Sinh viên" : "Giảng viên"],
-    ["Mã SV", request.student_id],
-    ["Lớp", request.class_code],
-    ["Ngành", request.major],
-    ["Khoa", request.faculty],
-    ["SĐT", request.phone_number],
-  ];
-  return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-      {rows
-        .filter(([, value]) => value)
-        .map(([label, value]) => (
-          <div key={label} className="contents">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className="min-w-0 break-words text-foreground">{value}</dd>
-          </div>
-        ))}
-    </dl>
-  );
-}
 
 function RequestList({ kind, status }: { kind: RequestKind; status: RequestStatus | null }) {
   const load = useCallback(
@@ -96,12 +69,10 @@ function RequestList({ kind, status }: { kind: RequestKind; status: RequestStatu
                   <p className="text-sm text-foreground">
                     Xin nâng giới hạn lên <strong>{request.max_credits.toLocaleString("vi-VN")} token</strong>
                   </p>
-                ) : "storage_mb" in request ? (
+                ) : (
                   <p className="text-sm text-foreground">
                     Xin <strong>{request.storage_mb} MB</strong>
                   </p>
-                ) : (
-                  <AccountDetails request={request} />
                 )}
                 <p className="whitespace-pre-wrap break-words rounded-xl bg-muted p-3 text-sm text-fg-secondary">{request.reason}</p>
                 {request.admin_note && request.status !== "pending" && (
@@ -148,7 +119,7 @@ function RequestList({ kind, status }: { kind: RequestKind; status: RequestStatu
 }
 
 export function RequestsTab() {
-  const [kind, setKind] = useState<RequestKind>("account");
+  const [kind, setKind] = useState<RequestKind>("token");
   const [status, setStatus] = useState<RequestStatus | null>("pending");
 
   return (

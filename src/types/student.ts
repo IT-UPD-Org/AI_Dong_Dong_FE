@@ -1,10 +1,10 @@
 export type StudentStatus = "active" | "inactive";
 
 /**
- * Core Student model aligned with the upcoming University SIS / Academic API.
+ * Core Student model returned by the teacher class endpoints.
  */
 export interface Student {
-  /** Internal student identifier from the university API (displayed in detail view). */
+  /** Internal student identifier (displayed in detail view). */
   id: string;
   /** Official student code (Mã sinh viên). */
   student_code: string;
@@ -16,7 +16,7 @@ export interface Student {
   class_id: string;
   /** Enrollment / activity state. */
   status: StudentStatus;
-  /** Optional conversation count within the active time filter (provided by BE). */
+  /** Conversation count within the active time filter (provided by BE). */
   conversation_count?: number;
 }
 
@@ -42,33 +42,28 @@ export interface StudentDetailResponse {
   conversation_ids: string[];
 }
 
+/** Resolution of one student's issue inside an AI analysis result. */
 export type ChatResolutionStatus = "resolved" | "unresolved";
 
-export interface ConversationMessage {
-  id: string;
-  role: "student" | "assistant";
-  content: string;
-  created_at: string;
-}
+/** Resolution of a single conversation summary; `unknown` until an analysis is explicitly run. */
+export type ConversationResolutionStatus = ChatResolutionStatus | "unknown";
 
+/**
+ * Privacy-safe conversation summary. The original messages, original titles and
+ * hidden/tool data are never sent to the teacher UI.
+ * `summary` is empty and `resolution_status` is `unknown` until an analysis has run.
+ */
 export interface ConversationSummaryItem {
   conversation_id: string;
   student_id: string;
   class_id: string;
-  title?: string;
-  summary?: string;
+  /** Generated title only (may be empty before analysis). */
+  title?: string | null;
+  summary?: string | null;
   created_at: string;
   message_count?: number;
-  resolution_status?: ChatResolutionStatus;
+  resolution_status?: ConversationResolutionStatus;
 }
 
-export interface ConversationDetail {
-  conversation_id: string;
-  student_id: string;
-  class_id: string;
-  title?: string;
-  summary?: string;
-  created_at: string;
-  resolution_status?: ChatResolutionStatus;
-  messages: ConversationMessage[];
-}
+/** Detail endpoint returns the same summary-only shape (no `messages`). */
+export type ConversationDetail = ConversationSummaryItem;

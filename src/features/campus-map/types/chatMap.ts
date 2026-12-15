@@ -9,7 +9,12 @@ export interface ChatMapBlock {
   view_mode?: MapView;
   building_id?: string | null;
   floor_level?: number;
+  /** Phòng đích (room_id chuẩn trong dữ liệu bản đồ). */
   room_id?: string | null;
+  /** Phòng xuất phát cho lộ trình phòng → phòng (room_id chuẩn). */
+  route_from_room_id?: string | null;
+  /** Khóa cơ sở: không cho chuyển sang sơ đồ cơ sở khác khi cơ sở được yêu cầu chưa có bản đồ. */
+  lock_campus?: boolean;
   show_route?: boolean;
   projection?: ProjectionMode;
   label?: string;

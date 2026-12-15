@@ -11,9 +11,8 @@ import { replyText } from "../../lib/groupMessages";
 import { ToolCallList } from "./ToolCallList";
 import { WayfindingStepsCard } from "./WayfindingStepsCard";
 import { useLanguage } from "../../contexts/LanguageContext";
-import { ChatMapCard } from "../../features/campus-map/components/chat/ChatMapCard";
-import { inferMockChatMapBlock } from "../../features/campus-map/utils/mockChatMapPreview";
-import type { ChatMapBlock, ChatUIBlock } from "../../features/campus-map/types/chatMap";
+import { MAX_MAP_TAGS_PER_REPLY, splitLinkTags } from "../../lib/linkTags";
+import type { ChatUIBlock } from "../../features/campus-map/types/chatMap";
 import { TimetableChatCardRenderer } from "../../features/timetable/chat/TimetableChatCardRenderer";
 import { parseTimetableChatBlock } from "../../features/timetable/chat/TimetableChatProvider";
 import type { TimetableEntry } from "../../features/timetable/types/timetable.types";
@@ -33,7 +32,7 @@ interface MessageBubbleProps {
   /** For an assistant reply: its steps (text, then the tools & UI blocks that step emitted), in order. */
   steps?: ReplyStep[];
   onSelectWayfindingCandidate?: (candidate: WayfindingCandidate) => void;
-  /** Nearest preceding user prompt (used only when FE mock map preview is enabled). */
+  /** Nearest preceding user prompt. No longer used: maps only show for an explicit <Map /> tag. */
   userPrompt?: string;
   /** Open a timetable session entry inside the reusable Detail Panel. */
   onSelectTimetableEntry?: (entry: TimetableEntry) => void;
@@ -47,9 +46,8 @@ function renderUiBlocks(
   if (!blocks || blocks.length === 0) return null;
   return blocks.map((block, idx) => {
     if (!block || typeof block !== "object") return null;
-    if (block.type === "campus_map") {
-      return <ChatMapCard key={`${keyPrefix}-campus-map-${idx}`} data={block as ChatMapBlock} />;
-    }
+    // `campus_map` blocks are intentionally not drawn: a map appears only when the reply
+    // text contains an explicit <Map cs from to /> tag.
     if (typeof block.type === "string" && block.type.startsWith("timetable_")) {
       return (
         <TimetableChatCardRenderer
@@ -80,7 +78,6 @@ export const MessageBubble = memo(
         attachedFiles = [],
         steps,
         onSelectWayfindingCandidate,
-        userPrompt,
         onSelectTimetableEntry,
       },
       ref,
@@ -132,17 +129,22 @@ export const MessageBubble = memo(
             : (message.ui_blocks ?? [])
           : [];
 
-      const hasMapBlock = allUiBlocks.some((b) => b?.type === "campus_map");
       const hasValidTimetableBlock = allUiBlocks.some((b) => Boolean(parseTimetableChatBlock(b)));
 
-      const mockMapBlock: ChatMapBlock | null =
-        !isUser &&
-        !message.hidden &&
-        !hasMapBlock &&
-        !hasValidTimetableBlock &&
-        !isRunning
-          ? inferMockChatMapBlock(userPrompt)
-          : null;
+      // `<Map />` tags in the reply: at most MAX_MAP_TAGS_PER_REPLY cards, identical tags shown once.
+      const stepMapTags = (() => {
+        if (isUser) return [];
+        const seen = new Set<string>();
+        return replySteps.map((step) => {
+          const skip = new Set(seen);
+          const max = Math.max(0, MAX_MAP_TAGS_PER_REPLY - seen.size);
+          if (!step.content || !step.content.includes("<Map")) return { max, skip };
+          for (const seg of splitLinkTags(step.content, { maps: { max, skip } })) {
+            if (seg.type === "map") seen.add(seg.tag.key);
+          }
+          return { max, skip };
+        });
+      })();
 
       const handleCopyMessage = async () => {
         if (!fullText) return;
@@ -255,7 +257,6 @@ export const MessageBubble = memo(
               </>
             ) : /* AI replies: preserve normal AI text before & after structured cards */
             replySteps.some((step) => step.content || step.toolCalls.length) ||
-              hasMapBlock ||
               hasValidTimetableBlock ? (
               <div className="flex w-full min-w-0 flex-col gap-1.5">
                 {replySteps.map((step, i) => (
@@ -265,6 +266,7 @@ export const MessageBubble = memo(
                         content={step.content}
                         className="min-w-0 max-w-full [overflow-wrap:anywhere]"
                         onPreviewFile={onPreviewFile}
+                        mapTags={stepMapTags[i]}
                       />
                     )}
                     <ToolCallList
@@ -289,7 +291,6 @@ export const MessageBubble = memo(
                 {!message.hidden &&
                   !hasStepUiBlocks &&
                   renderUiBlocks(message.ui_blocks, message.id, onSelectTimetableEntry)}
-                {mockMapBlock && <ChatMapCard data={mockMapBlock} isPreview />}
               </div>
             ) : (
               <span className="inline-flex items-center gap-1.5 py-1 text-muted-foreground">

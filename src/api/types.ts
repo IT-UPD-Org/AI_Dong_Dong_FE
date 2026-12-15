@@ -7,8 +7,14 @@ import type { ChatUIBlock } from '../features/campus-map/types/chatMap';
 
 export type UserRole = 'student' | 'teacher' | 'admin';
 
-/** Account state: `inactive` (new) -> `pending` (access requested) -> `active`; `disable` is blocked. */
-export type UserState = 'inactive' | 'pending' | 'active' | 'disable';
+/** Account state: new accounts are `active` by default; `disable` (locked) is blocked. */
+export type UserState = 'active' | 'disable';
+
+/**
+ * State a backend may still send while it upgrades: the retired `inactive` / `pending`
+ * states. `toUser` turns both into `active`.
+ */
+export type BEUserState = UserState | 'inactive' | 'pending';
 
 /** Shape of `UserModel` returned by the backend. */
 export interface BEUser {
@@ -20,7 +26,7 @@ export interface BEUser {
   name?: string;
   email: string;
   first_use: string | null;
-  state: UserState;
+  state: BEUserState;
   credits: number;
   max_credits?: number;
   storage_used: number;

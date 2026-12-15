@@ -17,6 +17,11 @@ import type {
 } from "../../types/academic-analytics";
 import type { ChatResolutionStatus, ConversationDetail } from "../../types/student";
 import { ConversationHistorySkeleton } from "./AnalyticsSkeletons";
+import {
+  SUMMARY_ONLY_NOTICE,
+  UNANALYZED_SUMMARY_PLACEHOLDER,
+  resolutionLabel,
+} from "./StudentChatHistory";
 
 interface IssueDetailPanelProps {
   issue: AnalyzedIssue | null;
@@ -60,7 +65,7 @@ export function IssueDetailPanel({
     setChatError(null);
 
     conversationService
-      .getConversationDetail(selectedConversationId, {
+      .getConversationDetail(selectedConversationId, period, {
         signal: controller.signal,
       })
       .then((res) => {
@@ -85,12 +90,12 @@ export function IssueDetailPanel({
         setChatError(
           err instanceof Error
             ? err.message
-            : "Không thể tải nội dung hội thoại gốc.",
+            : "Không thể tải tóm tắt hội thoại.",
         );
       });
 
     return () => controller.abort();
-  }, [selectedConversationId]);
+  }, [selectedConversationId, period]);
 
   const filteredStudents = useMemo<AnalyzedIssueStudent[]>(() => {
     if (!issue) return [];
@@ -277,12 +282,12 @@ export function IssueDetailPanel({
                 </div>
               </div>
 
-              {/* Inline Original Conversation Viewer */}
+              {/* Inline Conversation Summary Viewer (summary-only; no original messages) */}
               {selectedConversationId && (
                 <div className="rounded-xl border border-border-subtle bg-surface/40 p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-mono text-xs font-semibold text-foreground">
-                      Hội thoại gốc · {selectedConversationId}
+                      Tóm tắt hội thoại · {selectedConversationId}
                     </p>
                     <button
                       type="button"
@@ -300,27 +305,28 @@ export function IssueDetailPanel({
                       {chatError || "Không thể hiển thị nội dung hội thoại."}
                     </p>
                   ) : chatDetail ? (
-                    <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                      {chatDetail.messages.map((m) => (
-                        <div
-                          key={m.id}
-                          className={`rounded-lg px-3.5 py-2.5 text-xs leading-relaxed ${
-                            m.role === "student"
-                              ? "border border-border-subtle bg-card text-foreground"
-                              : "bg-brand-soft/45 text-foreground"
-                          }`}
-                        >
-                          <div className="mb-1 flex justify-between text-[10px] text-muted-foreground">
-                            <span className="font-semibold text-fg-secondary">
-                              {m.role === "student" ? "Sinh viên" : "Đông Đông AI"}
-                            </span>
-                            <span className="font-mono">
-                              {formatDateTimeVi(m.created_at)}
-                            </span>
-                          </div>
-                          <p>{m.content}</p>
-                        </div>
-                      ))}
+                    <div className="space-y-2">
+                      <p className="font-mono text-[11px] text-muted-foreground">
+                        {formatDateTimeVi(chatDetail.created_at)}
+                      </p>
+                      {chatDetail.summary?.trim() ? (
+                        <p className="text-xs leading-relaxed text-fg-secondary">
+                          {chatDetail.summary}
+                        </p>
+                      ) : (
+                        <p className="text-xs italic leading-relaxed text-muted-foreground">
+                          {UNANALYZED_SUMMARY_PLACEHOLDER}
+                        </p>
+                      )}
+                      <p className="text-[11px] text-muted-foreground">
+                        Mức độ giải quyết:{" "}
+                        <span className="font-medium text-foreground">
+                          {resolutionLabel(chatDetail.resolution_status)}
+                        </span>
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {SUMMARY_ONLY_NOTICE}
+                      </p>
                     </div>
                   ) : null}
                 </div>

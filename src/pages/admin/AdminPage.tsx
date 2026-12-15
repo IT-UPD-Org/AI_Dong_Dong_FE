@@ -1,25 +1,27 @@
-import { BarChart3, BookOpen, Bot, CalendarDays, FolderOpen, Inbox, MailCheck, MessagesSquare, Server, Sparkles, Users } from "lucide-react";
+import { BarChart3, BookOpen, Bot, CalendarDays, FolderOpen, GraduationCap, Inbox, MessagesSquare, Server, Settings, Sparkles, Users } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AutoApproveTab } from "./AutoApproveTab";
 import { ChatsTab } from "./ChatsTab";
 import { FilesTab } from "./FilesTab";
 import { LibraryTab } from "./LibraryTab";
 import { ModelsTab } from "./ModelsTab";
 import { ProvidersTab } from "./ProvidersTab";
 import { RequestsTab } from "./RequestsTab";
+import { SettingsTab } from "./SettingsTab";
 import { SkillsTab } from "./SkillsTab";
+import { TeacherClassesTab } from "./TeacherClassesTab";
 import { UsersTab } from "./UsersTab";
 
 const TABS = [
   { id: "users", label: "Người dùng", Icon: Users, Component: UsersTab },
   { id: "requests", label: "Yêu cầu", Icon: Inbox, Component: RequestsTab },
-  { id: "auto-approve", label: "Tự động duyệt", Icon: MailCheck, Component: AutoApproveTab },
   { id: "library", label: "Kho tài liệu", Icon: BookOpen, Component: LibraryTab },
   { id: "skills", label: "Skills hệ thống", Icon: Sparkles, Component: SkillsTab },
   { id: "files", label: "Tệp", Icon: FolderOpen, Component: FilesTab },
   { id: "chats", label: "Trò chuyện", Icon: MessagesSquare, Component: ChatsTab },
+  { id: "teacher-classes", label: "Lớp & phân công", Icon: GraduationCap, Component: TeacherClassesTab },
   { id: "models", label: "Models", Icon: Bot, Component: ModelsTab },
   { id: "providers", label: "Providers", Icon: Server, Component: ProvidersTab },
+  { id: "settings", label: "Cài đặt", Icon: Settings, Component: SettingsTab },
 ] as const;
 
 export function AdminPage() {

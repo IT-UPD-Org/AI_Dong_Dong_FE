@@ -13,6 +13,17 @@ import { IssueCard } from "./IssueCard";
 import { NarrativeAnalysisView } from "./NarrativeAnalysisView";
 import { TimeFilter } from "./TimeFilter";
 
+/** Job state shown while waiting for an async analysis job. */
+export type AnalysisProgress = "queued" | "running";
+
+export function describeAnalysisProgress(
+  progress: AnalysisProgress | null | undefined,
+): string {
+  return progress === "running"
+    ? "Đang phân tích (đang xử lý)..."
+    : "Đang xếp hàng chờ phân tích...";
+}
+
 interface AIAnalysisPanelProps {
   classId: string;
   classNameLabel: string;
@@ -24,12 +35,14 @@ interface AIAnalysisPanelProps {
   convStatus: DataLoadStatus;
   convMessage: string | null;
   convResult: ConversationAnalysisResponse | null;
+  convProgress?: AnalysisProgress | null;
   onRunConversationAnalysis: () => void;
   onInspectIssue: (issue: AnalyzedIssue) => void;
   // Mode B: Narrative Analysis state
   narrativeStatus: DataLoadStatus;
   narrativeMessage: string | null;
   narrativeResult: NarrativeAnalysisResponse | null;
+  narrativeProgress?: AnalysisProgress | null;
   onRunNarrativeAnalysis: () => void;
 }
 
@@ -43,11 +56,13 @@ export function AIAnalysisPanel({
   convStatus,
   convMessage,
   convResult,
+  convProgress = null,
   onRunConversationAnalysis,
   onInspectIssue,
   narrativeStatus,
   narrativeMessage,
   narrativeResult,
+  narrativeProgress = null,
   onRunNarrativeAnalysis,
 }: AIAnalysisPanelProps) {
   const isConvMode = activeMode === "conversations";
@@ -96,7 +111,11 @@ export function AIAnalysisPanel({
             {isBusy ? (
               <>
                 <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                <span>Đang phân tích...</span>
+                <span>
+                  {describeAnalysisProgress(
+                    isConvMode ? convProgress : narrativeProgress,
+                  )}
+                </span>
               </>
             ) : (
               <>
@@ -175,7 +194,7 @@ export function AIAnalysisPanel({
           {convStatus === "loading" ? (
             <div className="space-y-3" role="status" aria-live="polite">
               <p className="px-1 text-xs font-medium text-brand-text">
-                Đông Đông AI đang tổng hợp và phân loại vấn đề từ hội thoại lớp {classNameLabel}...
+                {describeAnalysisProgress(convProgress)} Đông Đông AI đang tổng hợp và phân loại vấn đề từ hội thoại lớp {classNameLabel}...
               </p>
               <IssueCardsSkeleton count={3} />
             </div>
@@ -208,9 +227,7 @@ export function AIAnalysisPanel({
                 {convMessage ||
                   "Danh sách nhóm vấn đề và thống kê sinh viên sẽ hiển thị sau khi Backend tích hợp Conversation Analysis API."}
               </p>
-              <p className="pt-1 font-mono text-[10px] uppercase tracking-wider text-fg-disabled">
-                API chưa tích hợp · POST /api/teacher/classes/{"{class_id}"}/analysis/conversations
-              </p>
+
             </div>
           ) : convStatus === "empty" ? (
             <div className="rounded-xl border border-dashed border-border bg-surface/30 px-6 py-12 text-center space-y-1.5">
@@ -266,6 +283,7 @@ export function AIAnalysisPanel({
             classNameLabel={classNameLabel}
             period={period}
             status={narrativeStatus}
+            progress={narrativeProgress}
             statusMessage={narrativeMessage}
             report={narrativeResult}
             onGenerate={onRunNarrativeAnalysis}

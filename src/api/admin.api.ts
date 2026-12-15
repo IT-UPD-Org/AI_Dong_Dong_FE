@@ -2,7 +2,7 @@ import { apiClient, withStringId } from './client';
 import type { PageResponse } from './pagination';
 import { toUser } from './auth.api';
 import { toConversation } from './chat.api';
-import type { AccountRequest, RequestStatus, StorageRequest, TokenRequest } from './approval.api';
+import type { RequestStatus, StorageRequest, TokenRequest } from './approval.api';
 import type {
   AdminConversation,
   AdminConversationSummary,
@@ -20,7 +20,8 @@ import type {
 /** Admin endpoints page by 10 (`?p=`); files use `page`/`limit`. */
 export const ADMIN_PAGE_SIZE = 10;
 
-export type RequestKind = 'account' | 'storage' | 'token';
+/** Account access requests are retired: new accounts are active by default. */
+export type RequestKind = 'storage' | 'token';
 
 /** Who sent a request, shown in the admin queue. */
 interface RequestOwner {
@@ -28,12 +29,10 @@ interface RequestOwner {
   user_name: string;
   user_email: string;
 }
-export type AdminAccountRequest = AccountRequest & RequestOwner;
 export type AdminStorageRequest = StorageRequest & RequestOwner;
 export type AdminTokenRequest = TokenRequest & RequestOwner;
 
 export interface AdminRequestMap {
-  account: AdminAccountRequest;
   storage: AdminStorageRequest;
   token: AdminTokenRequest;
 }
