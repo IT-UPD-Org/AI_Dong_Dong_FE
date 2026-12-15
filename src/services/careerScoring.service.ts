@@ -1,338 +1,330 @@
-import {
-  BACHELOR_STATS,
-  CAREER_UNIVERSE_CATALOG,
-} from "../data/careerUniverseData";
-import {
+import { DEFAULT_DOMAIN_DIRECTORY } from "../data/careerUniverseData";
+import type {
+  AcademicProfile,
+  CareerDomainAnalysis,
   CareerEdge,
+  CareerErrorCode,
   CareerNode,
+  CareerOccupationAnalysis,
+  CareerSpecializationAnalysis,
+  NodeStatus,
   SelectedCareerState,
 } from "../types/careerUniverse";
 
-export interface StudentAcademicRecord {
-  studentId?: string;
-  totalCompletedCourses: number;
-  completedCourseCodes: string[];
-  gpa?: number | null;
-  transcriptUploadedAt?: string;
+export interface NodeRuntimeState {
+  status: NodeStatus;
+  errorCode?: CareerErrorCode | null;
+  errorMessage?: string | null;
 }
 
-const STUDENT_RECORD_STORAGE_KEY = "career_student_record";
-
-// Local fallback state (0 completed until transcript is uploaded)
-export const EMPTY_STUDENT_RECORD: StudentAcademicRecord = {
-  totalCompletedCourses: 0,
-  completedCourseCodes: [],
-  gpa: 0,
-};
-
-export function readStudentRecord(): StudentAcademicRecord | undefined {
-  try {
-    const stored = localStorage.getItem(STUDENT_RECORD_STORAGE_KEY);
-    return stored ? (JSON.parse(stored) as StudentAcademicRecord) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-export function saveStudentRecord(record: StudentAcademicRecord): void {
-  try {
-    localStorage.setItem(STUDENT_RECORD_STORAGE_KEY, JSON.stringify(record));
-  } catch {
-    // ignore storage quota / private mode errors
-  }
-}
-
-export function clearStudentRecord(): void {
-  try {
-    localStorage.removeItem(STUDENT_RECORD_STORAGE_KEY);
-  } catch {
-    // ignore
-  }
+export interface CareerGraphInput {
+  profile: AcademicProfile | null;
+  profileState: NodeRuntimeState;
+  domains: Record<string, CareerDomainAnalysis>;
+  occupations: Record<string, CareerOccupationAnalysis>;
+  specializations: Record<string, CareerSpecializationAnalysis>;
+  nodeStates: Record<string, NodeRuntimeState>;
+  selectedState: SelectedCareerState;
 }
 
 /**
- * Deterministically computes the Academic Career Fit score (0 - 100)
- * based on courses completed vs required relevant courses and weights.
+ * Computes evenly distributed angles along a lower arc while preventing
+ * rectangular node overlap as the number of children grows.
  */
-export function calculateAcademicFit(
-  relevantCourses: { code: string; relevanceWeight?: number; completed?: boolean }[],
-  completedCodes: string[]
-): number {
-  if (!relevantCourses || relevantCourses.length === 0) return 0;
-
-  const completedSet = new Set(completedCodes);
-  let totalWeight = 0;
-  let achievedWeight = 0;
-
-  for (const c of relevantCourses) {
-    const weight = c.relevanceWeight ?? 1.0;
-    totalWeight += weight;
-    const isDone = completedSet.has(c.code);
-    if (isDone) {
-      achievedWeight += weight;
-    }
-  }
-
-  if (totalWeight === 0) return 0;
-  const ratio = (achievedWeight / totalWeight) * 100;
-  return Math.round(ratio * 10) / 10;
+function distributeArcAngles(count: number, minAngle: number, maxAngle: number): number[] {
+  if (count <= 0) return [];
+  if (count === 1) return [(minAngle + maxAngle) / 2];
+  return Array.from({ length: count }, (_, idx) => {
+    return minAngle + (idx / (count - 1)) * (maxAngle - minAngle);
+  });
 }
 
-function createBachelorNode(studentRecord: StudentAcademicRecord, y: number): CareerNode {
-  const bachelorProgress =
-    Math.round((studentRecord.totalCompletedCourses / BACHELOR_STATS.totalCourses) * 1000) / 10;
+function createAcademicProfileNode(
+  profile: AcademicProfile | null,
+  profileState: NodeRuntimeState,
+  y: number,
+): CareerNode {
+  const isCompleted = profileState.status === "completed" && Boolean(profile);
+  const majorName = profile?.major?.name;
+
   return {
     id: "bachelor-root",
-    name: "Bachelor of IT",
-    englishName: "Bachelor of Information Technology",
-    vietnameseName: "Cử nhân CNTT",
-    code: "BIT",
+    name: majorName || "Academic Profile",
+    vietnameseName: majorName ? `Cử nhân ${majorName}` : "Hồ sơ Học tập",
     type: "bachelor",
     layer: 1,
+    status: profileState.status,
     x: 0,
     y,
-    description: `Nền tảng học thuật chuẩn ${BACHELOR_STATS.totalCourses} môn học ngành Công nghệ Thông tin - Trường Đại học Phương Đông. Đã hoàn thành ${studentRecord.totalCompletedCourses} / ${BACHELOR_STATS.totalCourses} môn.`,
-    feasibilityScore: null,
-    academicFitScore: bachelorProgress,
-    skills: {
-      core: ["Khoa học Máy tính Cơ sở", "Toán học & Giải thuật", "Lập trình Căn bản", "Hệ thống Máy tính"],
-      supporting: ["Tiếng Anh Chuyên ngành", "Kỹ năng Làm việc Nhóm", "Đạo đức Nghề nghiệp"],
-    },
-    priorityCourses: ["IT202 - Cấu trúc Dữ liệu & Giải thuật", "IT204 - Lập trình Hướng đối tượng"],
+    fitScore: null,
+    completionPercentage: isCompleted && profile ? profile.completion_percentage : null,
+    confidence: isCompleted && profile ? profile.extraction_confidence : null,
+    errorCode: profileState.errorCode ?? profile?.error_code ?? null,
+    errorMessage: profileState.errorMessage ?? profile?.error_message ?? null,
+    academicProfile: profile,
   };
 }
 
 /**
- * Builds nodes and edges for the SKELETON STATE
- * Shown when NO Career Domain is selected.
- * Displays a large central Bachelor node surrounded by the 9 domains as subtle placeholder nodes.
+ * Pure radial graph layout builder driven 100% by real Backend/AI state.
+ * - Never fabricates fit scores, completion percentages, or GPA.
+ * - Strictly enforces Knowledge gate: when Academic Profile is not `completed`,
+ *   all Level 2/3/4 exploration nodes are `locked`.
+ * - Lazy expansion: Level 3 occupations appear only after a Domain is selected
+ *   and analyzed; Level 4 specializations appear only after an Occupation is analyzed.
  */
-export function buildSkeletonGraph(
-  studentRecord: StudentAcademicRecord = EMPTY_STUDENT_RECORD
-): { nodes: CareerNode[]; edges: CareerEdge[] } {
-  const nodes: CareerNode[] = [createBachelorNode(studentRecord, 0)];
-  const edges: CareerEdge[] = [];
+export function buildCareerTreeGraph(input: CareerGraphInput): {
+  nodes: CareerNode[];
+  edges: CareerEdge[];
+} {
+  const {
+    profile,
+    profileState,
+    domains,
+    occupations,
+    specializations,
+    nodeStates,
+    selectedState,
+  } = input;
 
-  // 9 domains in a circle around Bachelor node
-  const radius = 280;
-  const total = CAREER_UNIVERSE_CATALOG.length;
+  const isProfileReady =
+    profileState.status === "completed" &&
+    Boolean(profile) &&
+    profile?.status === "completed";
 
-  CAREER_UNIVERSE_CATALOG.forEach((domain, idx) => {
-    const angle = (idx * 2 * Math.PI) / total - Math.PI / 2;
-    const x = Math.round(radius * Math.cos(angle));
-    const y = Math.round(radius * Math.sin(angle));
+  const domainEntries = Object.values(domains);
+  const hasDomainSelection = isProfileReady && Boolean(selectedState.domainId);
+  const activeDomain =
+    hasDomainSelection && selectedState.domainId
+      ? domains[selectedState.domainId] ?? null
+      : null;
 
-    nodes.push({
-      id: domain.id,
-      name: domain.name,
-      englishName: domain.name,
-      vietnameseName: domain.vietnameseName,
-      type: "domain",
-      layer: 2,
-      domainId: domain.id,
-      x,
-      y,
-      radius,
-      angle,
-      icon: domain.icon,
-      description: domain.description,
-      feasibilityScore: null,
-      academicFitScore: null,
-    });
+  // -------------------------------------------------------------------------
+  // MODE A: OVERVIEW / SKELETON (No domain selected, or profile not ready)
+  // -------------------------------------------------------------------------
+  if (!activeDomain) {
+    const rootNode = createAcademicProfileNode(profile, profileState, 0);
+    const nodes: CareerNode[] = [rootNode];
+    const edges: CareerEdge[] = [];
 
-    edges.push({
-      id: `edge-skeleton-bachelor-${domain.id}`,
-      source: "bachelor-root",
-      target: domain.id,
-      progressPercent: 0,
-      isSelected: false,
-    });
-  });
+    // Use BE-returned domains if available; otherwise show standard domain taxonomy in locked state
+    const peripheralItems =
+      domainEntries.length > 0
+        ? domainEntries.map((d) => ({
+            id: d.domain_id,
+            name: d.name,
+            vietnameseName: d.vietnamese_name,
+            icon: d.icon,
+            description: d.description,
+            analysis: d,
+          }))
+        : DEFAULT_DOMAIN_DIRECTORY.map((d) => ({
+            id: d.id,
+            name: d.name,
+            vietnameseName: d.vietnameseName,
+            icon: d.icon,
+            description: d.description,
+            analysis: null as CareerDomainAnalysis | null,
+          }));
 
-  return { nodes, edges };
-}
+    const radius = 290;
+    const total = peripheralItems.length;
 
-/**
- * Builds nodes and edges for an ACTIVE CAREER DOMAIN
- * Selected Domain sits at (0, 0) with Bachelor node above it as academic foundation,
- * Occupations branch radially outward, and Specializations branch further outward.
- */
-export function buildActiveDomainGraph(
-  selectedState: SelectedCareerState,
-  studentRecord: StudentAcademicRecord = EMPTY_STUDENT_RECORD
-): { nodes: CareerNode[]; edges: CareerEdge[] } {
-  if (!selectedState.domainId) {
-    return buildSkeletonGraph(studentRecord);
-  }
+    peripheralItems.forEach((item, idx) => {
+      const angle = (idx * 2 * Math.PI) / total - Math.PI / 2;
+      const x = Math.round(radius * Math.cos(angle));
+      const y = Math.round(radius * Math.sin(angle));
 
-  const domain = CAREER_UNIVERSE_CATALOG.find((d) => d.id === selectedState.domainId);
-  if (!domain) return buildSkeletonGraph(studentRecord);
+      const runtime = nodeStates[item.id];
+      const status: NodeStatus = !isProfileReady
+        ? "locked"
+        : runtime?.status ?? item.analysis?.status ?? "idle";
 
-  const bachelorNode = createBachelorNode(studentRecord, -220);
-  const nodes: CareerNode[] = [bachelorNode];
-  const edges: CareerEdge[] = [];
-  const completedCodes = studentRecord.completedCourseCodes;
-
-  // Calculate domain-level feasibility by averaging its occupations' fit scores
-  let domainTotalFit = 0;
-  let domainOccCount = 0;
-  domain.occupations.forEach((occ) => {
-    domainTotalFit += calculateAcademicFit(occ.relevantCourses, completedCodes);
-    domainOccCount += 1;
-  });
-  const domainFeasibility = domainOccCount > 0 ? Math.round(domainTotalFit / domainOccCount) : 0;
-
-  // 2. Central Selected Domain Node at (0, 0)
-  nodes.push({
-    id: domain.id,
-    name: domain.name,
-    englishName: domain.name,
-    vietnameseName: domain.vietnameseName,
-    type: "domain",
-    layer: 2,
-    domainId: domain.id,
-    x: 0,
-    y: 0,
-    icon: domain.icon,
-    description: domain.description,
-    feasibilityScore: domainFeasibility,
-    academicFitScore: domainFeasibility,
-    practicalSkillScore: 40,
-    skills: {
-      core: domain.occupations.flatMap((o) => o.coreSkills).slice(0, 8),
-      supporting: domain.occupations.flatMap((o) => o.supportingSkills).slice(0, 6),
-    },
-  });
-
-  // Edge Bachelor -> Selected Domain
-  const isBachelorDomainActive = Boolean(selectedState.domainId);
-  edges.push({
-    id: `edge-bachelor-${domain.id}`,
-    source: "bachelor-root",
-    target: domain.id,
-    progressPercent: bachelorNode.academicFitScore ?? 0,
-    isSelected: isBachelorDomainActive,
-  });
-
-  // 3. Occupations (Layer 3) positioned radially around (0, 0)
-  const occCount = domain.occupations.length;
-  // Arc angle distribution (spanning around the bottom/sides, avoiding top where Bachelor sits)
-  // Let's use angles from 0.2*PI to 0.8*PI, or full circular with angle offset
-  const R_OCC = 340;
-  const R_SPEC = 560;
-
-  domain.occupations.forEach((occ, oIdx) => {
-    // Angular distribution: spread evenly around the lower arc/circle
-    // E.g. start from 0.15 * Math.PI to 0.85 * Math.PI if count is 1-3, or full circle avoiding top
-    let occAngle: number;
-    if (occCount === 1) {
-      occAngle = Math.PI / 2; // directly downward
-    } else if (occCount === 2) {
-      occAngle = oIdx === 0 ? Math.PI * 0.35 : Math.PI * 0.65;
-    } else if (occCount === 3) {
-      occAngle = Math.PI * 0.25 + oIdx * (Math.PI * 0.25); // 0.25pi, 0.5pi, 0.75pi
-    } else {
-      const startAngle = 0.15 * Math.PI;
-      const endAngle = 0.85 * Math.PI;
-      occAngle = startAngle + (oIdx / (occCount - 1)) * (endAngle - startAngle);
-    }
-
-    const occX = Math.round(R_OCC * Math.cos(occAngle));
-    const occY = Math.round(R_OCC * Math.sin(occAngle));
-
-    const occFitScore = calculateAcademicFit(occ.relevantCourses, completedCodes);
-    const isOccSelected = selectedState.occupationId === occ.id;
-    const isChildSelected = selectedState.specializationId
-      ? occ.specializations.some((s) => s.id === selectedState.specializationId)
-      : false;
-    const isOccPathActive = isOccSelected || isChildSelected;
-
-    nodes.push({
-      id: occ.id,
-      name: occ.name,
-      englishName: occ.name,
-      vietnameseName: occ.vietnameseName,
-      type: "occupation",
-      layer: 3,
-      domainId: domain.id,
-      x: occX,
-      y: occY,
-      description: occ.description,
-      feasibilityScore: occFitScore,
-      academicFitScore: occFitScore,
-      practicalSkillScore: 45,
-      skills: {
-        core: occ.coreSkills,
-        supporting: occ.supportingSkills,
-      },
-      priorityCourses: occ.priorityCourses,
-      relevantCourses: occ.relevantCourses.map((c) => ({
-        ...c,
-        completed: completedCodes.includes(c.code) || Boolean(c.completed),
-      })),
-      recommendedProjects: occ.recommendedProjects,
-    });
-
-    // Edge Domain -> Occupation
-    edges.push({
-      id: `edge-${domain.id}-${occ.id}`,
-      source: domain.id,
-      target: occ.id,
-      progressPercent: occFitScore,
-      isSelected: isOccPathActive,
-    });
-
-    // 4. Specializations (Layer 4) branching outward from this Occupation
-    const specCount = occ.specializations.length;
-    occ.specializations.forEach((spec, sIdx) => {
-      // Angular spread centered around parent occupation angle
-      const spread = specCount > 1 ? 0.25 : 0;
-      const specAngle =
-        specCount > 1
-          ? occAngle - spread / 2 + (sIdx / (specCount - 1)) * spread
-          : occAngle;
-
-      const specX = Math.round(R_SPEC * Math.cos(specAngle));
-      const specY = Math.round(R_SPEC * Math.sin(specAngle));
-
-      // Spec feasibility derived from occupation with minor specialization adjustment
-      const specScore = Math.max(10, Math.min(100, Math.round(occFitScore * 0.95)));
-      const isSpecSelected = selectedState.specializationId === spec.id;
+      const isCompleted = status === "completed" && Boolean(item.analysis);
 
       nodes.push({
-        id: spec.id,
-        name: spec.name,
-        englishName: spec.name,
-        vietnameseName: spec.vietnameseName,
-        type: "specialization",
-        layer: 4,
-        domainId: domain.id,
-        occupationId: occ.id,
-        x: specX,
-        y: specY,
-        description: spec.description,
-        feasibilityScore: specScore,
-        academicFitScore: specScore,
-        practicalSkillScore: 50,
-        technologies: spec.technologies,
-        skills: {
-          core: spec.coreSkills,
-          supporting: occ.supportingSkills.slice(0, 3),
-        },
-        priorityCourses: spec.recommendedCourses,
-        recommendedProjects: spec.suggestedProjects,
-        skillGaps: spec.skillGaps,
+        id: item.id,
+        name: item.name,
+        vietnameseName: item.vietnameseName,
+        type: "domain",
+        layer: 2,
+        domainId: item.id,
+        status,
+        icon: item.icon,
+        description: item.analysis?.description ?? item.description,
+        x,
+        y,
+        fitScore: isCompleted ? item.analysis!.fit_score : null,
+        completionPercentage: null,
+        confidence: isCompleted ? item.analysis!.confidence : null,
+        errorCode: runtime?.errorCode ?? null,
+        errorMessage: runtime?.errorMessage ?? null,
+        domainAnalysis: isCompleted ? item.analysis : null,
       });
 
-      // Edge Occupation -> Specialization
       edges.push({
-        id: `edge-${occ.id}-${spec.id}`,
-        source: occ.id,
-        target: spec.id,
-        progressPercent: specScore,
-        isSelected: isSpecSelected,
+        id: `edge-root-${item.id}`,
+        source: "bachelor-root",
+        target: item.id,
+        status,
+        progressPercent: isCompleted ? item.analysis!.fit_score : null,
+        isSelected: false,
       });
     });
+
+    return { nodes, edges };
+  }
+
+  // -------------------------------------------------------------------------
+  // MODE B: ACTIVE DOMAIN VIEW (Progressive Level 2 -> Level 3 -> Level 4)
+  // -------------------------------------------------------------------------
+  const rootNode = createAcademicProfileNode(profile, profileState, -230);
+  const nodes: CareerNode[] = [rootNode];
+  const edges: CareerEdge[] = [];
+
+  const domainRuntime = nodeStates[activeDomain.domain_id];
+  const domainStatus: NodeStatus = domainRuntime?.status ?? activeDomain.status ?? "idle";
+  const isDomainCompleted = domainStatus === "completed";
+
+  nodes.push({
+    id: activeDomain.domain_id,
+    name: activeDomain.name,
+    vietnameseName: activeDomain.vietnamese_name,
+    type: "domain",
+    layer: 2,
+    domainId: activeDomain.domain_id,
+    status: domainStatus,
+    icon: activeDomain.icon,
+    description: activeDomain.description,
+    x: 0,
+    y: 0,
+    fitScore: isDomainCompleted ? activeDomain.fit_score : null,
+    completionPercentage: null,
+    confidence: isDomainCompleted ? activeDomain.confidence : null,
+    errorCode: domainRuntime?.errorCode ?? null,
+    errorMessage: domainRuntime?.errorMessage ?? null,
+    domainAnalysis: isDomainCompleted ? activeDomain : null,
+  });
+
+  edges.push({
+    id: `edge-root-${activeDomain.domain_id}`,
+    source: "bachelor-root",
+    target: activeDomain.domain_id,
+    status: domainStatus,
+    progressPercent: rootNode.completionPercentage,
+    isSelected: true,
+  });
+
+  // Only expand Level 3 Occupations when Domain has been analyzed & returned potential occupations
+  const potentialOccupations = isDomainCompleted ? activeDomain.potential_occupations : [];
+  const occCount = potentialOccupations.length;
+  const occRadius = occCount > 4 ? 380 : 340;
+  const occAngles = distributeArcAngles(
+    occCount,
+    occCount <= 2 ? Math.PI * 0.32 : Math.PI * 0.14,
+    occCount <= 2 ? Math.PI * 0.68 : Math.PI * 0.86,
+  );
+
+  potentialOccupations.forEach((occRef, oIdx) => {
+    const occAngle = occAngles[oIdx] ?? Math.PI / 2;
+    const occX = Math.round(occRadius * Math.cos(occAngle));
+    const occY = Math.round(occRadius * Math.sin(occAngle));
+
+    const occAnalysis = occupations[occRef.occupation_id] ?? null;
+    const occRuntime = nodeStates[occRef.occupation_id];
+    const occStatus: NodeStatus =
+      occRuntime?.status ?? occAnalysis?.status ?? occRef.status ?? "idle";
+    const isOccCompleted = occStatus === "completed" && Boolean(occAnalysis);
+
+    const isOccSelected = selectedState.occupationId === occRef.occupation_id;
+    const isChildSelected =
+      Boolean(selectedState.specializationId) &&
+      Boolean(
+        occAnalysis?.potential_specializations?.some(
+          (s) => s.specialization_id === selectedState.specializationId,
+        ),
+      );
+
+    nodes.push({
+      id: occRef.occupation_id,
+      name: occAnalysis?.name ?? occRef.name,
+      vietnameseName: occAnalysis?.vietnamese_name ?? occRef.vietnamese_name,
+      type: "occupation",
+      layer: 3,
+      domainId: activeDomain.domain_id,
+      status: occStatus,
+      description: occAnalysis?.description,
+      x: occX,
+      y: occY,
+      fitScore: isOccCompleted ? occAnalysis!.fit_score : null,
+      completionPercentage: null,
+      confidence: isOccCompleted ? occAnalysis!.confidence : null,
+      errorCode: occRuntime?.errorCode ?? null,
+      errorMessage: occRuntime?.errorMessage ?? null,
+      occupationAnalysis: isOccCompleted ? occAnalysis : null,
+    });
+
+    edges.push({
+      id: `edge-${activeDomain.domain_id}-${occRef.occupation_id}`,
+      source: activeDomain.domain_id,
+      target: occRef.occupation_id,
+      status: occStatus,
+      progressPercent: isOccCompleted ? occAnalysis!.fit_score : null,
+      isSelected: isOccSelected || isChildSelected,
+    });
+
+    // Only expand Level 4 Specializations for an Occupation that has been analyzed
+    if (isOccCompleted && occAnalysis && occAnalysis.potential_specializations.length > 0) {
+      const specs = occAnalysis.potential_specializations;
+      const specCount = specs.length;
+      const specRadius = occRadius + 230;
+      const halfSpread = Math.min(0.32, Math.max(0.14, (specCount - 1) * 0.11));
+      const specAngles =
+        specCount === 1
+          ? [occAngle]
+          : distributeArcAngles(specCount, occAngle - halfSpread, occAngle + halfSpread);
+
+      specs.forEach((specRef, sIdx) => {
+        const specAngle = specAngles[sIdx] ?? occAngle;
+        const specX = Math.round(specRadius * Math.cos(specAngle));
+        const specY = Math.round(specRadius * Math.sin(specAngle));
+
+        const specAnalysis = specializations[specRef.specialization_id] ?? null;
+        const specRuntime = nodeStates[specRef.specialization_id];
+        const specStatus: NodeStatus =
+          specRuntime?.status ?? specAnalysis?.status ?? specRef.status ?? "idle";
+        const isSpecCompleted = specStatus === "completed" && Boolean(specAnalysis);
+
+        nodes.push({
+          id: specRef.specialization_id,
+          name: specAnalysis?.name ?? specRef.name,
+          vietnameseName: specAnalysis?.vietnamese_name ?? specRef.vietnamese_name,
+          type: "specialization",
+          layer: 4,
+          domainId: activeDomain.domain_id,
+          occupationId: occRef.occupation_id,
+          status: specStatus,
+          description: specAnalysis?.description,
+          x: specX,
+          y: specY,
+          fitScore: isSpecCompleted ? specAnalysis!.fit_score : null,
+          completionPercentage: null,
+          confidence: isSpecCompleted ? specAnalysis!.confidence : null,
+          errorCode: specRuntime?.errorCode ?? null,
+          errorMessage: specRuntime?.errorMessage ?? null,
+          specializationAnalysis: isSpecCompleted ? specAnalysis : null,
+        });
+
+        edges.push({
+          id: `edge-${occRef.occupation_id}-${specRef.specialization_id}`,
+          source: occRef.occupation_id,
+          target: specRef.specialization_id,
+          status: specStatus,
+          progressPercent: isSpecCompleted ? specAnalysis!.fit_score : null,
+          isSelected: selectedState.specializationId === specRef.specialization_id,
+        });
+      });
+    }
   });
 
   return { nodes, edges };

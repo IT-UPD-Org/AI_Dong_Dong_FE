@@ -20,9 +20,11 @@ import {
   Maximize2,
   RotateCcw,
   Sparkles,
+  Loader2,
+  AlertCircle,
+  Lock,
   type LucideIcon,
 } from "lucide-react";
-import { BACHELOR_STATS } from "../../data/careerUniverseData";
 import { CareerEdge, CareerNode, SelectedCareerState } from "../../types/careerUniverse";
 import { useLanguage } from "../../contexts/LanguageContext";
 
@@ -51,6 +53,8 @@ interface RadialCanvasProps {
   onNodeCenteredAndOpenModal: (node: CareerNode) => void;
   onReset?: () => void;
   isSkeleton?: boolean;
+  knowledgeBlockedMessage?: string | null;
+  isProfileReady?: boolean;
 }
 
 interface Camera {
@@ -79,6 +83,8 @@ export function RadialCanvas({
   onNodeCenteredAndOpenModal,
   onReset,
   isSkeleton = false,
+  knowledgeBlockedMessage = null,
+  isProfileReady = false,
 }: RadialCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -282,16 +288,25 @@ export function RadialCanvas({
     }
   }, [selectedNodeId, nodes, animateCameraToNode]);
 
-  // Handle clicking a node: Center canvas, then open modal
+  // Handle clicking a node:
+  // - Locked L2/L3/L4 nodes do not trigger AI or expand
+  // - Idle nodes trigger progressive lazy AI generation via onSelectNode
+  // - Completed / error nodes center camera and open NodeDetailModal
   const handleNodeClick = useCallback(
     (e: React.MouseEvent, node: CareerNode) => {
       e.stopPropagation();
       if (hasMovedRef.current) return;
+      if (node.status === "locked" && node.type !== "bachelor") return;
 
       onSelectNode(node);
-      animateCameraToNode(node, () => {
-        onNodeCenteredAndOpenModal(node);
-      });
+
+      if (node.status === "completed" || node.status === "error" || (node.type === "bachelor" && node.status === "locked")) {
+        animateCameraToNode(node, () => {
+          onNodeCenteredAndOpenModal(node);
+        });
+      } else {
+        animateCameraToNode(node);
+      }
     },
     [onSelectNode, animateCameraToNode, onNodeCenteredAndOpenModal]
   );
@@ -486,7 +501,7 @@ export function RadialCanvas({
     return map;
   }, [nodes]);
 
-  const totalCourses = BACHELOR_STATS.totalCourses;
+  const isEn = language === "en";
 
   return (
     <div
@@ -544,9 +559,8 @@ export function RadialCanvas({
             const pathD = `M ${source.x} ${source.y} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${target.x} ${target.y}`;
 
             const isSelected = edge.isSelected;
-            // Partial progress: achieved portion stops slightly before destination node (e.g. 5-90%)
-            const progress = edge.progressPercent ?? 0;
-            const displayProgress = Math.max(6, Math.min(88, progress));
+            const hasProgress = edge.progressPercent !== null && edge.progressPercent !== undefined;
+            const displayProgress = hasProgress ? Math.max(6, Math.min(88, edge.progressPercent!)) : 0;
 
             return (
               <g key={edge.id}>
@@ -556,14 +570,14 @@ export function RadialCanvas({
                   fill="none"
                   stroke={isSkeleton ? "#efefed" : "#e4e5e2"}
                   strokeWidth={isSelected ? 2 : 1.5}
+                  strokeDasharray={edge.status === "locked" ? "4 4" : undefined}
                   strokeLinecap="round"
                   className="transition-colors duration-300 dark:stroke-[#333333]"
                 />
 
-                {/* Flowing animated green line for selected path */}
-                {isSelected && (
+                {/* Flowing animated green line for selected path with real progress */}
+                {isSelected && hasProgress && (
                   <>
-                    {/* Achieved competency line (stopping with gap) */}
                     <path
                       d={pathD}
                       fill="none"
@@ -576,7 +590,6 @@ export function RadialCanvas({
                       className="transition-all duration-500"
                     />
 
-                    {/* Flowing dash energy stream */}
                     <path
                       d={pathD}
                       fill="none"
@@ -603,173 +616,333 @@ export function RadialCanvas({
             const isDomain = node.type === "domain";
             const isOccupation = node.type === "occupation";
             const isSpecialization = node.type === "specialization";
+            const isLoading = node.status === "loading";
+            const isError = node.status === "error";
+            const isLocked = node.status === "locked";
+            const isCompleted = node.status === "completed";
+
+            const strokeColor = isError
+              ? "#dc2626"
+              : isLoading
+                ? "#00a86b"
+                : isLocked
+                  ? "#cbd5e1"
+                  : isSelected || isCompleted
+                    ? "#04714a"
+                    : "#d1d5db";
+
+            const profile = node.academicProfile;
+            const completionPct = node.completionPercentage ?? 0;
 
             return (
               <g
                 key={node.id}
+                data-testid={`career-node-${node.id}`}
+                data-node-status={node.status}
                 transform={`translate(${node.x}, ${node.y})`}
                 onClick={(e) => handleNodeClick(e, node)}
-                className="cursor-pointer pointer-events-auto transition-transform duration-200 hover:scale-105"
+                className={`pointer-events-auto transition-transform duration-200 ${
+                  isLocked && !isRootBachelor ? "cursor-not-allowed opacity-70" : "cursor-pointer hover:scale-105"
+                }`}
                 filter={isSelected ? "url(#active-halo)" : "url(#subtle-shadow)"}
               >
-                {/* A. Bachelor Node (Layer 1 - Large Circular) */}
+                {/* A. Level 1 — Academic Profile / Bachelor Node */}
                 {isRootBachelor && (
                   <g className="group">
-                    {/* Outer ring */}
                     <circle
-                      r={68}
+                      r={70}
                       fill="#ffffff"
-                      stroke="#04714a"
-                      strokeWidth={isSelected ? 3.5 : 2.5}
+                      stroke={strokeColor}
+                      strokeWidth={isSelected || isLoading ? 3.5 : 2.5}
+                      strokeDasharray={isLocked ? "5 4" : undefined}
                       className="transition-all dark:fill-[#1e1e1e]"
                     />
-                    {/* Academic progress indicator ring */}
+                    {/* Progress or loading ring */}
                     <circle
-                      r={74}
+                      r={76}
                       fill="none"
-                      stroke="#e8f7ef"
+                      stroke={isError ? "#fecaca" : "#e8f7ef"}
                       strokeWidth={3}
                       className="dark:stroke-emerald-950"
                     />
-                    <circle
-                      r={74}
-                      fill="none"
-                      stroke="#00a86b"
-                      strokeWidth={3}
-                      strokeDasharray={`${(node.academicFitScore ?? 11.54) * 4.65} 465`}
-                      strokeLinecap="round"
-                      transform="rotate(-90)"
-                      className="transition-all duration-700"
-                    />
-                    {/* Icon & Details */}
-                    <foreignObject x={-64} y={-64} width={128} height={128}>
-                      <div className="flex h-full w-full flex-col items-center justify-center p-1 text-center select-none">
-                        <div className="flex size-9 items-center justify-center rounded-full bg-brand-soft text-brand-text mb-1">
-                          <GraduationCap className="size-5" />
-                        </div>
-                        <span className="text-[11px] font-extrabold text-foreground leading-tight px-1">
-                          {getNodeName(node)}
-                        </span>
-                        <div className="mt-1 flex items-center gap-1">
-                          <span className="font-mono text-[10px] font-semibold text-brand-text bg-brand-soft px-1.5 py-0.5 rounded-full">
-                            {Math.round(((node.academicFitScore ?? 0) * totalCourses) / 100)}/{totalCourses} • {(node.academicFitScore ?? 0).toFixed(1)}%
-                          </span>
-                        </div>
-                      </div>
-                    </foreignObject>
-                  </g>
-                )}
+                    {isLoading ? (
+                      <circle
+                        r={76}
+                        fill="none"
+                        stroke="#00a86b"
+                        strokeWidth={3.5}
+                        strokeDasharray="115 365"
+                        strokeLinecap="round"
+                        style={{ animation: "careerSpin 1.1s linear infinite", transformOrigin: "0px 0px" }}
+                      />
+                    ) : isCompleted && node.completionPercentage !== null ? (
+                      <circle
+                        r={76}
+                        fill="none"
+                        stroke="#00a86b"
+                        strokeWidth={3.5}
+                        strokeDasharray={`${(Math.max(0, Math.min(100, completionPct)) / 100) * 477.5} 477.5`}
+                        strokeLinecap="round"
+                        transform="rotate(-90)"
+                        className="transition-all duration-700"
+                      />
+                    ) : null}
 
-                {/* B. Career Domain Node (Layer 2 - Large Circular) */}
-                {isDomain && (
-                  <g className="group">
-                    <circle
-                      r={isSkeleton ? 52 : 62}
-                      fill="#ffffff"
-                      stroke={isSelected ? "#04714a" : isSkeleton ? "#d1d5db" : "#04714a"}
-                      strokeWidth={isSelected ? 3.5 : isSkeleton ? 1.5 : 2.5}
-                      strokeDasharray={isSkeleton ? "4 3" : undefined}
-                      className="transition-all dark:fill-[#1e1e1e]"
-                    />
-                    <foreignObject
-                      x={isSkeleton ? -50 : -60}
-                      y={isSkeleton ? -50 : -60}
-                      width={isSkeleton ? 100 : 120}
-                      height={isSkeleton ? 100 : 120}
-                    >
+                    <foreignObject x={-66} y={-66} width={132} height={132}>
                       <div className="flex h-full w-full flex-col items-center justify-center p-1.5 text-center select-none">
                         <div
-                          className={`flex items-center justify-center rounded-full mb-1 ${
-                            isSkeleton
-                              ? "size-8 bg-muted text-muted-foreground"
-                              : "size-9 bg-brand-soft text-brand-text"
+                          className={`flex size-8 items-center justify-center rounded-full mb-1 ${
+                            isError
+                              ? "bg-destructive/15 text-destructive"
+                              : isLocked
+                                ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                                : "bg-brand-soft text-brand-text"
                           }`}
                         >
-                          {renderIcon(node.icon, isSkeleton ? "size-4" : "size-5")}
+                          {isLoading ? (
+                            <Loader2 className="size-4 animate-spin" />
+                          ) : isError ? (
+                            <AlertCircle className="size-4" />
+                          ) : isLocked ? (
+                            <Lock className="size-4" />
+                          ) : (
+                            <GraduationCap className="size-4" />
+                          )}
                         </div>
-                        <span
-                          className={`font-bold leading-tight line-clamp-2 px-1 ${
-                            isSkeleton
-                              ? "text-[10px] text-muted-foreground font-medium"
-                              : "text-[11px] text-foreground font-extrabold"
-                          }`}
-                        >
-                          {getNodeName(node)}
-                        </span>
-                        {!isSkeleton && node.feasibilityScore !== null && (
-                          <span className="mt-1 font-mono text-[9px] font-semibold text-brand-text bg-brand-soft px-1.5 py-0.5 rounded-full">
-                            Fit: {node.feasibilityScore}%
+
+                        {isLoading ? (
+                          <span className="text-[10px] font-bold text-brand-text leading-tight px-1">
+                            {isEn ? "Analyzing transcript..." : "Đang phân tích bảng điểm..."}
                           </span>
+                        ) : isCompleted && profile ? (
+                          <>
+                            <span className="text-[10.5px] font-extrabold text-foreground leading-tight line-clamp-2 px-1">
+                              {getNodeName(node)}
+                            </span>
+                            <span className="mt-1 font-mono text-[9px] font-semibold text-brand-text bg-brand-soft px-1.5 py-0.5 rounded-full">
+                              {profile.completed_courses_count}/{profile.total_courses_count}{" "}
+                              {isEn ? "courses" : "môn"} · {profile.completion_percentage.toFixed(1)}%
+                            </span>
+                            {profile.gpa !== null && profile.gpa !== undefined && (
+                              <span className="mt-0.5 font-mono text-[8.5px] text-muted-foreground">
+                                GPA {profile.gpa.toFixed(2)}
+                              </span>
+                            )}
+                          </>
+                        ) : isError ? (
+                          <>
+                            <span className="text-[10px] font-bold text-destructive leading-tight">
+                              {isEn ? "Analysis failed" : "Phân tích lỗi"}
+                            </span>
+                            <span className="mt-0.5 text-[9px] text-muted-foreground">
+                              {isEn ? "Click to retry" : "Nhấn để thử lại"}
+                            </span>
+                          </>
+                        ) : isLocked ? (
+                          <>
+                            <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 leading-tight px-1">
+                              {isEn ? "No CTĐT Data" : "Thiếu CTĐT"}
+                            </span>
+                            <span className="mt-0.5 text-[8.5px] text-muted-foreground leading-tight">
+                              {isEn ? "Click for details" : "Nhấn xem chi tiết"}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-[10.5px] font-bold text-foreground leading-tight px-1">
+                              {isEn ? "Academic Profile" : "Hồ sơ Học tập"}
+                            </span>
+                            <span className="mt-0.5 text-[9px] text-muted-foreground leading-tight px-1">
+                              {isEn ? "Upload transcript" : "Tải lên bảng điểm"}
+                            </span>
+                          </>
                         )}
                       </div>
                     </foreignObject>
                   </g>
                 )}
 
-                {/* C. Occupation Node (Layer 3 - Rounded Rectangle) */}
+                {/* B. Level 2 — Career Domain Node */}
+                {isDomain && (
+                  <g className="group">
+                    <circle
+                      r={isSkeleton ? 54 : 64}
+                      fill="#ffffff"
+                      stroke={strokeColor}
+                      strokeWidth={isSelected || isLoading ? 3.5 : isCompleted ? 2.5 : 1.5}
+                      strokeDasharray={isLocked || node.status === "idle" ? "4 3" : undefined}
+                      className="transition-all dark:fill-[#1e1e1e]"
+                    />
+                    {isLoading && (
+                      <circle
+                        r={(isSkeleton ? 54 : 64) + 5}
+                        fill="none"
+                        stroke="#00a86b"
+                        strokeWidth={3}
+                        strokeDasharray="90 310"
+                        strokeLinecap="round"
+                        style={{ animation: "careerSpin 1.1s linear infinite", transformOrigin: "0px 0px" }}
+                      />
+                    )}
+                    <foreignObject
+                      x={isSkeleton ? -52 : -62}
+                      y={isSkeleton ? -52 : -62}
+                      width={isSkeleton ? 104 : 124}
+                      height={isSkeleton ? 104 : 124}
+                    >
+                      <div className="flex h-full w-full flex-col items-center justify-center p-1.5 text-center select-none">
+                        <div
+                          className={`flex items-center justify-center rounded-full mb-1 ${
+                            isError
+                              ? "size-8 bg-destructive/15 text-destructive"
+                              : isLocked
+                                ? "size-8 bg-muted text-muted-foreground"
+                                : "size-8 sm:size-9 bg-brand-soft text-brand-text"
+                          }`}
+                        >
+                          {isLoading ? (
+                            <Loader2 className="size-4 animate-spin" />
+                          ) : isError ? (
+                            <AlertCircle className="size-4" />
+                          ) : isLocked ? (
+                            <Lock className="size-3.5" />
+                          ) : (
+                            renderIcon(node.icon, isSkeleton ? "size-4" : "size-5")
+                          )}
+                        </div>
+                        <span
+                          className={`leading-tight line-clamp-2 px-1 ${
+                            isLocked
+                              ? "text-[10px] text-muted-foreground font-medium"
+                              : "text-[10.5px] text-foreground font-extrabold"
+                          }`}
+                        >
+                          {getNodeName(node)}
+                        </span>
+                        {isLoading ? (
+                          <span className="mt-1 text-[8.5px] font-semibold text-brand-text">
+                            {isEn ? "Analyzing..." : "Đang phân tích..."}
+                          </span>
+                        ) : isCompleted && node.fitScore !== null ? (
+                          <span className="mt-1 font-mono text-[9px] font-semibold text-brand-text bg-brand-soft px-1.5 py-0.5 rounded-full">
+                            Fit: {Math.round(node.fitScore)}%
+                          </span>
+                        ) : isError ? (
+                          <span className="mt-1 text-[8.5px] font-semibold text-destructive">
+                            {isEn ? "Retry" : "Lỗi · Thử lại"}
+                          </span>
+                        ) : node.status === "idle" ? (
+                          <span className="mt-1 text-[8.5px] text-muted-foreground">
+                            {isEn ? "Click to analyze" : "Nhấn để phân tích"}
+                          </span>
+                        ) : null}
+                      </div>
+                    </foreignObject>
+                  </g>
+                )}
+
+                {/* C. Level 3 — Occupation Node */}
                 {isOccupation && (
                   <g className="group">
                     <rect
-                      x={-90}
-                      y={-34}
-                      width={180}
-                      height={68}
+                      x={-92}
+                      y={-35}
+                      width={184}
+                      height={70}
                       rx={14}
                       fill="#ffffff"
-                      stroke={isSelected ? "#04714a" : "#e4e5e2"}
-                      strokeWidth={isSelected ? 2.5 : 1.5}
-                      className="transition-all dark:fill-[#1e1e1e] dark:stroke-[#333333]"
+                      stroke={strokeColor}
+                      strokeWidth={isSelected || isLoading ? 2.5 : 1.5}
+                      strokeDasharray={node.status === "idle" || isLocked ? "4 3" : undefined}
+                      className="transition-all dark:fill-[#1e1e1e]"
                     />
-                    <foreignObject x={-90} y={-34} width={180} height={68}>
+                    <foreignObject x={-92} y={-35} width={184} height={70}>
                       <div className="flex h-full w-full flex-col justify-center px-3 py-1.5 select-none text-left">
-                        <div className="flex items-center justify-between gap-1">
+                        <div className="flex items-center justify-between gap-1.5">
                           <span className="text-[11px] font-bold text-foreground truncate">
                             {getNodeName(node)}
                           </span>
-                          {node.feasibilityScore !== null && (
-                            <span className="font-mono text-[9px] font-semibold text-brand-text bg-brand-soft px-1.5 py-0.2 rounded-full shrink-0">
-                              {node.feasibilityScore}%
+                          {isLoading ? (
+                            <Loader2 className="size-3.5 animate-spin text-brand-text shrink-0" />
+                          ) : isError ? (
+                            <AlertCircle className="size-3.5 text-destructive shrink-0" />
+                          ) : isCompleted && node.fitScore !== null ? (
+                            <span className="font-mono text-[9px] font-semibold text-brand-text bg-brand-soft px-1.5 py-0.5 rounded-full shrink-0">
+                              {Math.round(node.fitScore)}%
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="mt-1 flex items-center gap-1 text-[9px] text-muted-foreground truncate">
+                          {isLoading ? (
+                            <span className="text-brand-text font-medium">
+                              {isEn ? "AI analyzing occupation..." : "AI đang phân tích..."}
+                            </span>
+                          ) : isError ? (
+                            <span className="text-destructive font-medium">
+                              {isEn ? "Failed · Click to retry" : "Lỗi · Nhấn để thử lại"}
+                            </span>
+                          ) : isCompleted ? (
+                            <span className="truncate">
+                              {node.occupationAnalysis?.required_skills?.slice(0, 2).join(", ") ||
+                                (isEn ? "Level 3 · Analyzed" : "Tầng 3 · Đã phân tích")}
+                            </span>
+                          ) : (
+                            <span>
+                              {isEn ? "Level 3 · Click to analyze" : "Tầng 3 · Nhấn để phân tích"}
                             </span>
                           )}
-                        </div>
-                        <div className="mt-1 flex items-center gap-1 text-[9px] text-muted-foreground line-clamp-1">
-                          <span>Layer 3</span>
-                          <span>•</span>
-                          <span className="truncate">{node.skills?.core?.slice(0, 2).join(", ")}</span>
                         </div>
                       </div>
                     </foreignObject>
                   </g>
                 )}
 
-                {/* D. Specialization Node (Layer 4 - Smaller Rounded Rectangle) */}
+                {/* D. Level 4 — Specialization Node */}
                 {isSpecialization && (
                   <g className="group">
                     <rect
-                      x={-80}
-                      y={-28}
-                      width={160}
-                      height={56}
+                      x={-84}
+                      y={-29}
+                      width={168}
+                      height={58}
                       rx={10}
                       fill="#ffffff"
-                      stroke={isSelected ? "#04714a" : "#efefed"}
-                      strokeWidth={isSelected ? 2.5 : 1.2}
-                      className="transition-all dark:fill-[#1e1e1e] dark:stroke-[#333333]"
+                      stroke={strokeColor}
+                      strokeWidth={isSelected || isLoading ? 2.5 : 1.2}
+                      strokeDasharray={node.status === "idle" || isLocked ? "4 3" : undefined}
+                      className="transition-all dark:fill-[#1e1e1e]"
                     />
-                    <foreignObject x={-80} y={-28} width={160} height={56}>
+                    <foreignObject x={-84} y={-29} width={168} height={58}>
                       <div className="flex h-full w-full flex-col justify-center px-2.5 py-1 select-none text-left">
                         <div className="flex items-center justify-between gap-1">
                           <span className="text-[10px] font-bold text-foreground truncate">
                             {getNodeName(node)}
                           </span>
-                          {node.feasibilityScore !== null && (
-                            <span className="font-mono text-[8px] font-semibold text-brand-text bg-brand-soft px-1 py-0.2 rounded shrink-0">
-                              {node.feasibilityScore}%
+                          {isLoading ? (
+                            <Loader2 className="size-3 animate-spin text-brand-text shrink-0" />
+                          ) : isError ? (
+                            <AlertCircle className="size-3 text-destructive shrink-0" />
+                          ) : isCompleted && node.fitScore !== null ? (
+                            <span className="font-mono text-[8.5px] font-semibold text-brand-text bg-brand-soft px-1 py-0.5 rounded shrink-0">
+                              {Math.round(node.fitScore)}%
                             </span>
-                          )}
+                          ) : null}
                         </div>
                         <span className="text-[9px] text-muted-foreground truncate mt-0.5">
-                          {node.technologies?.slice(0, 2).join(", ") || "Specialization"}
+                          {isLoading
+                            ? isEn
+                              ? "AI analyzing..."
+                              : "AI đang phân tích..."
+                            : isError
+                              ? isEn
+                                ? "Failed · Retry"
+                                : "Lỗi · Thử lại"
+                              : isCompleted
+                                ? node.specializationAnalysis?.required_technologies?.slice(0, 2).join(", ") ||
+                                  (isEn ? "Analyzed" : "Đã phân tích")
+                                : isEn
+                                  ? "Click to analyze"
+                                  : "Nhấn để phân tích"}
                         </span>
                       </div>
                     </foreignObject>
@@ -847,20 +1020,43 @@ export function RadialCanvas({
         </span>
       </div>
 
-      {/* Instructional Banner for Skeleton State (Bottom-center so top HUD stays unobstructed) */}
-      {isSkeleton && (
+      {/* Bottom Banner: Knowledge Not Available warning OR Instructional hint */}
+      {knowledgeBlockedMessage ? (
+        <div
+          role="alert"
+          data-testid="career-knowledge-blocked-banner"
+          className="absolute bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 z-10 w-[calc(100%-1.5rem)] max-w-2xl pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-500/40 bg-surface/95 px-4 py-3 text-xs text-foreground shadow-md backdrop-blur-sm">
+            <Lock className="size-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+            <p className="leading-relaxed">{knowledgeBlockedMessage}</p>
+          </div>
+        </div>
+      ) : isSkeleton ? (
         <div className="absolute bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 z-10 pointer-events-none w-max max-w-[calc(100%-1.5rem)] pb-[env(safe-area-inset-bottom)]">
           <div className="flex items-center gap-2 rounded-2xl sm:rounded-full border border-border bg-surface/95 px-3.5 py-2 text-[11px] sm:text-xs font-semibold text-foreground shadow-sm backdrop-blur-sm text-center">
             <Sparkles className="size-4 shrink-0 text-brand-bright animate-pulse" />
-            <span className="leading-snug">Chọn nhóm nghề nghiệp để khám phá mạng lưới nghề nghiệp của bạn.</span>
+            <span className="leading-snug">
+              {isProfileReady
+                ? isEn
+                  ? "Select a Career Domain to analyze your career paths with AI."
+                  : "Chọn nhóm nghề nghiệp để AI phân tích định hướng nghề nghiệp của bạn."
+                : isEn
+                  ? "Upload your academic transcript to unlock AI Career Tree analysis."
+                  : "Tải lên bảng điểm học tập để AI phân tích hồ sơ và mở khóa Cây Nghề Nghiệp."}
+            </span>
           </div>
         </div>
-      )}
+      ) : null}
 
       <style>{`
         @keyframes careerFlow {
           from { stroke-dashoffset: 0; }
           to { stroke-dashoffset: -24; }
+        }
+        @keyframes careerSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
         }
       `}</style>
     </div>

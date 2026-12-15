@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Lock, Check } from "lucide-react";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 export interface CareerSelectOption {
   value: string;
@@ -32,6 +33,9 @@ export function CareerCustomSelect({
 }: CareerCustomSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const lockedLabel = isEn ? "Locked" : "Chưa mở";
 
   // Close on outside click and Escape key
   useEffect(() => {
@@ -82,7 +86,7 @@ export function CareerCustomSelect({
         )}
         {options.map((opt) => (
           <option key={opt.value} value={opt.value} disabled={opt.disabled}>
-            {opt.label}{opt.disabled ? " (Chưa mở)" : ""}
+            {opt.label}{opt.disabled ? ` (${lockedLabel})` : ""}
           </option>
         ))}
       </select>
@@ -111,7 +115,7 @@ export function CareerCustomSelect({
             <span className="truncate font-medium">{selectedOption.label}</span>
           ) : (
             <span className="truncate text-muted-foreground">
-              {placeholder || "Chọn mục..."}
+              {placeholder || (isEn ? "Select an option..." : "Chọn mục...")}
             </span>
           )}
         </div>
@@ -171,7 +175,7 @@ export function CareerCustomSelect({
                   {isOptDisabled ? (
                     <div className="flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-normal">
                       <Lock size={11} className="text-muted-foreground/80" />
-                      <span>Chưa mở</span>
+                      <span>{lockedLabel}</span>
                     </div>
                   ) : isSelected ? (
                     <Check size={14} className="shrink-0 text-brand-text font-bold" />
