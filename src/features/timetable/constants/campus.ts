@@ -1,5 +1,8 @@
+import { KEANGNAM_FLOOR_04_DATASET } from "../../campus-map/campuses/keangnam";
 import { isCampusMapAvailable } from "../../campus-map/config/campusCapabilities";
+import { resolveCanonicalSearchEntity } from "../../campus-map/core";
 import { getRoomRef } from "../../campus-map/data";
+import { buildKeangnamMapHref } from "../../campus-map/integrations/uai";
 import { buildRoomMapHref } from "../../campus-map/utils/sceneView";
 import type { CanonicalCampusCode, FrontendMapCampusId } from "../types/timetable.types";
 
@@ -38,7 +41,7 @@ export const TIMETABLE_CAMPUS_REGISTRY: Record<CanonicalCampusCode, CampusRegist
     mapCode: "KEANGNAM",
     displayName: "Cơ sở Keangnam",
     shortName: "Keangnam",
-    address: "Khu vực Keangnam, Nam Từ Liêm, Hà Nội",
+    address: "Tầng 4, Tòa nhà Keangnam Landmark 72 (Lô E6), Phường Yên Hòa, Hà Nội",
     aliases: ["KEANGNAM", "KEANG_NAM", "CS3", "Keangnam"],
   },
 };
@@ -159,16 +162,35 @@ export function resolveTimetableRoomMapTarget(
     }
   }
 
-  for (const candidate of candidates) {
-    const ref = getRoomRef(candidate);
-    if (ref) {
-      return {
-        available: true,
-        campusCode: canonical,
-        mapCampusId,
-        resolvedRoomId: ref.room.room_id,
-        href: buildRoomMapHref(ref.room.room_id),
-      };
+  if (mapCampusId === "KEANGNAM") {
+    for (const candidate of candidates) {
+      const entity = resolveCanonicalSearchEntity(KEANGNAM_FLOOR_04_DATASET, candidate);
+      if (entity) {
+        return {
+          available: true,
+          campusCode: canonical,
+          mapCampusId,
+          resolvedRoomId: entity.id,
+          href: buildKeangnamMapHref({
+            campus: "keangnam",
+            floor: KEANGNAM_FLOOR_04_DATASET.floor.id,
+            room: entity.id,
+          }),
+        };
+      }
+    }
+  } else {
+    for (const candidate of candidates) {
+      const ref = getRoomRef(candidate);
+      if (ref) {
+        return {
+          available: true,
+          campusCode: canonical,
+          mapCampusId,
+          resolvedRoomId: ref.room.room_id,
+          href: buildRoomMapHref(ref.room.room_id),
+        };
+      }
     }
   }
 

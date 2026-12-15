@@ -1,6 +1,7 @@
 import { AlertCircle, ArrowUpRight, Building2, Flag, Footprints, HelpCircle, MapPin, Navigation } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { WayfindingCandidate, WayfindingRoutePayload, WayfindingStepKind } from "../../api/types";
+import { buildKeangnamMapHref } from "../../features/campus-map/integrations/uai";
 
 interface WayfindingStepsCardProps {
   wayfinding: WayfindingRoutePayload;
@@ -115,6 +116,17 @@ export function WayfindingStepsCard({ wayfinding, onSelectCandidate }: Wayfindin
 
   const dest = wayfinding.destination;
   const start = wayfinding.start;
+  const mapHref =
+    dest?.id && dest.id.startsWith("keangnam-")
+      ? buildKeangnamMapHref({
+          campus: "keangnam",
+          room: dest.id,
+          ...(start?.id ? { from: start.id } : {}),
+          to: dest.id,
+        })
+      : dest?.id
+        ? `/map?room=${encodeURIComponent(dest.id)}`
+        : null;
 
   return (
     <section
@@ -140,9 +152,9 @@ export function WayfindingStepsCard({ wayfinding, onSelectCandidate }: Wayfindin
           </div>
         </div>
 
-        {dest?.id && (
+        {mapHref && (
           <Link
-            to={`/map?room=${encodeURIComponent(dest.id)}`}
+            to={mapHref}
             className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-border bg-background px-3 py-1.5 text-[11px] font-semibold text-brand-text transition-colors hover:bg-brand-soft"
           >
             <span>Xem bản đồ</span>

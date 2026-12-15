@@ -1,4 +1,4 @@
-export type CampusId = 'MINH_KHAI' | 'TRUNG_KINH';
+export type CampusId = 'MINH_KHAI' | 'KEANGNAM' | 'TRUNG_KINH';
 
 export interface CampusCapabilityMeta {
   id: CampusId;
@@ -18,6 +18,14 @@ export const CAMPUS_REGISTRY: Record<CampusId, CampusCapabilityMeta> = {
     available: true,
     detailedBuildings: ['A'],
   },
+  KEANGNAM: {
+    id: 'KEANGNAM',
+    name: 'Cơ sở Keangnam (Tầng 4 Landmark 72)',
+    shortName: 'CS Keangnam',
+    address: 'Tầng 4, Tòa nhà Keangnam Landmark 72 (Lô E6), Phường Yên Hòa, Hà Nội',
+    available: true,
+    detailedBuildings: ['keangnam-landmark72'],
+  },
   TRUNG_KINH: {
     id: 'TRUNG_KINH',
     name: 'Cơ sở Trung Kính (171 Trung Kính)',
@@ -30,6 +38,52 @@ export const CAMPUS_REGISTRY: Record<CampusId, CampusCapabilityMeta> = {
 
 export const DEFAULT_CAMPUS_ID: CampusId = 'MINH_KHAI';
 
+/**
+ * Normalizes any campus identifier or alias (e.g. `'keangnam'`, `'KEANGNAM'`, `'CS3'`,
+ * `'minh-khai'`, `'MINH_KHAI'`, `'trung-kinh'`, `'TRUNG_KINH'`) to a canonical `CampusId`.
+ */
+export function normalizeCampusId(raw?: string | null): CampusId | undefined {
+  if (!raw || !raw.trim()) return undefined;
+  const compact = raw
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/gi, 'd')
+    .replace(/[\s-]+/g, '_')
+    .toUpperCase();
+
+  if (
+    compact === 'MINH_KHAI' ||
+    compact === 'MINHKHAI' ||
+    compact === 'HUNG_KY' ||
+    compact === 'HUNGKY' ||
+    compact === 'CHUA_HUNG_KY'
+  ) {
+    return 'MINH_KHAI';
+  }
+
+  if (
+    compact === 'KEANGNAM' ||
+    compact === 'KEANG_NAM' ||
+    compact === 'CS3' ||
+    compact === 'CO_SO_3' ||
+    compact === 'LANDMARK_72' ||
+    compact === 'LANDMARK72'
+  ) {
+    return 'KEANGNAM';
+  }
+
+  if (
+    compact === 'TRUNG_KINH' ||
+    compact === 'TRUNGKINH' ||
+    compact === '171_TRUNG_KINH'
+  ) {
+    return 'TRUNG_KINH';
+  }
+
+  return undefined;
+}
+
 export function getAvailableCampusIds(): CampusId[] {
   return Object.values(CAMPUS_REGISTRY)
     .filter((c) => c.available)
@@ -37,11 +91,13 @@ export function getAvailableCampusIds(): CampusId[] {
 }
 
 export function isCampusMapAvailable(campusId: string): campusId is CampusId {
-  return Boolean(CAMPUS_REGISTRY[campusId as CampusId]?.available);
+  const normalized = normalizeCampusId(campusId);
+  return Boolean(normalized && CAMPUS_REGISTRY[normalized]?.available);
 }
 
 export function getCampusMeta(campusId: string): CampusCapabilityMeta | undefined {
-  return CAMPUS_REGISTRY[campusId as CampusId];
+  const normalized = normalizeCampusId(campusId);
+  return normalized ? CAMPUS_REGISTRY[normalized] : undefined;
 }
 
 /**

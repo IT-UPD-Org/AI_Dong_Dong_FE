@@ -114,6 +114,10 @@ export function RoutePanel({
     Number.isFinite(route.verifiedDistanceMeters) &&
     route.verifiedDistanceMeters > 0;
 
+  const additionalWarnings = (route.warnings ?? []).filter(
+    (warning) => !showReferenceWarning || warning !== REFERENCE_ROUTE_WARNING_TEXT,
+  );
+
   return (
     <aside
       aria-label="Bảng chỉ đường nội bộ"
@@ -366,10 +370,10 @@ export function RoutePanel({
               ))}
             </ol>
 
-            {/* Additional route warnings */}
-            {route.warnings && route.warnings.length > 0 && (
+            {/* Additional route warnings (deduplicated against top reference banner) */}
+            {additionalWarnings.length > 0 && (
               <ul className="space-y-1 rounded-xl border border-[var(--kgn-border)] bg-[var(--kgn-panel-subtle)] px-3 py-2 text-[11px] leading-relaxed text-[var(--kgn-muted)]">
-                {route.warnings.map((warning, idx) => (
+                {additionalWarnings.map((warning, idx) => (
                   <li key={idx}>{warning}</li>
                 ))}
               </ul>
