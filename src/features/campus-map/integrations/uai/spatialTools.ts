@@ -633,6 +633,7 @@ export function focusMapLocation(
         building_id: dataset.building.id,
         floor_level: dataset.floor.level,
         room_id: hit.canonicalRoomId ?? hit.id,
+        ...(options.fromId ? { origin_id: options.fromId } : {}),
         show_route: Boolean(options.showRoute),
         label: `${hit.titleVi} · ${dataset.floor.labelVi}, ${dataset.campus.shortNameVi}`,
       };
@@ -1032,6 +1033,7 @@ export function getIndoorRoute(
     building_id: dataset.building.id,
     floor_level: dataset.floor.level,
     room_id: computed.destination.canonicalRoomId ?? computed.destination.id,
+    origin_id: computed.origin.id,
     show_route: true,
     label: `Tuyến tham khảo: ${computed.origin.label} → ${computed.destination.label}`,
   };

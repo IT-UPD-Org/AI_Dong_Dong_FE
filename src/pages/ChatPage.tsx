@@ -101,7 +101,10 @@ interface MessageRowProps {
   onEdit: (index: number, newContent: string) => void;
   onReport: (id: string) => void;
   onPreviewFile: (file: PreviewFile) => void;
-  onSelectWayfindingCandidate: (candidate: WayfindingCandidate) => void;
+  onSelectWayfindingCandidate: (
+    candidate: WayfindingCandidate,
+    context?: import("../api/types").WayfindingRoutePayload,
+  ) => void;
   onSelectTimetableEntry: (entry: TimetableEntry) => void;
 }
 
@@ -753,10 +756,36 @@ export function ChatPage() {
     );
   }
 
-  async function handleSelectWayfindingCandidate(candidate: WayfindingCandidate) {
+  async function handleSelectWayfindingCandidate(
+    candidate: WayfindingCandidate,
+    context?: import("../api/types").WayfindingRoutePayload,
+  ) {
     if (loading || streamControllerRef.current) return;
+
+    const activeWayfinding =
+      context ??
+      [...msgs]
+        .reverse()
+        .find(
+          (m) =>
+            m.role === "assistant" &&
+            m.wayfinding?.status === "ambiguous" &&
+            m.wayfinding.candidates.some((c) => c.id === candidate.id),
+        )?.wayfinding;
+
     const label = candidate.code || candidate.name;
-    const clarifiedQuery = `Đường đi tới ${label} (${candidate.floor_name}, ${candidate.area_name})`;
+    let clarifiedQuery: string;
+    if (
+      activeWayfinding?.error_code === "START_SELECTION_REQUIRED" &&
+      activeWayfinding.destination
+    ) {
+      const dest = activeWayfinding.destination;
+      const destLabel = dest.code ? `phòng ${dest.code}` : dest.name;
+      const campusHint = dest.id.startsWith("keangnam-") ? ", Keangnam" : "";
+      clarifiedQuery = `Chỉ đường từ ${label} đến ${destLabel} (${dest.floor_name}${campusHint})`;
+    } else {
+      clarifiedQuery = `Đường đi tới ${label} (${candidate.floor_name}, ${candidate.area_name})`;
+    }
     const assistantMsgId = crypto.randomUUID();
     const userMsgId = crypto.randomUUID();
 
@@ -959,9 +988,18 @@ export function ChatPage() {
   const stableReport = useCallback((id: string) => {
     handlersRef.current.handleReport(id);
   }, []);
-  const stableSelectWayfinding = useCallback((candidate: WayfindingCandidate) => {
-    void handlersRef.current.handleSelectWayfindingCandidate(candidate);
-  }, []);
+  const stableSelectWayfinding = useCallback(
+    (
+      candidate: WayfindingCandidate,
+      context?: import("../api/types").WayfindingRoutePayload,
+    ) => {
+      void handlersRef.current.handleSelectWayfindingCandidate(
+        candidate,
+        context,
+      );
+    },
+    [],
+  );
   const stablePreviewFile = useCallback(
     (file: PreviewFile) => {
       openFilePreview(file);

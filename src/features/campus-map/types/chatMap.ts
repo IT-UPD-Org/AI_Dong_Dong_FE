@@ -10,6 +10,7 @@ export interface ChatMapBlock {
   building_id?: string | null;
   floor_level?: number;
   room_id?: string | null;
+  origin_id?: string | null;
   show_route?: boolean;
   projection?: ProjectionMode;
   label?: string;
