@@ -5,6 +5,9 @@ import {
   FileText,
   FileSpreadsheet,
   File as FileGeneric,
+  Image as ImageIcon,
+  FileCode2,
+  Film,
   Maximize2,
   Minimize2,
   Search,
@@ -12,21 +15,30 @@ import {
   ChevronRight,
   AlertCircle,
   Loader2,
+  Copy,
+  Check,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import {
   PreviewFile,
   getFileCategory,
-  getFileExtension,
+  resolvePreviewExtension,
+  isImageExtension,
+  isTextOrCodeExtension,
+  isAudioExtension,
+  isVideoExtension,
   formatBytes,
   downloadFileWithAuth,
-  fetchFileBlob,
-  fetchFileText,
-  fetchFileArrayBuffer,
+  fetchFileForPreview,
   parseCsv,
   parseExcelWorkbook,
   parseDocxToHtml,
   SheetData,
 } from "../../lib/filePreviewUtils";
+import { safeHttpUrl } from "../../lib/safeUrl";
+import { useCopyFeedback } from "../../lib/clipboard";
+import { SafeMarkdown } from "./SafeMarkdown";
 import { toast } from "sonner";
 import { useLanguage } from "../../contexts/LanguageContext";
 
@@ -49,8 +61,21 @@ export function FilePreviewPanel({
   const [error, setError] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
 
-  // PDF blob state
+  // Resolved extension (updated after inspecting HTTP headers / magic bytes)
+  const [resolvedExt, setResolvedExt] = useState<string>("");
+
+  // PDF / Image / Audio / Video object URL or direct fallback URL
   const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageZoomed, setImageZoomed] = useState(false);
+  const [mediaUrl, setMediaUrl] = useState<{ kind: "audio" | "video"; src: string } | null>(null);
+
+  // Markdown / Plain text / Code state
+  const [markdownContent, setMarkdownContent] = useState<string | null>(null);
+  const [textContent, setTextContent] = useState<string | null>(null);
+  const { copied: copiedText, copy: copyText } = useCopyFeedback(
+    isEn ? "Could not copy content" : "Không thể sao chép nội dung",
+  );
 
   // CSV state
   const [csvData, setCsvData] = useState<{
@@ -75,15 +100,19 @@ export function FilePreviewPanel({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
 
-  const activePdfUrlRef = useRef<string | null>(null);
+  const activeObjectUrlRef = useRef<string | null>(null);
 
-  // Clean up object URLs
+  const revokeActiveObjectUrl = () => {
+    if (activeObjectUrlRef.current) {
+      URL.revokeObjectURL(activeObjectUrlRef.current);
+      activeObjectUrlRef.current = null;
+    }
+  };
+
+  // Clean up object URLs on unmount
   useEffect(() => {
     return () => {
-      if (activePdfUrlRef.current) {
-        URL.revokeObjectURL(activePdfUrlRef.current);
-        activePdfUrlRef.current = null;
-      }
+      revokeActiveObjectUrl();
     };
   }, []);
 
@@ -91,12 +120,14 @@ export function FilePreviewPanel({
   useEffect(() => {
     if (!file) return;
 
-    if (activePdfUrlRef.current) {
-      URL.revokeObjectURL(activePdfUrlRef.current);
-      activePdfUrlRef.current = null;
-    }
+    revokeActiveObjectUrl();
 
     setPdfBlobUrl(null);
+    setImageUrl(null);
+    setImageZoomed(false);
+    setMediaUrl(null);
+    setMarkdownContent(null);
+    setTextContent(null);
     setCsvData(null);
     setExcelData(null);
     setActiveSheet("");
@@ -105,10 +136,11 @@ export function FilePreviewPanel({
     setSearchTerm("");
     setPage(1);
 
-    const ext = (file.extension || getFileExtension(file.name || file.url)).toLowerCase();
+    const initialExt = resolvePreviewExtension(file);
+    setResolvedExt(initialExt);
 
     // Word .doc fallback (binary format)
-    if (ext === "doc") {
+    if (initialExt === "doc") {
       setLoading(false);
       return;
     }
@@ -119,32 +151,73 @@ export function FilePreviewPanel({
     async function loadFileContent() {
       if (!file) return;
       try {
-        if (ext === "pdf") {
-          const blob = await fetchFileBlob(file.url);
-          if (isCancelled) return;
-          const blobUrl = URL.createObjectURL(blob);
-          activePdfUrlRef.current = blobUrl;
+        const fetched = await fetchFileForPreview(file.url);
+        if (isCancelled) return;
+
+        // Prefer a known extension from file metadata/name/url, falling back to
+        // Content-Disposition / Content-Type / magic bytes. If the detected type
+        // from the server is concrete and initialExt was empty or mismatched, use detectedExt.
+        const effectiveExt = initialExt || fetched.detectedExt;
+        setResolvedExt(effectiveExt);
+
+        if (effectiveExt === "doc") {
+          return;
+        }
+
+        if (effectiveExt === "pdf") {
+          const pdfBlob = new Blob([fetched.buffer], { type: "application/pdf" });
+          const blobUrl = URL.createObjectURL(pdfBlob);
+          activeObjectUrlRef.current = blobUrl;
           setPdfBlobUrl(blobUrl);
-        } else if (ext === "csv") {
-          const text = await fetchFileText(file.url);
-          if (isCancelled) return;
+        } else if (effectiveExt === "csv" || effectiveExt === "tsv") {
+          const text = new TextDecoder("utf-8").decode(fetched.buffer);
           const parsed = parseCsv(text);
           setCsvData(parsed);
-        } else if (ext === "xlsx" || ext === "xls") {
-          const buffer = await fetchFileArrayBuffer(file.url);
-          if (isCancelled) return;
-          const parsed = await parseExcelWorkbook(buffer);
+        } else if (effectiveExt === "xlsx" || effectiveExt === "xls") {
+          const parsed = await parseExcelWorkbook(fetched.buffer);
           if (isCancelled) return;
           setExcelData(parsed);
           if (parsed.sheetNames.length > 0) {
             setActiveSheet(parsed.sheetNames[0]);
           }
-        } else if (ext === "docx") {
-          const buffer = await fetchFileArrayBuffer(file.url);
-          if (isCancelled) return;
-          const { html } = await parseDocxToHtml(buffer);
+        } else if (effectiveExt === "docx") {
+          const { html } = await parseDocxToHtml(fetched.buffer);
           if (isCancelled) return;
           setDocxHtml(html);
+        } else if (isImageExtension(effectiveExt)) {
+          const mime =
+            fetched.contentType && fetched.contentType.startsWith("image/")
+              ? fetched.contentType
+              : effectiveExt === "svg"
+                ? "image/svg+xml"
+                : `image/${effectiveExt === "jpg" ? "jpeg" : effectiveExt}`;
+          const imgBlob = new Blob([fetched.buffer], { type: mime });
+          const blobUrl = URL.createObjectURL(imgBlob);
+          activeObjectUrlRef.current = blobUrl;
+          setImageUrl(blobUrl);
+        } else if (effectiveExt === "md" || effectiveExt === "markdown") {
+          const text = new TextDecoder("utf-8").decode(fetched.buffer);
+          setMarkdownContent(text);
+        } else if (isTextOrCodeExtension(effectiveExt) || fetched.contentType.startsWith("text/")) {
+          let text = new TextDecoder("utf-8").decode(fetched.buffer);
+          if (effectiveExt === "json") {
+            try {
+              text = JSON.stringify(JSON.parse(text), null, 2);
+            } catch {
+              // keep raw text if invalid JSON
+            }
+          }
+          setTextContent(text);
+        } else if (isAudioExtension(effectiveExt)) {
+          const mime = fetched.contentType.startsWith("audio/") ? fetched.contentType : `audio/${effectiveExt}`;
+          const blobUrl = URL.createObjectURL(new Blob([fetched.buffer], { type: mime }));
+          activeObjectUrlRef.current = blobUrl;
+          setMediaUrl({ kind: "audio", src: blobUrl });
+        } else if (isVideoExtension(effectiveExt)) {
+          const mime = fetched.contentType.startsWith("video/") ? fetched.contentType : `video/${effectiveExt}`;
+          const blobUrl = URL.createObjectURL(new Blob([fetched.buffer], { type: mime }));
+          activeObjectUrlRef.current = blobUrl;
+          setMediaUrl({ kind: "video", src: blobUrl });
         } else {
           setError(
             isEn
@@ -154,6 +227,25 @@ export function FilePreviewPanel({
         }
       } catch (err) {
         if (isCancelled) return;
+        // Fallback for cross-origin external URLs blocked by CORS on fetch():
+        // browsers can still render <img>, <audio>, <video>, and PDF <iframe> directly.
+        const directUrl = safeHttpUrl(file.url);
+        if (directUrl && initialExt === "pdf") {
+          setPdfBlobUrl(directUrl);
+          return;
+        }
+        if (directUrl && isImageExtension(initialExt)) {
+          setImageUrl(directUrl);
+          return;
+        }
+        if (directUrl && isAudioExtension(initialExt)) {
+          setMediaUrl({ kind: "audio", src: directUrl });
+          return;
+        }
+        if (directUrl && isVideoExtension(initialExt)) {
+          setMediaUrl({ kind: "video", src: directUrl });
+          return;
+        }
         setError(
           (err as Error).message ||
             (isEn ? "Unable to load file content." : "Không thể tải nội dung file."),
@@ -191,12 +283,12 @@ export function FilePreviewPanel({
     }
   };
 
-  const ext = file ? (file.extension || getFileExtension(file.name || file.url)).toLowerCase() : "";
+  const ext = resolvedExt || (file ? resolvePreviewExtension(file) : "");
   const category = getFileCategory(ext);
 
   // Table data computation for CSV and Excel
   const currentTableData = useMemo(() => {
-    if (ext === "csv" && csvData) {
+    if ((ext === "csv" || ext === "tsv") && csvData) {
       return {
         headers: csvData.headers,
         rows: csvData.rows,
@@ -256,6 +348,12 @@ export function FilePreviewPanel({
               <FileText size={16} className="text-blue-600 dark:text-blue-400" />
             ) : category === "excel" || category === "csv" ? (
               <FileSpreadsheet size={16} className="text-emerald-600 dark:text-emerald-400" />
+            ) : category === "image" ? (
+              <ImageIcon size={16} className="text-purple-600 dark:text-purple-400" />
+            ) : category === "code" ? (
+              <FileCode2 size={16} className="text-fg-secondary" />
+            ) : category === "media" ? (
+              <Film size={16} className="text-amber-600 dark:text-amber-400" />
             ) : (
               <FileGeneric size={16} className="text-fg-secondary" />
             )}
@@ -385,6 +483,83 @@ export function FilePreviewPanel({
             title={file.name}
             className="h-full w-full border-0"
           />
+        )}
+
+        {/* Image Viewer */}
+        {!loading && !error && imageUrl && (
+          <div className="flex min-h-full flex-col items-center justify-center p-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="mb-3 flex items-center gap-1.5 self-end">
+              <button
+                type="button"
+                onClick={() => setImageZoomed((z) => !z)}
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-fg-secondary hover:bg-hover hover:text-foreground cursor-pointer"
+              >
+                {imageZoomed ? <ZoomOut size={14} /> : <ZoomIn size={14} />}
+                <span>{imageZoomed ? (isEn ? "Fit to screen" : "Thu vừa khung") : (isEn ? "Actual size" : "Kích thước thật")}</span>
+              </button>
+            </div>
+            <img
+              src={imageUrl}
+              alt={file.name}
+              onClick={() => setImageZoomed((z) => !z)}
+              onError={() =>
+                setError(
+                  isEn
+                    ? "Unable to render this image. You can download it instead."
+                    : "Không thể hiển thị hình ảnh này. Bạn có thể tải file về để xem.",
+                )
+              }
+              className={`rounded-xl border border-border bg-card shadow-xs transition-all cursor-zoom-in ${
+                imageZoomed ? "max-w-none cursor-zoom-out" : "max-h-[calc(100vh-12rem)] max-w-full object-contain"
+              }`}
+            />
+          </div>
+        )}
+
+        {/* Audio / Video Viewer */}
+        {!loading && !error && mediaUrl && (
+          <div className="flex h-full flex-col items-center justify-center p-4 sm:p-8">
+            {mediaUrl.kind === "audio" ? (
+              <audio controls src={mediaUrl.src} className="w-full max-w-md" />
+            ) : (
+              <video
+                controls
+                src={mediaUrl.src}
+                className="max-h-[calc(100vh-10rem)] w-full max-w-4xl rounded-xl border border-border bg-black shadow-sm"
+              />
+            )}
+          </div>
+        )}
+
+        {/* Markdown Viewer */}
+        {!loading && !error && markdownContent !== null && (
+          <div className="p-3 sm:p-6 lg:p-8 flex justify-center pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="w-full min-w-0 max-w-3xl overflow-x-auto rounded-xl border border-border bg-card p-4 sm:p-8 lg:p-10 shadow-xs">
+              <SafeMarkdown content={markdownContent} />
+            </div>
+          </div>
+        )}
+
+        {/* Plain Text / Code / JSON Viewer */}
+        {!loading && !error && textContent !== null && (
+          <div className="p-3 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto w-full max-w-4xl overflow-hidden rounded-xl border border-border bg-card shadow-xs">
+              <div className="flex items-center justify-between border-b border-border bg-muted/60 px-3.5 py-2 text-xs text-muted-foreground">
+                <span className="font-mono uppercase">{ext || "text"}</span>
+                <button
+                  type="button"
+                  onClick={() => void copyText(textContent)}
+                  className="inline-flex min-h-[30px] items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium text-fg-secondary hover:bg-hover hover:text-foreground cursor-pointer"
+                >
+                  {copiedText ? <Check size={13} className="text-brand-text" /> : <Copy size={13} />}
+                  <span>{copiedText ? (isEn ? "Copied" : "Đã sao chép") : (isEn ? "Copy" : "Sao chép")}</span>
+                </button>
+              </div>
+              <pre className="overflow-x-auto p-4 font-mono text-xs sm:text-[13px] leading-relaxed text-foreground whitespace-pre-wrap break-words">
+                {textContent}
+              </pre>
+            </div>
+          </div>
         )}
 
         {/* Word .docx Viewer */}

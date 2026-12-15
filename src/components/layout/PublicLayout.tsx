@@ -119,7 +119,7 @@ export function PublicLayout() {
           {/* Action Button & Mobile Menu Toggle */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <span className="hidden sm:flex">
-              <LanguageToggle />
+              <LanguageToggle placement="bottom" align="right" />
             </span>
             <ThemeToggle />
             {!isLoading && isAuthenticated && !isChatRoute && (
@@ -127,7 +127,7 @@ export function PublicLayout() {
                 to="/chat"
                 title={t("enterChat")}
                 aria-label={t("enterChat")}
-                className="flex size-10 shrink-0 items-center justify-center rounded-lg text-fg-secondary transition-colors hover:bg-hover hover:text-foreground"
+                className="flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-lg text-fg-secondary transition-colors hover:bg-hover hover:text-foreground"
               >
                 <MessageCircle size={18} />
               </Link>
@@ -137,7 +137,7 @@ export function PublicLayout() {
               <DropdownMenu>
                 <DropdownMenuTrigger
                   aria-label={`Tài khoản ${accountName}`}
-                  className="flex min-h-10 max-w-[7.5rem] xs:max-w-[10.5rem] sm:max-w-[16rem] items-center gap-1.5 sm:gap-2 rounded-full bg-brand py-1.5 pl-1.5 pr-2.5 sm:pr-4 text-xs sm:text-sm font-semibold text-brand-foreground outline-none transition-all hover:bg-brand-hover hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-popup-open:bg-brand-hover cursor-pointer"
+                  className="flex min-h-10 max-w-[10.5rem] sm:max-w-[16rem] items-center gap-1.5 sm:gap-2 rounded-full bg-brand py-1.5 pl-1.5 pr-2 min-[400px]:pr-2.5 sm:pr-4 text-xs sm:text-sm font-semibold text-brand-foreground outline-none transition-all hover:bg-brand-hover hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-popup-open:bg-brand-hover cursor-pointer"
                 >
                   <span
                     aria-hidden="true"
@@ -145,7 +145,7 @@ export function PublicLayout() {
                   >
                     {accountName.charAt(0).toUpperCase()}
                   </span>
-                  <span className="truncate">{accountName}</span>
+                  <span className="hidden min-[400px]:inline truncate">{accountName}</span>
                   <ChevronDown size={14} aria-hidden="true" className="shrink-0 opacity-80" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -230,13 +230,13 @@ export function PublicLayout() {
                 );
               })}
 
-              {/* Placed below nav links so LanguageToggle's upward popup stays inside the viewport */}
+              {/* Preferences row in mobile nav; LanguageToggle opens downward and right-aligned */}
               <div className="mt-1 flex items-center justify-between border-t border-border-subtle px-3 pt-2.5 sm:hidden">
                 <span className="text-xs text-muted-foreground font-mono uppercase">
                   {t("preferences")}
                 </span>
                 <div className="flex items-center gap-1">
-                  <LanguageToggle />
+                  <LanguageToggle placement="bottom" align="right" />
                 </div>
               </div>
             </div>

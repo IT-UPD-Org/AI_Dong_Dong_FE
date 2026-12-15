@@ -106,7 +106,13 @@ export function ThemeModeSelector() {
   );
 }
 
-export function LanguageToggle() {
+export function LanguageToggle({
+  placement = "bottom",
+  align = "right",
+}: {
+  placement?: "bottom" | "top";
+  align?: "left" | "right";
+} = {}) {
   const { language, setLanguage } = useLanguage();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -118,11 +124,22 @@ export function LanguageToggle() {
         setOpen(false);
       }
     }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(false);
+      }
+    }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [open]);
 
   const current = LANGUAGES.find((l) => l.value === language) ?? LANGUAGES[0];
+  const placementClass = placement === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5";
+  const alignClass = align === "left" ? "left-0" : "right-0";
 
   return (
     <div ref={containerRef} className="relative">
@@ -145,7 +162,9 @@ export function LanguageToggle() {
       </button>
 
       {open && (
-        <div className="absolute bottom-full left-0 mb-1 z-50 min-w-[160px] rounded-xl border border-border bg-elevated shadow-lg py-1">
+        <div
+          className={`absolute ${placementClass} ${alignClass} z-50 min-w-[164px] rounded-xl border border-border bg-elevated shadow-lg py-1`}
+        >
           {LANGUAGES.map(({ flag, label, value, locked }) => {
             const isSelected = language === value;
             return (

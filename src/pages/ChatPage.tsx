@@ -373,11 +373,17 @@ export function ChatPage() {
         seen.add(fid);
         const doc = docsMap[fid];
         if (doc) {
+          const url = doc.file_url || buildApiUrl(`/api/files/${doc.document_id}`);
+          const ext =
+            getFileExtension(doc.filename) ||
+            getFileExtension(doc.file_url || "") ||
+            getFileExtension(doc.title) ||
+            (doc.file_type === "image" ? "png" : "");
           files.push({
             id: doc.document_id,
             name: doc.filename || doc.title,
-            url: doc.file_url || buildApiUrl(`/api/files/${doc.document_id}`),
-            extension: getFileExtension(doc.filename),
+            url,
+            extension: ext,
             size: doc.size_bytes,
             source: "attachment",
           });
@@ -386,7 +392,7 @@ export function ChatPage() {
             id: fid,
             name: `Tài liệu đính kèm`,
             url: buildApiUrl(`/api/files/${fid}`),
-            extension: "pdf",
+            extension: "",
             source: "attachment",
           });
         }
@@ -403,7 +409,7 @@ export function ChatPage() {
             id: src.document_id,
             name: src.title || "Tài liệu nguồn",
             url,
-            extension: getFileExtension(src.title || url) || "pdf",
+            extension: getFileExtension(src.title || "") || getFileExtension(url),
             source: "source",
           });
         }
@@ -1044,7 +1050,7 @@ export function ChatPage() {
                           {language === "vi" ? `Chào ${displayName}` : `Hello, ${displayName}`}
                         </p>
                       )}
-                      <h2 className="font-display text-[40px] sm:text-[52px] font-normal leading-[1.1] text-foreground">
+                      <h2 className="font-display text-[30px] sm:text-[44px] md:text-[52px] font-normal leading-[1.1] text-foreground">
                         {t("askAnythingTitle")}
                       </h2>
                       <p className="mt-2 text-xs sm:text-sm text-muted-foreground max-w-md leading-relaxed">
@@ -1165,7 +1171,7 @@ export function ChatPage() {
       {/* Shared Right Workspace Slot — strictly one active panel at a time (File Preview OR Chat Context) */}
       {isFileRightPanelOpen && previewFile && (
         <div
-          className={`fixed inset-0 z-50 flex h-[100dvh] w-full flex-col bg-surface lg:static lg:z-auto lg:h-full lg:min-w-0 transition-all duration-200 ${
+          className={`fixed inset-0 z-50 flex h-[100dvh] w-full flex-col bg-surface lg:static lg:z-auto lg:h-full lg:min-w-0 lg:border-l lg:border-border transition-all duration-200 ${
             isPreviewExpanded ? "lg:w-[65%]" : "lg:flex-1"
           }`}
         >

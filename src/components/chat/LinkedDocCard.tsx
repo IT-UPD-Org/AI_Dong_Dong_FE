@@ -4,7 +4,7 @@ import { ApiError, buildApiUrl } from "../../api/client";
 import { documentApi } from "../../api/document.api";
 import { libraryApi } from "../../api/library.api";
 import { useLanguage } from "../../contexts/LanguageContext";
-import { PreviewFile, getFileExtension } from "../../lib/filePreviewUtils";
+import { PreviewFile, extensionFromMimeType, getFileExtension } from "../../lib/filePreviewUtils";
 import type { LinkKind } from "../../lib/linkTags";
 import { safeHttpUrl } from "../../lib/safeUrl";
 import { FileCard } from "./FileCard";
@@ -22,7 +22,11 @@ async function fetchLinked(kind: LinkKind, id: string): Promise<Loaded> {
   try {
     if (kind === "file") {
       const doc = await documentApi.getDocument(id);
-      const ext = getFileExtension(doc.filename);
+      const ext =
+        getFileExtension(doc.filename) ||
+        getFileExtension(doc.file_url || "") ||
+        getFileExtension(doc.title) ||
+        (doc.file_type === "image" ? "png" : "");
       return {
         status: "ready",
         file: {
@@ -38,7 +42,10 @@ async function fetchLinked(kind: LinkKind, id: string): Promise<Loaded> {
     const doc = await libraryApi.getDocument(id);
     const url = safeHttpUrl(doc.file_url);
     if (!url) return { status: "unavailable" };
-    const ext = getFileExtension(doc.filename);
+    const ext =
+      getFileExtension(doc.filename) ||
+      getFileExtension(url) ||
+      extensionFromMimeType(doc.content_type);
     return {
       status: "ready",
       file: { id: doc.id, name: displayName(doc.title, doc.filename, ext), url, extension: ext, size: doc.size, source: "link" },

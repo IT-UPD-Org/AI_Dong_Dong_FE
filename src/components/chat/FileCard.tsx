@@ -3,6 +3,9 @@ import {
   FileText,
   FileSpreadsheet,
   File as FileGeneric,
+  Image as ImageIcon,
+  FileCode2,
+  Film,
   Eye,
   Download,
   Loader2,
@@ -13,7 +16,7 @@ import {
   type FileCategory,
   type PreviewFile,
   getFileCategory,
-  getFileExtension,
+  resolvePreviewExtension,
   formatBytes,
   downloadFileWithAuth,
 } from "../../lib/filePreviewUtils";
@@ -62,7 +65,7 @@ const CATEGORY_STYLES: Record<FileCategory, CategoryStyle> = {
     iconBg: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
     border: "hover:border-purple-500/40",
     iconClass: "text-purple-600 dark:text-purple-400",
-    Icon: FileGeneric,
+    Icon: ImageIcon,
   },
   archive: {
     badgeBg: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
@@ -76,7 +79,14 @@ const CATEGORY_STYLES: Record<FileCategory, CategoryStyle> = {
     iconBg: "bg-muted text-foreground",
     border: "hover:border-border",
     iconClass: "text-foreground",
-    Icon: FileGeneric,
+    Icon: FileCode2,
+  },
+  media: {
+    badgeBg: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
+    iconBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    border: "hover:border-amber-500/40",
+    iconClass: "text-amber-600 dark:text-amber-400",
+    Icon: Film,
   },
   other: {
     badgeBg: "bg-muted text-muted-foreground border-border",
@@ -112,7 +122,7 @@ export function FileCard({
     };
   }, []);
 
-  const ext = (file.extension || getFileExtension(file.name || file.url)).toLowerCase();
+  const ext = resolvePreviewExtension(file);
   const scheme = CATEGORY_STYLES[getFileCategory(ext)] ?? CATEGORY_STYLES.other;
   const Icon = scheme.Icon;
   const sizeString = formatBytes(file.size);

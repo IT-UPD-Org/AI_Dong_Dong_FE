@@ -13,6 +13,7 @@ import { ModifiedPromptInput } from "../components/chat/ModifiedPromptInput";
 import { SafeMarkdown } from "../components/chat/SafeMarkdown";
 import {
   getFileExtension,
+  resolvePreviewExtension,
   isSupportedPreviewExtension,
   canPreviewDirectly,
   getFileCategory,
@@ -20,6 +21,7 @@ import {
   parseCsv,
   PreviewFile,
 } from "../lib/filePreviewUtils";
+import { LanguageToggle } from "../components/theme/ThemeToggle";
 
 afterEach(() => {
   cleanup();
@@ -36,6 +38,23 @@ describe("filePreviewUtils", () => {
     expect(getFileExtension("https://example.com/files/test.docx?token=123#sec")).toBe("docx");
     expect(getFileExtension("archive.xlsx")).toBe("xlsx");
     expect(getFileExtension("noextension")).toBe("");
+    // Domain dots or dotted titles must not be mistaken for extensions
+    expect(getFileExtension("https://api.upd.edu.vn/api/files/12345")).toBe("");
+    expect(getFileExtension("1. Quy chế đào tạo")).toBe("");
+    expect(
+      resolvePreviewExtension({
+        name: "Báo cáo học tập",
+        url: "https://storage.example.com/report.pdf?sig=abc",
+        extension: "",
+      }),
+    ).toBe("pdf");
+    expect(
+      resolvePreviewExtension({
+        name: "report.pdf",
+        url: "https://storage.example.com/123",
+        extension: ".PDF ",
+      }),
+    ).toBe("pdf");
   });
 
   it("checks supported preview extensions", () => {
@@ -200,6 +219,71 @@ describe("FilePreviewPanel", () => {
     render(<FilePreviewPanel file={sampleDoc} onClose={closeMock} />);
     fireEvent.keyDown(window, { key: "Escape" });
     expect(closeMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("auto-detects PDF from magic bytes even when extension is missing and Content-Type is octet-stream", async () => {
+    const pdfBytes = new TextEncoder().encode("%PDF-1.7\n%sample").buffer;
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(pdfBytes, {
+        status: 200,
+        headers: { "Content-Type": "application/octet-stream" },
+      }),
+    );
+    const createObjectURLSpy = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:mock-pdf");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+
+    render(
+      <FilePreviewPanel
+        file={{
+          id: "pdf-no-ext",
+          name: "1. Quy chế đào tạo",
+          url: "https://api.upd.edu.vn/api/files/999",
+          extension: "",
+        }}
+        onClose={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      const iframe = document.querySelector('iframe[title="1. Quy chế đào tạo"]');
+      expect(iframe).toBeInTheDocument();
+      expect(iframe).toHaveAttribute("src", "blob:mock-pdf");
+    });
+    expect(createObjectURLSpy).toHaveBeenCalled();
+  });
+
+  it("renders markdown and image previews directly without unsupported-format error", async () => {
+    const mdText = "# Hướng dẫn sinh viên\n\nNội dung tài liệu.";
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(new TextEncoder().encode(mdText), {
+        status: 200,
+        headers: { "Content-Type": "text/markdown" },
+      }),
+    );
+
+    render(
+      <FilePreviewPanel
+        file={{
+          id: "md-1",
+          name: "guide.md",
+          url: "https://example.com/guide.md",
+          extension: "md",
+        }}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(await screen.findByText("Hướng dẫn sinh viên")).toBeInTheDocument();
+    expect(screen.queryByText("Không thể xem trước file")).not.toBeInTheDocument();
+  });
+
+  it("opens LanguageToggle dropdown downward by default so it stays inside the viewport", () => {
+    render(<LanguageToggle />);
+    fireEvent.click(screen.getByRole("button", { name: "Đổi ngôn ngữ" }));
+    const englishBtn = screen.getByRole("button", { name: /English/ });
+    const dropdown = englishBtn.parentElement;
+    expect(dropdown?.className).toContain("top-full");
+    expect(dropdown?.className).not.toContain("bottom-full");
   });
 });
 
