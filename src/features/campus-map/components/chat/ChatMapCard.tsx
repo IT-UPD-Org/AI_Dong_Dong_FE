@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   ArrowLeft,
   Box,
@@ -35,16 +43,19 @@ import {
   type CanonicalSelectionState,
   type RendererMode,
 } from '../../keangnam-ui';
-import {
-  detectWebGLSupport,
-  Keangnam25DRenderer,
-  type Keangnam25DRendererHandle,
-} from '../../renderers/map-2-5d';
+import { detectWebGLSupport } from '../../renderers/map-2-5d/webglDetect';
+import type { Keangnam25DRendererHandle } from '../../renderers/map-2-5d/types';
 import {
   Keangnam2DRenderer,
   type Keangnam2DRendererHandle,
   type ViewportState,
 } from '../../renderers/map-2d';
+
+const LazyKeangnam25DRenderer = lazy(() =>
+  import('../../renderers/map-2-5d/Keangnam25DRenderer').then((m) => ({
+    default: m.Keangnam25DRenderer,
+  })),
+);
 import type { MapView } from '../../types/campus';
 import type { ChatMapBlock } from '../../types/chatMap';
 import { campus, getBuilding, getRoomRef } from '../../data';
@@ -141,16 +152,31 @@ function KeangnamChatMapCard({
   const defaultIngressId =
     dataset.floor.defaultIngressPoiIds[0] ?? 'keangnam-f04-poi-elevator-c';
 
+  const resolvedRouteOriginId = useMemo(() => {
+    const rawOrigin = data.origin_id?.trim();
+    if (!rawOrigin) return defaultIngressId;
+    const resolvedOrigin = resolveKeangnamSelectionState(dataset, rawOrigin, {
+      eventOverlayActive,
+      activeEventOverlayId: null,
+    });
+    return resolvedOrigin.selectedEntityId ?? rawOrigin;
+  }, [data.origin_id, dataset, defaultIngressId, eventOverlayActive]);
+
   const routeComputation = useMemo(() => {
     if (!selection.selectedEntityId) return null;
-    if (selection.selectedEntityId === defaultIngressId) return null;
+    if (selection.selectedEntityId === resolvedRouteOriginId) return null;
     return findOptimalRoute(
       dataset,
-      defaultIngressId,
+      resolvedRouteOriginId,
       selection.selectedEntityId,
       { eventOverlayActive },
     );
-  }, [dataset, defaultIngressId, eventOverlayActive, selection.selectedEntityId]);
+  }, [
+    dataset,
+    eventOverlayActive,
+    resolvedRouteOriginId,
+    selection.selectedEntityId,
+  ]);
 
   const availableRoute = routeComputation?.ok ? routeComputation.route : null;
   const activeRoute = showRoute ? availableRoute : null;
@@ -280,7 +306,7 @@ function KeangnamChatMapCard({
     floor: dataset.floor.id,
     ...(selection.selectedEntityId ? { room: selection.selectedEntityId } : {}),
     ...(activeRoute && selection.selectedEntityId
-      ? { from: defaultIngressId, to: selection.selectedEntityId }
+      ? { from: resolvedRouteOriginId, to: selection.selectedEntityId }
       : {}),
     ...(activeMode === '2.5d' ? { mode: '2.5d' } : {}),
     ...(eventOverlayActive && dataset.eventOverlays[0]
@@ -293,6 +319,11 @@ function KeangnamChatMapCard({
       ? `${selectedDetail.code} · ${selectedDetail.titleVi}`
       : selectedDetail.titleVi
     : null;
+
+  const isDarkTheme = themeMode === 'dark';
+  const kgnFloatSurfaceClass = isDarkTheme
+    ? 'border border-slate-700/85 bg-slate-900/92 text-slate-100 shadow-md backdrop-blur-xs'
+    : 'border border-slate-200/85 bg-white/92 text-slate-800 shadow-sm backdrop-blur-xs';
 
   return (
     <>
@@ -380,29 +411,37 @@ function KeangnamChatMapCard({
 
         <div className="campus-map-stage relative h-[280px] w-full overflow-hidden sm:h-[330px] md:h-[390px] lg:h-[430px]">
           {activeMode === '2.5d' && webglAvailable ? (
-            <Keangnam25DRenderer
-              ref={renderer25dRef}
-              dataset={dataset}
-              themeMode={themeMode}
-              selectedRoomId={selection.selectedRoomId}
-              selectedPoiId={selection.selectedPoiId}
-              highlightedRoomIds={selection.highlightedRoomIds}
-              activeRoute={activeRoute}
-              eventOverlayActive={eventOverlayActive}
-              initialViewport={sharedViewport}
-              onViewportChange={(st) => {
-                latestViewportRef.current = {
-                  center: st.center,
-                  zoom: st.zoom,
-                };
-              }}
-              onSelectRoom={handleSelectRoom}
-              onSelectPoi={handleSelectPoi}
-              onWebGLUnavailable={() => {
-                setRuntimeWebglLost(true);
-                setRequestedMode('2d');
-              }}
-            />
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center bg-slate-50 text-xs font-medium text-slate-500 dark:bg-slate-950 dark:text-slate-400">
+                  Đang khởi tạo phối cảnh 2.5D…
+                </div>
+              }
+            >
+              <LazyKeangnam25DRenderer
+                ref={renderer25dRef}
+                dataset={dataset}
+                themeMode={themeMode}
+                selectedRoomId={selection.selectedRoomId}
+                selectedPoiId={selection.selectedPoiId}
+                highlightedRoomIds={selection.highlightedRoomIds}
+                activeRoute={activeRoute}
+                eventOverlayActive={eventOverlayActive}
+                initialViewport={sharedViewport}
+                onViewportChange={(st) => {
+                  latestViewportRef.current = {
+                    center: st.center,
+                    zoom: st.zoom,
+                  };
+                }}
+                onSelectRoom={handleSelectRoom}
+                onSelectPoi={handleSelectPoi}
+                onWebGLUnavailable={() => {
+                  setRuntimeWebglLost(true);
+                  setRequestedMode('2d');
+                }}
+              />
+            </Suspense>
           ) : (
             <Keangnam2DRenderer
               ref={renderer2dRef}
@@ -425,24 +464,52 @@ function KeangnamChatMapCard({
             />
           )}
 
-          {/* Floor scope badge (top-left) */}
-          <div className="map-float pointer-events-none absolute top-2 left-2 z-10 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-700">
+          {/* Floor scope badge (top-left, Light/Dark adaptive) */}
+          <div
+            data-testid="chat-map-keangnam-floor-pill"
+            data-theme={themeMode}
+            className={`${kgnFloatSurfaceClass} pointer-events-none absolute top-2 left-2 z-10 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold`}
+          >
             <span>Tầng 4 (Level 04)</span>
-            <span className="text-slate-300">·</span>
-            <span className="font-normal text-slate-500">Landmark 72</span>
+            <span className={isDarkTheme ? 'text-slate-600' : 'text-slate-300'}>
+              ·
+            </span>
+            <span
+              className={`font-normal ${
+                isDarkTheme ? 'text-slate-400' : 'text-slate-500'
+              }`}
+            >
+              Landmark 72
+            </span>
           </div>
 
           {/* Selected Room / Group / POI Compact Pill */}
           {selectedDetail && selectedPillTitle && (
-            <div className="map-float pointer-events-auto absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-3.5rem)] items-center gap-1.5 rounded-full py-1 pr-1.5 pl-2.5 text-[11px]">
+            <div
+              data-testid="chat-map-keangnam-selection-pill"
+              data-theme={themeMode}
+              className={`${kgnFloatSurfaceClass} pointer-events-auto absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-3.5rem)] items-center gap-1.5 rounded-full py-1 pr-1.5 pl-2.5 text-[11px]`}
+            >
               <span
-                className="truncate font-semibold text-slate-900"
+                className={`truncate font-semibold ${
+                  isDarkTheme ? 'text-slate-100' : 'text-slate-900'
+                }`}
                 title={selectedPillTitle}
               >
                 {selectedPillTitle}
               </span>
-              <span className="hidden shrink-0 text-slate-300 sm:inline">·</span>
-              <span className="hidden shrink-0 text-slate-500 sm:inline">
+              <span
+                className={`hidden shrink-0 sm:inline ${
+                  isDarkTheme ? 'text-slate-600' : 'text-slate-300'
+                }`}
+              >
+                ·
+              </span>
+              <span
+                className={`hidden shrink-0 sm:inline ${
+                  isDarkTheme ? 'text-slate-400' : 'text-slate-500'
+                }`}
+              >
                 {selectedDetail.zoneLabel}
               </span>
               {availableRoute && (
@@ -452,7 +519,9 @@ function KeangnamChatMapCard({
                   className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold transition cursor-pointer ${
                     showRoute
                       ? 'bg-[#04714a] text-white'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      : isDarkTheme
+                        ? 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                   title={showRoute ? 'Ẩn đường đi' : 'Hiện đường đi'}
                 >
@@ -463,7 +532,11 @@ function KeangnamChatMapCard({
               <button
                 type="button"
                 onClick={() => handleSelectRoom(null)}
-                className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full cursor-pointer ${
+                  isDarkTheme
+                    ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'
+                    : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'
+                }`}
                 aria-label="Bỏ chọn phòng"
               >
                 <X className="h-2.5 w-2.5" />
@@ -471,15 +544,23 @@ function KeangnamChatMapCard({
             </div>
           )}
 
-          {/* Floating minimal controls (bottom-right) */}
-          <div className="map-float pointer-events-auto absolute right-2 bottom-2 z-10 flex flex-col gap-0.5 rounded-full p-0.5">
+          {/* Floating minimal controls (bottom-right, Light/Dark adaptive) */}
+          <div
+            data-testid="chat-map-keangnam-controls-pill"
+            data-theme={themeMode}
+            className={`${kgnFloatSurfaceClass} pointer-events-auto absolute right-2 bottom-2 z-10 flex flex-col gap-0.5 rounded-full p-0.5`}
+          >
             <button
               type="button"
               onClick={() => {
                 if (activeMode === '2d') renderer2dRef.current?.zoomIn();
                 else renderer25dRef.current?.zoomIn();
               }}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+              className={`flex h-7 w-7 items-center justify-center rounded-full transition cursor-pointer ${
+                isDarkTheme
+                  ? 'text-slate-200 hover:bg-slate-800'
+                  : 'text-slate-700 hover:bg-slate-100'
+              }`}
               title="Phóng to"
               aria-label="Phóng to"
             >
@@ -491,7 +572,11 @@ function KeangnamChatMapCard({
                 if (activeMode === '2d') renderer2dRef.current?.zoomOut();
                 else renderer25dRef.current?.zoomOut();
               }}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+              className={`flex h-7 w-7 items-center justify-center rounded-full transition cursor-pointer ${
+                isDarkTheme
+                  ? 'text-slate-200 hover:bg-slate-800'
+                  : 'text-slate-700 hover:bg-slate-100'
+              }`}
               title="Thu nhỏ"
               aria-label="Thu nhỏ"
             >
@@ -503,7 +588,11 @@ function KeangnamChatMapCard({
                 if (activeMode === '2d') renderer2dRef.current?.resetView();
                 else renderer25dRef.current?.resetView();
               }}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+              className={`flex h-7 w-7 items-center justify-center rounded-full transition cursor-pointer ${
+                isDarkTheme
+                  ? 'text-slate-200 hover:bg-slate-800'
+                  : 'text-slate-700 hover:bg-slate-100'
+              }`}
               title="Đặt lại khung nhìn"
               aria-label="Đặt lại khung nhìn"
             >
@@ -521,9 +610,9 @@ function KeangnamChatMapCard({
                 <button
                   type="button"
                   onClick={() => setMobileInteractive(true)}
-                  className="map-float inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-800 active:scale-95 cursor-pointer"
+                  className={`${kgnFloatSurfaceClass} inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold active:scale-95 cursor-pointer`}
                 >
-                  <Hand className="h-3.5 w-3.5 text-[#04714a]" />
+                  <Hand className="h-3.5 w-3.5 text-[#04714a] dark:text-emerald-400" />
                   <span>Chạm để tương tác</span>
                 </button>
                 <button
@@ -559,7 +648,7 @@ function KeangnamChatMapCard({
           selectedRoomId: selection.selectedEntityId,
           projection: activeMode === '2d' ? 'top' : 'iso',
           showRoute,
-          keangnamOriginId: activeRoute ? defaultIngressId : null,
+          keangnamOriginId: activeRoute ? resolvedRouteOriginId : null,
           keangnamDestinationId: activeRoute
             ? selection.selectedEntityId
             : null,

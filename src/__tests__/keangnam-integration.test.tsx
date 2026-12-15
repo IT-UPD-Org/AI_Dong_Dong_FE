@@ -332,6 +332,42 @@ describe('Wave 3 System Integration — Search, A05 Group, POIs, AsiaCALL 2026 O
     expect(screen.queryByLabelText('Chi tiết phòng')).not.toBeInTheDocument();
   });
 
+  it('toggles AsiaCALL 2026 event overlay with URL sync inside Router without any React setstate-in-render console error (Major-C3)', () => {
+    const consoleErrorSpy = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+
+    renderMapRoute('/map?campus=keangnam');
+
+    const eventBtn = screen.getByRole('button', {
+      name: 'Sự kiện: AsiaCALL 2026',
+    });
+    fireEvent.click(eventBtn);
+    expect(eventBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('router-location-probe')).toHaveTextContent(
+      'event=asiacall-2026',
+    );
+
+    // Select Check-in and toggle AsiaCALL 2026 OFF -> URL updates cleanly with zero setstate-in-render warnings
+    const searchInput = screen.getByRole('combobox');
+    fireEvent.focus(searchInput);
+    fireEvent.change(searchInput, { target: { value: 'Check-in' } });
+    fireEvent.keyDown(searchInput, { key: 'Enter' });
+
+    fireEvent.click(eventBtn);
+    expect(eventBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByTestId('router-location-probe')).not.toHaveTextContent(
+      'event=asiacall-2026',
+    );
+
+    const setStateInRenderErrors = consoleErrorSpy.mock.calls.filter((args) =>
+      String(args[0] ?? '').includes(
+        'Cannot update a component',
+      ),
+    );
+    expect(setStateInRenderErrors).toHaveLength(0);
+  });
+
   it('synchronizes live with UAI Light (Moonlit Cream) and Dark (Black Jade) theme toggles', async () => {
     const { container } = render(
       <KeangnamCampusExperience embedded syncUrlParams={false} />,
@@ -349,7 +385,7 @@ describe('Wave 3 System Integration — Search, A05 Group, POIs, AsiaCALL 2026 O
 });
 
 describe('Wave 3 System Integration — 2D <-> 2.5D State Preservation, WebGL Fallback & RoutePanel Safety', () => {
-  it('preserves selected room, search query, active route, and event overlay across 2D <-> 2.5D mode switches', () => {
+  it('preserves selected room, search query, active route, and event overlay across lazy-loaded 2D <-> 2.5D mode switches (Major-C5)', async () => {
     mockWebGLController.enabled = true;
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
       ((contextId: string) => {
@@ -388,9 +424,11 @@ describe('Wave 3 System Integration — 2D <-> 2.5D State Preservation, WebGL Fa
     fireEvent.change(destSelect, { target: { value: 'keangnam-f04-e01' } });
     expect(screen.getByText(/chặng dẫn đường/i)).toBeInTheDocument();
 
-    // Switch 2D -> 2.5D
+    // Switch 2D -> lazy-loaded 2.5D
     fireEvent.click(screen.getByRole('button', { name: '2.5D' }));
-    expect(screen.getByTestId('keangnam-25d-renderer')).toBeInTheDocument();
+    expect(
+      await screen.findByTestId('keangnam-25d-renderer'),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Xoay góc nhìn sang trái' }),
     ).toBeInTheDocument();
@@ -572,6 +610,41 @@ describe('Wave 3 System Integration — ChatMapCard, Modal, mockChatMapPreview &
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(window.location.search).toBe(initialSearch);
+  });
+
+  it('honors explicit origin_id (4MF -> A06) and adapts KeangnamChatMapCard floating pills to Dark Mode (Minor-C7 & Minor-C8)', async () => {
+    const routeBlock = inferMockChatMapBlock(
+      'Chỉ đường từ lối vào 4MF đến phòng A06',
+    );
+    expect(routeBlock).toMatchObject({
+      type: 'campus_map',
+      campus_id: 'KEANGNAM',
+      room_id: 'keangnam-f04-a06',
+      origin_id: 'keangnam-f04-poi-parking-4mf',
+      show_route: true,
+    });
+
+    render(<ChatMapCard data={routeBlock!} />);
+
+    const fullLink = screen.getByRole('link', {
+      name: 'Mở trang bản đồ đầy đủ',
+    });
+    expect(fullLink.getAttribute('href')).toContain(
+      'from=keangnam-f04-poi-parking-4mf',
+    );
+    expect(fullLink.getAttribute('href')).toContain('to=keangnam-f04-a06');
+
+    const floorPill = screen.getByTestId('chat-map-keangnam-floor-pill');
+    const selectionPill = screen.getByTestId('chat-map-keangnam-selection-pill');
+    expect(floorPill).toHaveAttribute('data-theme', 'light');
+
+    await act(async () => {
+      document.documentElement.classList.add('dark');
+    });
+
+    expect(floorPill).toHaveAttribute('data-theme', 'dark');
+    expect(selectionPill).toHaveAttribute('data-theme', 'dark');
+    expect(floorPill.className).toContain('bg-slate-900');
   });
 
   it('resolves explicit Keangnam wayfinding queries locally without backend round-trip and links WayfindingStepsCard to /map?campus=keangnam', async () => {

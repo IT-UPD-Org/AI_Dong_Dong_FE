@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useInRouterContext, useSearchParams } from 'react-router-dom';
 import { KEANGNAM_FLOOR_04_DATASET } from '../campuses/keangnam';
 import {
@@ -7,10 +15,10 @@ import {
   type CampusId,
 } from '../config/campusCapabilities';
 import {
+  computeBoundingBox,
   buildQuickFilterOptions,
   buildSearchEmptyStateHint,
   buildSearchResultGroups,
-  computeBoundingBox,
   executeSpatialSearch,
   findOptimalRoute,
   listRoutableEndpoints,
@@ -18,6 +26,7 @@ import {
   resolveNavigationEndpoint,
   toRoomDetailViewModel,
   toRouteViewModel,
+  type BoundingBox2D,
   type IndoorRouteComputation,
   type SpatialFloorDataset,
 } from '../core';
@@ -26,16 +35,19 @@ import {
   parseKeangnamMapDeepLink,
   type MapDeepLinkState,
 } from '../integrations/uai';
-import {
-  detectWebGLSupport,
-  Keangnam25DRenderer,
-  type Keangnam25DRendererHandle,
-} from '../renderers/map-2-5d';
+import { detectWebGLSupport } from '../renderers/map-2-5d/webglDetect';
+import type { Keangnam25DRendererHandle } from '../renderers/map-2-5d/types';
 import {
   Keangnam2DRenderer,
   type Keangnam2DRendererHandle,
   type ViewportState,
 } from '../renderers/map-2d';
+
+const LazyKeangnam25DRenderer = lazy(() =>
+  import('../renderers/map-2-5d/Keangnam25DRenderer').then((m) => ({
+    default: m.Keangnam25DRenderer,
+  })),
+);
 import { KeangnamMapShell } from './KeangnamMapShell';
 import type {
   CampusOption,
@@ -331,6 +343,31 @@ function KeangnamCampusExperienceCore({
       ),
   );
 
+  const padBoundsForOpenPanels = useCallback(
+    (
+      bbox: BoundingBox2D,
+      opts?: { hasLeftPanel?: boolean; hasRightPanel?: boolean },
+    ): BoundingBox2D => {
+      const isDesktop =
+        typeof window !== 'undefined' && window.innerWidth >= 768;
+      if (!isDesktop) return bbox;
+      const leftOpen = opts?.hasLeftPanel ?? routePanelOpen;
+      const rightOpen =
+        opts?.hasRightPanel ?? Boolean(selection.selectedEntityId);
+      if (!leftOpen && !rightOpen) return bbox;
+
+      const spanX = Math.max(900, bbox.maxX - bbox.minX);
+      const spanY = Math.max(700, bbox.maxY - bbox.minY);
+      return {
+        minX: leftOpen ? bbox.minX - spanX * 0.28 : bbox.minX,
+        maxX: rightOpen ? bbox.maxX + spanX * 0.24 : bbox.maxX,
+        minY: bbox.minY - spanY * 0.14,
+        maxY: bbox.maxY + spanY * 0.12,
+      };
+    },
+    [routePanelOpen, selection.selectedEntityId],
+  );
+
   // Focus active camera helper (works identically across 2D and 2.5D)
   const focusCameraOnSelection = useCallback(
     (targetSelection: CanonicalSelectionState) => {
@@ -340,7 +377,9 @@ function KeangnamCampusExperienceCore({
           .filter((r): r is NonNullable<typeof r> => Boolean(r))
           .flatMap((r) => r.polygon);
         if (polygons.length > 0) {
-          const bbox = computeBoundingBox(polygons);
+          const bbox = padBoundsForOpenPanels(computeBoundingBox(polygons), {
+            hasRightPanel: true,
+          });
           if (activeRendererMode === '2d') {
             renderer2dRef.current?.focusBounds(bbox);
           } else {
@@ -367,7 +406,7 @@ function KeangnamCampusExperienceCore({
         }
       }
     },
-    [activeRendererMode, dataset.rooms],
+    [activeRendererMode, dataset.rooms, padBoundsForOpenPanels],
   );
 
   // Sync URL helper when mounted as standalone /map?campus=keangnam
@@ -683,16 +722,19 @@ function KeangnamCampusExperienceCore({
     [dataset, routeComputation, routeDestinationId, routeEndpoints, routeOriginId],
   );
 
-  // Frame active route bounds when a valid route is computed
+  // Frame active route bounds when a valid route is computed (accounting for open side panels on desktop)
   useEffect(() => {
     if (!activeRouteResult || activeRouteResult.points.length < 2) return;
-    const bbox = computeBoundingBox(activeRouteResult.points);
+    const bbox = padBoundsForOpenPanels(
+      computeBoundingBox(activeRouteResult.points),
+      { hasLeftPanel: routePanelOpen },
+    );
     if (activeRendererMode === '2d') {
       renderer2dRef.current?.focusBounds(bbox);
     } else {
       renderer25dRef.current?.focusBounds(bbox);
     }
-  }, [activeRendererMode, activeRouteResult]);
+  }, [activeRendererMode, activeRouteResult, padBoundsForOpenPanels, routePanelOpen]);
 
   const handleRouteOriginChange = useCallback(
     (nextOriginId: string) => {
@@ -732,26 +774,26 @@ function KeangnamCampusExperienceCore({
     syncUrl({ originId: '', destId: '' });
   }, [syncUrl]);
 
-  // Toggle AsiaCALL 2026 Event Overlay (Gate G2 Minor-1)
+  // Toggle AsiaCALL 2026 Event Overlay (Gate G2 Minor-1 & Cycle 1 Major-C3: never invoke syncUrl inside setState updater!)
   const handleToggleEventOverlay = useCallback(() => {
-    setEventOverlayActive((prev) => {
-      const next = !prev;
-      if (!next && selection.selectedEntityId) {
-        const poi = dataset.pois.find((p) => p.id === selection.selectedEntityId);
-        if (poi && !poi.isPermanent) {
-          setSelection(EMPTY_SELECTION);
-          syncUrl({
-            selectedEntityId: null,
-            selectedIsPoiOnly: false,
-            eventActive: false,
-          });
-          return next;
-        }
+    const next = !eventOverlayActive;
+    setEventOverlayActive(next);
+
+    if (!next && selection.selectedEntityId) {
+      const poi = dataset.pois.find((p) => p.id === selection.selectedEntityId);
+      if (poi && !poi.isPermanent) {
+        setSelection(EMPTY_SELECTION);
+        syncUrl({
+          selectedEntityId: null,
+          selectedIsPoiOnly: false,
+          eventActive: false,
+        });
+        return;
       }
-      syncUrl({ eventActive: next });
-      return next;
-    });
-  }, [dataset.pois, selection.selectedEntityId, syncUrl]);
+    }
+
+    syncUrl({ eventActive: next });
+  }, [dataset.pois, eventOverlayActive, selection.selectedEntityId, syncUrl]);
 
   // 2D <-> 2.5D seamless camera snapshot & state preservation (Gate G2 Minor-3)
   const handleRendererModeChange = useCallback(
@@ -933,27 +975,38 @@ function KeangnamCampusExperienceCore({
       onRoutePanelOpenChange={setRoutePanelOpen}
     >
       {activeRendererMode === '2.5d' && webglAvailable ? (
-        <Keangnam25DRenderer
-          ref={renderer25dRef}
-          dataset={dataset}
-          themeMode={themeMode}
-          selectedRoomId={selection.selectedRoomId}
-          selectedPoiId={selection.selectedPoiId}
-          highlightedRoomIds={selection.highlightedRoomIds}
-          activeRoute={activeRouteResult}
-          eventOverlayActive={eventOverlayActive}
-          activeEventOverlayId={activeEventOverlayId}
-          initialViewport={sharedViewport}
-          onViewportChange={(state) => {
-            latestViewportRef.current = {
-              center: state.center,
-              zoom: state.zoom,
-            };
-          }}
-          onSelectRoom={handleCanvasSelectRoom}
-          onSelectPoi={handleCanvasSelectPoi}
-          onWebGLUnavailable={handleWebGLUnavailable}
-        />
+        <Suspense
+          fallback={
+            <div
+              data-testid="keangnam-25d-loading"
+              className="flex h-full w-full items-center justify-center bg-[var(--kgn-bg)] text-xs font-medium text-[var(--kgn-muted)]"
+            >
+              Đang khởi tạo phối cảnh 2.5D…
+            </div>
+          }
+        >
+          <LazyKeangnam25DRenderer
+            ref={renderer25dRef}
+            dataset={dataset}
+            themeMode={themeMode}
+            selectedRoomId={selection.selectedRoomId}
+            selectedPoiId={selection.selectedPoiId}
+            highlightedRoomIds={selection.highlightedRoomIds}
+            activeRoute={activeRouteResult}
+            eventOverlayActive={eventOverlayActive}
+            activeEventOverlayId={activeEventOverlayId}
+            initialViewport={sharedViewport}
+            onViewportChange={(state) => {
+              latestViewportRef.current = {
+                center: state.center,
+                zoom: state.zoom,
+              };
+            }}
+            onSelectRoom={handleCanvasSelectRoom}
+            onSelectPoi={handleCanvasSelectPoi}
+            onWebGLUnavailable={handleWebGLUnavailable}
+          />
+        </Suspense>
       ) : (
         <Keangnam2DRenderer
           ref={renderer2dRef}

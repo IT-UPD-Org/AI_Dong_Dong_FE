@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -213,6 +213,62 @@ describe("WayfindingStepsCard", () => {
     expect(onSelect.mock.calls[0][0].id).toBe("A301");
   });
 
+  it("renders manual start-point selection prompt when error_code is START_SELECTION_REQUIRED (Major-C4)", () => {
+    const onSelect = vi.fn();
+    const startRequiredPayload: WayfindingRoutePayload = {
+      status: "ambiguous",
+      answer: "Phòng D04 nằm tại Khu D. Sơ đồ chưa hỗ trợ định vị GPS trực tiếp.",
+      start_assumed: false,
+      start: null,
+      destination: {
+        id: "keangnam-f04-d04",
+        code: "D04",
+        name: "Phòng D04",
+        area_id: "keangnam-landmark72",
+        area_name: "Khu D",
+        floor_level: 4,
+        floor_name: "Tầng 4 (Level 04)",
+      },
+      steps: [],
+      candidates: [
+        {
+          id: "keangnam-f04-poi-elevator-c",
+          code: null,
+          name: "Thang máy (Khu C)",
+          area_id: "keangnam-landmark72",
+          area_name: "Khu C",
+          floor_level: 4,
+          floor_name: "Tầng 4 (Level 04)",
+        },
+      ],
+      error_code: "START_SELECTION_REQUIRED",
+      error_message: "Sơ đồ chưa hỗ trợ định vị GPS trực tiếp.",
+    };
+
+    render(
+      <MemoryRouter>
+        <WayfindingStepsCard
+          onSelectCandidate={onSelect}
+          wayfinding={startRequiredPayload}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByText("Chọn điểm xuất phát để chỉ đường"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Cần làm rõ phòng bạn muốn tới"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Thang máy \(Khu C\)/i }),
+    );
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect.mock.calls[0][0].id).toBe("keangnam-f04-poi-elevator-c");
+    expect(onSelect.mock.calls[0][1]).toEqual(startRequiredPayload);
+  });
+
   it("renders structured error card for no_path and returns null for not_wayfinding", () => {
     const { rerender } = render(
       <MemoryRouter>
@@ -359,6 +415,114 @@ describe("ChatPage wayfinding integration", () => {
 
     expect(await screen.findByTestId("wayfinding-steps-card")).toBeInTheDocument();
     expect(mockWayfindingQuery).toHaveBeenCalledTimes(2);
+    expect(mockStreamChatMessage).not.toHaveBeenCalled();
+  });
+
+  it("retains destination D04 and resolves full route when clicking a Keangnam start-point candidate (Major-C4)", async () => {
+    const user = userEvent.setup();
+    mockWayfindingQuery
+      .mockResolvedValueOnce({
+        status: "ambiguous",
+        answer: "Phòng D04 nằm tại Khu D. Vui lòng chọn điểm xuất phát.",
+        start_assumed: false,
+        start: null,
+        destination: {
+          id: "keangnam-f04-d04",
+          code: "D04",
+          name: "Phòng D04",
+          area_id: "keangnam-landmark72",
+          area_name: "Khu D",
+          floor_level: 4,
+          floor_name: "Tầng 4 (Level 04)",
+        },
+        steps: [],
+        candidates: [
+          {
+            id: "keangnam-f04-poi-elevator-c",
+            code: null,
+            name: "Thang máy (Khu C)",
+            area_id: "keangnam-landmark72",
+            area_name: "Khu C",
+            floor_level: 4,
+            floor_name: "Tầng 4 (Level 04)",
+          },
+        ],
+        error_code: "START_SELECTION_REQUIRED",
+        error_message: "Không dùng GPS trực tiếp.",
+      })
+      .mockResolvedValueOnce({
+        status: "ok",
+        answer: "Lộ trình từ Thang máy (Khu C) đến Phòng D04 gồm 3 bước.",
+        start_assumed: false,
+        start: {
+          id: "keangnam-f04-poi-elevator-c",
+          code: null,
+          name: "Thang máy (Khu C)",
+          area_id: "zone-c",
+          area_name: "Khu C",
+          floor_level: 4,
+          floor_name: "Tầng 4 (Level 04)",
+        },
+        destination: {
+          id: "keangnam-f04-d04",
+          code: "D04",
+          name: "Phòng D04",
+          area_id: "zone-d",
+          area_name: "Khu D",
+          floor_level: 4,
+          floor_name: "Tầng 4 (Level 04)",
+        },
+        steps: [
+          {
+            step_index: 1,
+            kind: "start",
+            area_id: "zone-c",
+            area_name: "Khu C",
+            floor_level: 4,
+            floor_name: "Tầng 4 (Level 04)",
+            node_id: "keangnam-f04-poi-elevator-c",
+            label: "Thang máy (Khu C)",
+            instruction: "Xuất phát từ Thang máy (Khu C).",
+          },
+          {
+            step_index: 2,
+            kind: "arrive",
+            area_id: "zone-d",
+            area_name: "Khu D",
+            floor_level: 4,
+            floor_name: "Tầng 4 (Level 04)",
+            node_id: "keangnam-f04-d04",
+            label: "Phòng D04",
+            instruction: "Tới cửa Phòng D04.",
+          },
+        ],
+        candidates: [],
+        error_code: null,
+        error_message: null,
+      });
+
+    renderChat();
+
+    const textbox = screen.getByPlaceholderText(/Hãy hỏi bất cứ điều gì/i);
+    await user.type(textbox, "Chỉ đường đến phòng D04");
+    await user.click(screen.getByRole("button", { name: /Gửi/i }));
+
+    const ambiguousCard = await screen.findByTestId("wayfinding-ambiguous-card");
+    expect(ambiguousCard).toHaveTextContent("Chọn điểm xuất phát để chỉ đường");
+
+    const elevatorBtn = within(ambiguousCard).getByRole("button", {
+      name: /Thang máy \(Khu C\)/i,
+    });
+    await user.click(elevatorBtn);
+
+    expect(
+      await screen.findByTestId("wayfinding-steps-card"),
+    ).toBeInTheDocument();
+    expect(mockWayfindingQuery).toHaveBeenCalledTimes(2);
+    expect(mockWayfindingQuery.mock.calls[1][0]).toMatchObject({
+      content:
+        "Chỉ đường từ Thang máy (Khu C) đến phòng D04 (Tầng 4 (Level 04), Keangnam)",
+    });
     expect(mockStreamChatMessage).not.toHaveBeenCalled();
   });
 });

@@ -229,6 +229,21 @@
   display: none;
 }
 
+.kgn-pill-fade {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 calc(100% - 20px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 calc(100% - 20px),
+    transparent 100%
+  );
+}
+
 /* Custom scrollable panels */
 .kgn-scroll-panel {
   overscroll-behavior: contain;

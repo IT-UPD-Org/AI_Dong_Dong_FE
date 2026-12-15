@@ -452,7 +452,7 @@ export function RoomSearchBar({
         <div
           role="group"
           aria-label="Lọc nhanh tiện ích"
-          className="kgn-pill-scroll flex max-w-full items-center gap-1.5 py-0.5"
+          className="kgn-pill-scroll kgn-pill-fade flex max-w-full items-center gap-1.5 py-0.5 pr-4"
         >
           {quickFilters.map((filter) => {
             const Icon = getCategoryIcon(filter.category);

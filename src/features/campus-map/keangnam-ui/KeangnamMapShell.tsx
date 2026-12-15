@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Info } from 'lucide-react';
 import { CampusSelector } from './CampusSelector';
 import { FloorSelector } from './FloorSelector';
@@ -157,8 +157,23 @@ export function KeangnamMapShell({
 
   const isRouteOpen = controlledRouteOpen ?? uncontrolledRouteOpen;
 
+  useEffect(() => {
+    if (!selectedRoom) {
+      setRoomSheetExpanded(false);
+    }
+  }, [selectedRoom]);
+
+  useEffect(() => {
+    if (!isRouteOpen) {
+      setRouteSheetExpanded(false);
+    }
+  }, [isRouteOpen]);
+
   const setRouteOpen = useCallback(
     (next: boolean) => {
+      if (!next) {
+        setRouteSheetExpanded(false);
+      }
       if (controlledRouteOpen === undefined) {
         setUncontrolledRouteOpen(next);
       }
@@ -166,6 +181,11 @@ export function KeangnamMapShell({
     },
     [controlledRouteOpen, onRoutePanelOpenChange],
   );
+
+  const handleCloseRoomDetails = useCallback(() => {
+    setRoomSheetExpanded(false);
+    onCloseRoomDetails();
+  }, [onCloseRoomDetails]);
 
   const handleSetAsDestination = useCallback(
     (roomId: string) => {
@@ -183,7 +203,11 @@ export function KeangnamMapShell({
     [onRouteOriginChange, setRouteOpen],
   );
 
-  const mobileSheetExpanded = roomSheetExpanded || routeSheetExpanded;
+  const mobileSheetExpanded =
+    (Boolean(selectedRoom) && roomSheetExpanded) ||
+    (isRouteOpen && routeSheetExpanded);
+  const hasMobilePeekSheet =
+    !mobileSheetExpanded && (Boolean(selectedRoom) || isRouteOpen);
 
   return (
     <div
@@ -206,7 +230,7 @@ export function KeangnamMapShell({
 
         {/* Floating Top HUD: Campus Selector + Search + Floor Badge */}
         <header className="kgn-map-shell-top pointer-events-none absolute inset-x-0 top-0 z-30 flex flex-col gap-2">
-          <div className="grid w-full min-w-0 grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-start gap-2 lg:grid-cols-[auto_minmax(0,26rem)_1fr]">
+          <div className="grid w-full min-w-0 grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-start gap-2 lg:grid-cols-[auto_minmax(0,34rem)_1fr] xl:grid-cols-[auto_minmax(0,38rem)_1fr]">
             <div className="pointer-events-auto min-w-0">
               <CampusSelector
                 campuses={campuses}
@@ -286,7 +310,7 @@ export function KeangnamMapShell({
             <RoomDetailsPanel
               room={selectedRoom}
               eventOverlayActive={eventOverlayActive}
-              onClose={onCloseRoomDetails}
+              onClose={handleCloseRoomDetails}
               onSetAsDestination={handleSetAsDestination}
               onSetAsOrigin={handleSetAsOrigin}
               onSelectMemberRoom={onSelectMemberRoom}
@@ -309,8 +333,16 @@ export function KeangnamMapShell({
           </div>
         )}
 
-        {/* Floating Map Toolbar */}
-        <div className="pointer-events-none absolute right-2 top-[9.75rem] z-20 sm:top-[6.25rem] md:bottom-3 md:right-3 md:top-auto">
+        {/* Floating Map Toolbar: compact horizontal bottom dock on mobile (lifts above peek bar), bottom-right on md+ */}
+        <div
+          data-testid="keangnam-map-toolbar-anchor"
+          data-mobile-peek-offset={hasMobilePeekSheet ? 'true' : 'false'}
+          className={`pointer-events-none absolute inset-x-2.5 z-20 flex justify-center md:inset-x-auto md:bottom-3 md:right-3 md:top-auto md:justify-end ${
+            hasMobilePeekSheet
+              ? 'bottom-[5.75rem]'
+              : 'bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))]'
+          }`}
+        >
           <MapToolbar
             rendererMode={rendererMode}
             onRendererModeChange={onRendererModeChange}
@@ -332,10 +364,10 @@ export function KeangnamMapShell({
           />
         </div>
 
-        {/* Quiet Academic Wayfinding Disclaimer (desktop bottom-left/center) */}
+        {/* Quiet Academic Wayfinding Disclaimer (wide desktop bottom-left, never colliding with MapToolbar at 1024px) */}
         {disclaimerText && (
           <p
-            className="pointer-events-none absolute bottom-3 left-3 z-10 hidden max-w-[min(28rem,calc(100%-34rem))] items-center gap-1.5 truncate rounded-lg border border-[var(--kgn-border)] bg-[var(--kgn-panel)]/90 px-2.5 py-1 text-[11px] text-[var(--kgn-muted)] lg:inline-flex"
+            className="pointer-events-none absolute bottom-3 left-3 z-10 hidden max-w-[min(26rem,calc(100%-43rem))] items-center gap-1.5 truncate rounded-lg border border-[var(--kgn-border)] bg-[var(--kgn-panel)]/90 px-2.5 py-1 text-[11px] text-[var(--kgn-muted)] xl:inline-flex"
             title={disclaimerText}
           >
             <Info className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />

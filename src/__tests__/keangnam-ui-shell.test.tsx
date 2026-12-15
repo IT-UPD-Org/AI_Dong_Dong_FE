@@ -870,4 +870,88 @@ describe('KeangnamMapShell integration', () => {
       REFERENCE_ROUTE_WARNING_TEXT,
     );
   });
+
+  it('recovers mobile MapToolbar visibility immediately after closing expanded RoomDetailsPanel or RoutePanel (Major-C1 & Major-C2)', () => {
+    function MobileSheetRecoveryHarness() {
+      const [room, setRoom] = useState<RoomDetailViewModel | null>(
+        SAMPLE_ROOM_A05_1,
+      );
+      const [routeOpen, setRouteOpen] = useState(false);
+
+      return (
+        <KeangnamMapShell
+          status="ready"
+          campuses={SAMPLE_CAMPUSES}
+          activeCampusId="keangnam"
+          onSelectCampus={vi.fn()}
+          floors={SAMPLE_FLOORS}
+          activeFloorId="keangnam-floor-04"
+          searchQuery=""
+          onSearchQueryChange={vi.fn()}
+          searchGroups={SAMPLE_SEARCH_GROUPS}
+          onSelectSearchItem={vi.fn()}
+          rendererMode="2.5d"
+          onRendererModeChange={vi.fn()}
+          webglAvailable={false}
+          onZoomIn={vi.fn()}
+          onZoomOut={vi.fn()}
+          onFitFloor={vi.fn()}
+          onResetCamera={vi.fn()}
+          selectedRoom={room}
+          onCloseRoomDetails={() => setRoom(null)}
+          route={{ status: 'idle', steps: [] }}
+          routeEndpoints={SAMPLE_ROUTE_ENDPOINTS}
+          routeOriginId=""
+          routeDestinationId=""
+          onRouteOriginChange={vi.fn()}
+          onRouteDestinationChange={vi.fn()}
+          onSwapRouteEndpoints={vi.fn()}
+          onClearRoute={vi.fn()}
+          routePanelOpen={routeOpen}
+          onRoutePanelOpenChange={setRouteOpen}
+        />
+      );
+    }
+
+    render(<MobileSheetRecoveryHarness />);
+
+    const toolbar = screen.getByRole('toolbar', { name: 'Điều khiển bản đồ' });
+    const toolbarAnchor = screen.getByTestId('keangnam-map-toolbar-anchor');
+
+    // When WebGL is unavailable, 2D pill stays strictly active even if rendererMode="2.5d" was passed
+    expect(screen.getByRole('button', { name: '2D' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    // RoomDetailsPanel starts in mobile peek state -> MapToolbar visible and lifted above peek bar
+    expect(toolbar).toHaveAttribute('data-hidden-mobile', 'false');
+    expect(toolbarAnchor).toHaveAttribute('data-mobile-peek-offset', 'true');
+
+    // Expand RoomDetailsPanel -> MapToolbar hides on mobile
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Mở rộng chi tiết phòng' }),
+    );
+    expect(toolbar).toHaveAttribute('data-hidden-mobile', 'true');
+
+    // Close RoomDetailsPanel directly while expanded -> MapToolbar recovers immediately!
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Đóng chi tiết phòng' }),
+    );
+    expect(toolbar).toHaveAttribute('data-hidden-mobile', 'false');
+    expect(toolbarAnchor).toHaveAttribute('data-mobile-peek-offset', 'false');
+
+    // Open RoutePanel (defaults expanded on mobile) -> MapToolbar hides on mobile
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Chỉ đường nội bộ' }),
+    );
+    expect(toolbar).toHaveAttribute('data-hidden-mobile', 'true');
+
+    // Close RoutePanel -> MapToolbar recovers immediately!
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Đóng bảng chỉ đường' }),
+    );
+    expect(toolbar).toHaveAttribute('data-hidden-mobile', 'false');
+    expect(toolbarAnchor).toHaveAttribute('data-mobile-peek-offset', 'false');
+  });
 });
