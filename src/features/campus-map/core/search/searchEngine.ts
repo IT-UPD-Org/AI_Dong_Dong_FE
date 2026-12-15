@@ -11,10 +11,25 @@ import type {
   VerificationStatus,
 } from '../types/spatial';
 import {
+  extractRoomCodeCandidate,
+  isForbiddenZoneCOddCodeQuery,
   normalizeCompactCode,
   normalizeSearchText,
   tokenizeSearchText,
 } from './normalize';
+
+export const NON_EXISTENT_KEANGNAM_ROOM_CODE_NOTICE_VI =
+  'Mã phòng không tồn tại trên sơ đồ Tầng 4 Keangnam';
+
+export const EVENT_OVERLAY_REQUIRED_SEARCH_NOTICE_VI =
+  'Địa điểm sự kiện này chỉ hiển thị khi bật chế độ lớp sự kiện (AsiaCALL 2026).';
+
+export interface SpatialSearchResponse {
+  readonly query: string;
+  readonly hits: readonly SpatialSearchHit[];
+  readonly emptyStateNotice?: string;
+  readonly isNonExistentRoomCode: boolean;
+}
 
 export type SearchMatchReason =
   | 'exact_code'
@@ -683,8 +698,75 @@ export function searchSpatialDataset(
 }
 
 /**
+ * Computes an honest Vietnamese empty-state notice when a search query returns zero hits.
+ * For non-existent room codes on Keangnam Floor 04 (including Zone C odd codes C07..C25),
+ * returns `"Mã phòng không tồn tại trên sơ đồ Tầng 4 Keangnam"` rather than fuzzy-matching.
+ */
+export function getSearchEmptyStateNotice(
+  dataset: SpatialFloorDataset,
+  query: string,
+  options: SpatialSearchOptions = {},
+): string | undefined {
+  const trimmed = query.trim();
+  if (!trimmed) return undefined;
+
+  const hits = searchSpatialDataset(dataset, trimmed, options);
+  if (hits.length > 0) return undefined;
+
+  if (!options.eventOverlayActive) {
+    const eventHits = searchSpatialDataset(dataset, trimmed, {
+      ...options,
+      eventOverlayActive: true,
+    });
+    if (eventHits.length > 0) {
+      return EVENT_OVERLAY_REQUIRED_SEARCH_NOTICE_VI;
+    }
+  }
+
+  if (isForbiddenZoneCOddCodeQuery(trimmed) || extractRoomCodeCandidate(trimmed) !== null) {
+    if (dataset.floor.id === 'keangnam-floor-04') {
+      return NON_EXISTENT_KEANGNAM_ROOM_CODE_NOTICE_VI;
+    }
+    return `Mã phòng không tồn tại trên sơ đồ ${dataset.floor.labelVi}.`;
+  }
+
+  return undefined;
+}
+
+/**
+ * Executes local smart search and includes a structured empty-state notice when no entity matches.
+ */
+export function executeSpatialSearch(
+  dataset: SpatialFloorDataset,
+  query: string,
+  options: SpatialSearchOptions = {},
+): SpatialSearchResponse {
+  const trimmed = query.trim();
+  const hits = searchSpatialDataset(dataset, trimmed, options);
+  if (hits.length > 0 || !trimmed) {
+    return {
+      query: trimmed,
+      hits,
+      isNonExistentRoomCode: false,
+    };
+  }
+
+  const isNonExistentRoomCode =
+    isForbiddenZoneCOddCodeQuery(trimmed) || extractRoomCodeCandidate(trimmed) !== null;
+  const emptyStateNotice = getSearchEmptyStateNotice(dataset, trimmed, options);
+
+  return {
+    query: trimmed,
+    hits,
+    ...(emptyStateNotice ? { emptyStateNotice } : {}),
+    isNonExistentRoomCode,
+  };
+}
+
+/**
  * Resolves a single canonical room, logical group, or POI by exact ID, room code, or group code.
  * Unifies `keangnam-f04-poi-library` cleanly to canonical room `keangnam-f04-e01`.
+ * Always prioritizes exact ID / exact code matches over name/alias matches.
  */
 export function resolveCanonicalSearchEntity(
   dataset: SpatialFloorDataset,
@@ -700,6 +782,39 @@ export function resolveCanonicalSearchEntity(
   const norm = normalizeSearchText(trimmed);
 
   const entities = getIndexedEntities(dataset);
+  let fallbackNameOrAliasMatch: IndexedEntity | undefined;
+
+  const toHit = (
+    entity: IndexedEntity,
+    matchesId: boolean,
+    matchesExactCode: boolean,
+  ): SpatialSearchHit => ({
+    id: entity.id,
+    entityType: entity.entityType,
+    campusId: entity.campusId,
+    floorId: entity.floorId,
+    zoneId: entity.zoneId,
+    zoneLabel: entity.zoneLabel,
+    code: entity.code,
+    titleVi: entity.titleVi,
+    titleEn: entity.titleEn,
+    subtitle: entity.subtitle,
+    category: entity.category,
+    verificationStatus: entity.verificationStatus,
+    eventOnly: entity.eventOnly,
+    canonicalRoomId: entity.canonicalRoomId,
+    linkedPoiId: entity.linkedPoiId,
+    highlightedRoomIds: entity.highlightedRoomIds,
+    memberRooms: entity.memberRooms,
+    focusPoint: entity.focusPoint,
+    score: matchesId || matchesExactCode ? 1100 : 950,
+    matchReason:
+      entity.entityType === 'group' && matchesExactCode
+        ? 'exact_group_code'
+        : matchesExactCode
+          ? 'exact_code'
+          : 'exact_alias',
+  });
 
   for (const entity of entities) {
     if (entity.eventOnly) {
@@ -716,41 +831,21 @@ export function resolveCanonicalSearchEntity(
       (entity.entityType === 'poi' && entity.highlightedRoomIds.includes(trimmed));
 
     const matchesExactCode = Boolean(entity.compactCode && entity.compactCode === compact);
-    const matchesExactNameOrAlias =
-      entity.normalizedNames.includes(norm) || entity.normalizedAliases.includes(norm);
+    if (matchesId || matchesExactCode) {
+      return toHit(entity, matchesId, matchesExactCode);
+    }
 
-    if (matchesId || matchesExactCode || matchesExactNameOrAlias) {
-      return {
-        id: entity.id,
-        entityType: entity.entityType,
-        campusId: entity.campusId,
-        floorId: entity.floorId,
-        zoneId: entity.zoneId,
-        zoneLabel: entity.zoneLabel,
-        code: entity.code,
-        titleVi: entity.titleVi,
-        titleEn: entity.titleEn,
-        subtitle: entity.subtitle,
-        category: entity.category,
-        verificationStatus: entity.verificationStatus,
-        eventOnly: entity.eventOnly,
-        canonicalRoomId: entity.canonicalRoomId,
-        linkedPoiId: entity.linkedPoiId,
-        highlightedRoomIds: entity.highlightedRoomIds,
-        memberRooms: entity.memberRooms,
-        focusPoint: entity.focusPoint,
-        score: matchesId || matchesExactCode ? 1100 : 950,
-        matchReason:
-          entity.entityType === 'group' && matchesExactCode
-            ? 'exact_group_code'
-            : matchesExactCode
-              ? 'exact_code'
-              : 'exact_alias',
-      };
+    if (
+      !fallbackNameOrAliasMatch &&
+      (entity.normalizedNames.includes(norm) || entity.normalizedAliases.includes(norm))
+    ) {
+      fallbackNameOrAliasMatch = entity;
     }
   }
 
-  return undefined;
+  return fallbackNameOrAliasMatch
+    ? toHit(fallbackNameOrAliasMatch, false, false)
+    : undefined;
 }
 
 /**

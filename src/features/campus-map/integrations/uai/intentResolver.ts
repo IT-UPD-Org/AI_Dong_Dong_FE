@@ -1,6 +1,14 @@
+import type {
+  WayfindingCandidate,
+  WayfindingNodeRef,
+  WayfindingRoutePayload,
+} from '../../../../api/types';
 import { KEANGNAM_FLOOR_04_DATASET } from '../../campuses/keangnam';
 import {
+  getSearchEmptyStateNotice,
+  isForbiddenZoneCOddCodeQuery,
   listRoutableEndpoints,
+  NON_EXISTENT_KEANGNAM_ROOM_CODE_NOTICE_VI,
   normalizeCompactCode,
   normalizeSearchText,
   NO_LIVE_GPS_NOTICE_VI,
@@ -18,6 +26,7 @@ import {
   getIndoorRoute,
   getRoomDetails,
   searchCampusRoom,
+  toWayfindingRoutePayload,
   type CampusRoomSearchItem,
   type FocusMapLocationResult,
   type IndoorRouteToolResult,
@@ -54,6 +63,7 @@ export interface UaiMapIntentResult {
   readonly suggestedStartOptions: readonly RouteEndpointOption[];
   readonly href: string | null;
   readonly chatMapBlock: ChatMapBlock | null;
+  readonly wayfindingPayload: WayfindingRoutePayload;
 }
 
 const ROUTE_CUE_PATTERNS: readonly RegExp[] = [
@@ -127,8 +137,12 @@ const TRUNG_KINH_HINTS: readonly string[] = [
   'tru so chinh',
 ];
 
-/** Matches Keangnam-style room/group codes such as A05, A05-1, A05 2, B12A, C08, D04, E01, or non-existent C07, A12, F01. */
-const KEANGNAM_CODE_REGEX = /\b([a-f]\s*\d{2}(?:\s*[-.]?\s*[12a])?)\b/i;
+/**
+ * Matches Keangnam-style room/group codes such as A05, A05-1, A05 2, B12A, C08, D04, E01,
+ * or non-existent C07..C25, A12, F01 — without colliding with 3-digit Minh Khai codes (A101..A607).
+ */
+const KEANGNAM_CODE_REGEX =
+  /\b(a\s*05\s*[-.]?\s*[12]|[a-f]\s*(?:0\d|[12]\d)(?:\s*[-.]?\s*a)?)\b/i;
 
 /** Matches Minh Khai 3-digit Building A room codes such as A402, 402, 201, 601. */
 const MINH_KHAI_CODE_REGEX = /\b(?:a\s*)?([1-6]0[1-7])\b/i;
@@ -197,6 +211,20 @@ function extractCleanEntityTarget(phrase: string): string {
   return strippedRoomPrefix || cleaned;
 }
 
+function createNotWayfindingPayload(): WayfindingRoutePayload {
+  return {
+    status: 'not_wayfinding',
+    answer: '',
+    start_assumed: false,
+    start: null,
+    destination: null,
+    steps: [],
+    candidates: [],
+    error_code: null,
+    error_message: null,
+  };
+}
+
 function emptyNonMatchResult(): UaiMapIntentResult {
   return {
     matched: false,
@@ -216,6 +244,7 @@ function emptyNonMatchResult(): UaiMapIntentResult {
     suggestedStartOptions: [],
     href: null,
     chatMapBlock: null,
+    wayfindingPayload: createNotWayfindingPayload(),
   };
 }
 
@@ -276,13 +305,14 @@ export function resolveUaiMapIntent(
       campus_id: 'TRUNG_KINH',
       label: 'Cơ sở Trung Kính (171 Trung Kính)',
     };
+    const unavailableSummary =
+      'Cơ sở Trung Kính (171 phố Trung Kính, Yên Hòa, Hà Nội) hiện chưa có dữ liệu bản đồ số nội bộ.';
     return {
       matched: true,
       intent: 'campus_unavailable',
       campusId: 'trung-kinh',
       floorId: null,
-      summaryVi:
-        'Cơ sở Trung Kính (171 phố Trung Kính, Yên Hòa, Hà Nội) hiện chưa có dữ liệu bản đồ số nội bộ.',
+      summaryVi: unavailableSummary,
       targetRoomId: null,
       targetPoiId: null,
       targetGroupId: null,
@@ -295,6 +325,17 @@ export function resolveUaiMapIntent(
       suggestedStartOptions: [],
       href: null,
       chatMapBlock: block,
+      wayfindingPayload: {
+        status: 'no_path',
+        answer: unavailableSummary,
+        start_assumed: false,
+        start: null,
+        destination: null,
+        steps: [],
+        candidates: [],
+        error_code: 'CAMPUS_UNAVAILABLE',
+        error_message: unavailableSummary,
+      },
     };
   }
 
@@ -331,12 +372,23 @@ export function resolveUaiMapIntent(
       const missingCodeHint = keangnamCodeMatch
         ? normalizeCompactCode(keangnamCodeMatch[1]).toUpperCase()
         : destQuery;
+      const keangnamEmptyNotice =
+        targetCampus === 'keangnam' || isForbiddenZoneCOddCodeQuery(destQuery)
+          ? (getSearchEmptyStateNotice(KEANGNAM_FLOOR_04_DATASET, destQuery, {
+              eventOverlayActive,
+              activeEventOverlayId,
+            }) ??
+            (keangnamCodeMatch ? NON_EXISTENT_KEANGNAM_ROOM_CODE_NOTICE_VI : undefined))
+          : undefined;
+      const notFoundSummary = keangnamEmptyNotice
+        ? `${keangnamEmptyNotice} (${missingCodeHint || trimmed}).`
+        : `Không tìm thấy phòng hoặc địa điểm "${missingCodeHint || trimmed}" trên bản đồ hiện có để tạo tuyến đường.`;
       return {
         matched: true,
         intent: 'not_found',
         campusId: targetCampus ?? null,
         floorId: targetCampus === 'keangnam' ? KEANGNAM_FLOOR_04_DATASET.floor.id : null,
-        summaryVi: `Không tìm thấy phòng hoặc địa điểm "${missingCodeHint || trimmed}" trên bản đồ hiện có để tạo tuyến đường.`,
+        summaryVi: notFoundSummary,
         targetRoomId: null,
         targetPoiId: null,
         targetGroupId: null,
@@ -349,6 +401,17 @@ export function resolveUaiMapIntent(
         suggestedStartOptions: [],
         href: null,
         chatMapBlock: null,
+        wayfindingPayload: {
+          status: 'not_found',
+          answer: notFoundSummary,
+          start_assumed: false,
+          start: null,
+          destination: null,
+          steps: [],
+          candidates: [],
+          error_code: 'NOT_FOUND',
+          error_message: notFoundSummary,
+        },
       };
     }
 
@@ -400,6 +463,25 @@ export function resolveUaiMapIntent(
         : topDest.titleVi;
       const summaryVi = `${destLabel} nằm tại ${topDest.zoneLabel ?? 'Tầng 4'}, ${topDest.floorLabel}, ${KEANGNAM_FLOOR_04_DATASET.building.nameVi} (${KEANGNAM_FLOOR_04_DATASET.campus.shortNameVi}). ${NO_LIVE_GPS_NOTICE_VI} Vui lòng chọn điểm xuất phát (ví dụ: ${startNames}) để xem hướng dẫn chi tiết.`;
 
+      const destNodeRef: WayfindingNodeRef = {
+        id: topDest.id,
+        code: topDest.code,
+        name: topDest.titleVi,
+        area_id: topDest.buildingId,
+        area_name: topDest.zoneLabel ?? topDest.buildingNameVi,
+        floor_level: topDest.floorLevel,
+        floor_name: topDest.floorLabel,
+      };
+      const startCandidates: WayfindingCandidate[] = suggestedStarts.map((opt) => ({
+        id: opt.id,
+        code: opt.code ?? null,
+        name: opt.label,
+        area_id: KEANGNAM_FLOOR_04_DATASET.building.id,
+        area_name: opt.zoneLabel ?? KEANGNAM_FLOOR_04_DATASET.building.nameVi,
+        floor_level: KEANGNAM_FLOOR_04_DATASET.floor.level,
+        floor_name: KEANGNAM_FLOOR_04_DATASET.floor.labelVi,
+      }));
+
       return {
         matched: true,
         intent: 'route',
@@ -419,6 +501,17 @@ export function resolveUaiMapIntent(
         suggestedStartOptions: suggestedStarts,
         href: focus.href,
         chatMapBlock: focus.chatMapBlock,
+        wayfindingPayload: {
+          status: 'ambiguous',
+          answer: summaryVi,
+          start_assumed: false,
+          start: null,
+          destination: destNodeRef,
+          steps: [],
+          candidates: startCandidates,
+          error_code: 'START_SELECTION_REQUIRED',
+          error_message: NO_LIVE_GPS_NOTICE_VI,
+        },
       };
     }
 
@@ -444,6 +537,10 @@ export function resolveUaiMapIntent(
       showRoute: routeResult.ok,
     });
 
+    const startAssumed =
+      resolvedCampus === 'minh-khai' || (!fromTo?.startPhrase && Boolean(context.defaultStartId?.trim()));
+    const wayfindingPayload = toWayfindingRoutePayload(routeResult, { startAssumed });
+
     if (!routeResult.ok) {
       return {
         matched: true,
@@ -464,6 +561,7 @@ export function resolveUaiMapIntent(
         suggestedStartOptions: routeResult.suggestedStartOptions,
         href: focus.href,
         chatMapBlock: focus.chatMapBlock,
+        wayfindingPayload,
       };
     }
 
@@ -488,6 +586,7 @@ export function resolveUaiMapIntent(
       suggestedStartOptions: [],
       href: routeResult.href,
       chatMapBlock: routeResult.chatMapBlock,
+      wayfindingPayload,
     };
   }
 
@@ -531,6 +630,7 @@ export function resolveUaiMapIntent(
           show_route: false,
           label: `${dataset.campus.shortNameVi} · ${dataset.floor.labelVi}`,
         },
+        wayfindingPayload: createNotWayfindingPayload(),
       };
     }
     return emptyNonMatchResult();
@@ -548,12 +648,23 @@ export function resolveUaiMapIntent(
     const missingLabel = keangnamCodeMatch
       ? normalizeCompactCode(keangnamCodeMatch[1]).toUpperCase()
       : locateQuery;
+    const keangnamEmptyNotice =
+      targetCampus === 'keangnam' || isForbiddenZoneCOddCodeQuery(locateQuery)
+        ? (getSearchEmptyStateNotice(KEANGNAM_FLOOR_04_DATASET, locateQuery, {
+            eventOverlayActive,
+            activeEventOverlayId,
+          }) ??
+          (keangnamCodeMatch ? NON_EXISTENT_KEANGNAM_ROOM_CODE_NOTICE_VI : undefined))
+        : undefined;
+    const notFoundSummary = keangnamEmptyNotice
+      ? `${keangnamEmptyNotice} (${missingLabel}).`
+      : `Không tìm thấy phòng hoặc tiện ích "${missingLabel}" trong dữ liệu bản đồ hiện có.`;
     return {
       matched: true,
       intent: 'not_found',
       campusId: targetCampus ?? null,
       floorId: targetCampus === 'keangnam' ? KEANGNAM_FLOOR_04_DATASET.floor.id : null,
-      summaryVi: `Không tìm thấy phòng hoặc tiện ích "${missingLabel}" trong dữ liệu bản đồ hiện có.`,
+      summaryVi: notFoundSummary,
       targetRoomId: null,
       targetPoiId: null,
       targetGroupId: null,
@@ -566,6 +677,17 @@ export function resolveUaiMapIntent(
       suggestedStartOptions: [],
       href: null,
       chatMapBlock: null,
+      wayfindingPayload: {
+        status: 'not_found',
+        answer: notFoundSummary,
+        start_assumed: false,
+        start: null,
+        destination: null,
+        steps: [],
+        candidates: [],
+        error_code: 'NOT_FOUND',
+        error_message: notFoundSummary,
+      },
     };
   }
 
@@ -596,6 +718,37 @@ export function resolveUaiMapIntent(
     summaryVi = `${topHit.titleVi} nằm tại ${locationParts} (${topHit.campusNameVi}).`;
   }
 
+  const locateWayfindingPayload: WayfindingRoutePayload =
+    topHit.entityType === 'group' && topHit.memberRooms && topHit.memberRooms.length > 0
+      ? {
+          status: 'ambiguous',
+          answer: summaryVi,
+          start_assumed: false,
+          start: null,
+          destination: {
+            id: topHit.id,
+            code: topHit.code,
+            name: topHit.titleVi,
+            area_id: topHit.buildingId,
+            area_name: topHit.zoneLabel ?? topHit.buildingNameVi,
+            floor_level: topHit.floorLevel,
+            floor_name: topHit.floorLabel,
+          },
+          steps: [],
+          candidates: topHit.memberRooms.map((m) => ({
+            id: m.id,
+            code: m.code,
+            name: m.titleVi,
+            area_id: topHit.buildingId,
+            area_name: topHit.zoneLabel ?? topHit.buildingNameVi,
+            floor_level: topHit.floorLevel,
+            floor_name: topHit.floorLabel,
+          })),
+          error_code: null,
+          error_message: null,
+        }
+      : createNotWayfindingPayload();
+
   return {
     matched: true,
     intent: 'locate',
@@ -615,5 +768,17 @@ export function resolveUaiMapIntent(
     suggestedStartOptions: [],
     href: focus.href,
     chatMapBlock: focus.chatMapBlock,
+    wayfindingPayload: locateWayfindingPayload,
   };
+}
+
+/**
+ * Deterministic local multi-campus `WayfindingRoutePayload` resolver for UAI chat integration
+ * (`KEANGNAM`/`CS3`, `MINH_KHAI`, `TRUNG_KINH`).
+ */
+export function resolveLocalWayfindingPayload(
+  userQuery: string,
+  context: UaiMapIntentContext = {},
+): WayfindingRoutePayload {
+  return resolveUaiMapIntent(userQuery, context).wayfindingPayload;
 }

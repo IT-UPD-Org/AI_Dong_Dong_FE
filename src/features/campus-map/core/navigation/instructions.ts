@@ -350,6 +350,34 @@ export function generateTurnByTurnInstructions(
   const runs = buildDirectionalRuns(pathNodes, dataset);
   const steps: IndoorRouteStep[] = [];
 
+  // Identify intermediate public functional spaces (e.g. exiting/entering C26 via Multimedia Lab)
+  // and place them accurately along the journey (departure transit vs arrival transit).
+  const firstCorridorIdx = pathNodes.findIndex(
+    (n) =>
+      n.kind === 'corridor_junction' ||
+      n.kind === 'corridor_waypoint' ||
+      n.kind === 'portal_ingress',
+  );
+  const departureFunctionalRooms: SpatialRoom[] = [];
+  const arrivalFunctionalRooms: SpatialRoom[] = [];
+  const seenIntermediateFunctionalIds = new Set<string>();
+
+  for (let i = 1; i < pathNodes.length - 1; i++) {
+    const rid = pathNodes[i].roomId;
+    if (!rid || excludedLandmarkRoomIds.has(rid) || seenIntermediateFunctionalIds.has(rid)) {
+      continue;
+    }
+    const rm = dataset.rooms.find((r) => r.id === rid);
+    if (rm && rm.kind === 'functional_space') {
+      seenIntermediateFunctionalIds.add(rm.id);
+      if (firstCorridorIdx !== -1 && i < firstCorridorIdx) {
+        departureFunctionalRooms.push(rm);
+      } else {
+        arrivalFunctionalRooms.push(rm);
+      }
+    }
+  }
+
   // Step 1: Origin departure
   const firstRun = runs[0];
   const firstCorridorName = getSafeCorridorLabel(firstRun?.corridor, hasNorth);
@@ -370,12 +398,31 @@ export function generateTurnByTurnInstructions(
     landmark: startLandmark,
     position: pathNodes[0].position,
     instruction: sanitizeInstructionCompassText(
-      firstRun
-        ? `Xuất phát từ ${safeOrigin}, đi ra ${firstCorridorName}.`
-        : `Xuất phát từ ${safeOrigin}.`,
+      departureFunctionalRooms.length > 0
+        ? `Xuất phát từ ${safeOrigin}.`
+        : firstRun
+          ? `Xuất phát từ ${safeOrigin}, đi ra ${firstCorridorName}.`
+          : `Xuất phát từ ${safeOrigin}.`,
       hasNorth,
     ),
   });
+
+  // Departure transit through an intermediate public functional space (e.g. leaving C26 via Multimedia Lab)
+  for (const rm of departureFunctionalRooms) {
+    const cleanName = sanitizeInstructionCompassText(rm.nameVi ?? rm.nameEn ?? rm.id, hasNorth);
+    steps.push({
+      id: `step-${steps.length + 1}`,
+      direction: 'straight',
+      landmark: cleanName,
+      position: rm.labelPosition,
+      instruction: sanitizeInstructionCompassText(
+        firstRun
+          ? `Đi qua không gian ${cleanName} để ra ${firstCorridorName}.`
+          : `Đi qua không gian ${cleanName} để ra hành lang.`,
+        hasNorth,
+      ),
+    });
+  }
 
   // Intermediate runs (turns & corridor transitions)
   if (runs.length === 1 && runs[0].length > 80) {
@@ -454,32 +501,21 @@ export function generateTurnByTurnInstructions(
     }
   }
 
-  // Check if path passes through an intermediate public functional space (e.g. Multimedia Lab -> C26)
-  const intermediateFunctionalRoomIds = new Set<string>();
-  for (let i = 1; i < pathNodes.length - 1; i++) {
-    const rid = pathNodes[i].roomId;
-    if (rid && !excludedLandmarkRoomIds.has(rid)) {
-      const rm = dataset.rooms.find((r) => r.id === rid);
-      if (rm && rm.kind === 'functional_space') {
-        intermediateFunctionalRoomIds.add(rm.id);
-      }
-    }
-  }
-  for (const fid of intermediateFunctionalRoomIds) {
-    const rm = dataset.rooms.find((r) => r.id === fid);
-    if (rm) {
-      const cleanName = sanitizeInstructionCompassText(rm.nameVi ?? rm.nameEn ?? rm.id, hasNorth);
-      steps.push({
-        id: `step-${steps.length + 1}`,
-        direction: 'straight',
-        landmark: cleanName,
-        position: rm.labelPosition,
-        instruction: sanitizeInstructionCompassText(
-          `Đi xuyên qua không gian ${cleanName} để tới cửa phòng đích.`,
-          hasNorth,
-        ),
-      });
-    }
+  // Arrival transit through an intermediate public functional space (e.g. entering C26 via Multimedia Lab)
+  for (const rm of arrivalFunctionalRooms) {
+    const cleanName = sanitizeInstructionCompassText(rm.nameVi ?? rm.nameEn ?? rm.id, hasNorth);
+    steps.push({
+      id: `step-${steps.length + 1}`,
+      direction: 'straight',
+      landmark: cleanName,
+      position: rm.labelPosition,
+      instruction: sanitizeInstructionCompassText(
+        destinationIsOpenSpace
+          ? `Đi qua không gian ${cleanName} để tới ${safeDest}.`
+          : `Đi qua không gian ${cleanName} để tới cửa ${safeDest}.`,
+        hasNorth,
+      ),
+    });
   }
 
   // Final arrival step

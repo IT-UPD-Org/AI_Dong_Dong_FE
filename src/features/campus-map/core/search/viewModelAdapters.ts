@@ -20,11 +20,15 @@ import type {
 } from '../types/spatial';
 import {
   formatShortZoneLabel,
+  getSearchEmptyStateNotice,
   mapPoiCategoryToRoomCategory,
   searchSpatialDataset,
   type SpatialSearchHit,
   type SpatialSearchOptions,
 } from './searchEngine';
+
+const DEFAULT_SEARCH_EMPTY_HINT_VI =
+  'Kiểm tra lại mã phòng (ví dụ: A05, E01, B12A, C08) hoặc chọn một tiện ích nhanh bên dưới.';
 
 const CATEGORY_LABELS_VI: Readonly<Record<RoomCategory, string>> = {
   classroom: 'Phòng học',
@@ -204,7 +208,14 @@ export function buildSearchResultGroups(
   const hits = searchSpatialDataset(dataset, query, options);
   if (hits.length === 0) return [];
 
-  // If a group matched as top/exact group match (higher than its members), fold its member rows into subItems.
+  // If a group matched at least as strongly as its member rooms (e.g. searching "A05", "Hội trường A05"),
+  // fold redundant standalone member rows into `subItems`. When a specific member room like "A05-1"
+  // outranks the parent group (e.g. exact_code match), keep the member room visible at the top!
+  const hitById = new Map<string, SpatialSearchHit>();
+  for (const hit of hits) {
+    hitById.set(hit.id, hit);
+  }
+
   const foldedMemberRoomIds = new Set<string>();
   for (const hit of hits) {
     if (
@@ -215,7 +226,16 @@ export function buildSearchResultGroups(
         hit.matchReason === 'prefix_name')
     ) {
       for (const rid of hit.highlightedRoomIds) {
-        foldedMemberRoomIds.add(rid);
+        const memberHit = hitById.get(rid);
+        if (
+          !memberHit ||
+          (memberHit.matchReason !== 'exact_code' &&
+            memberHit.matchReason !== 'exact_name' &&
+            memberHit.matchReason !== 'exact_alias' &&
+            hit.score >= memberHit.score)
+        ) {
+          foldedMemberRoomIds.add(rid);
+        }
       }
     }
   }
@@ -273,6 +293,19 @@ export function buildSearchResultGroups(
   }
 
   return groups;
+}
+
+/**
+ * Returns the contextual Vietnamese empty-state hint for `RoomSearchBar` / `KeangnamMapShell`.
+ * Returns `"Mã phòng không tồn tại trên sơ đồ Tầng 4 Keangnam"` when a non-existent
+ * room code (including Zone C odd codes C07..C25) is queried.
+ */
+export function buildSearchEmptyStateHint(
+  dataset: SpatialFloorDataset,
+  query: string,
+  options: SpatialSearchOptions = {},
+): string {
+  return getSearchEmptyStateNotice(dataset, query, options) ?? DEFAULT_SEARCH_EMPTY_HINT_VI;
 }
 
 /**
@@ -585,6 +618,7 @@ export function buildRoomDetailViewModel(
     room.kind !== 'building_core' &&
     room.accessStatus !== 'restricted' &&
     room.verificationStatus !== 'unverified' &&
+    !(room.kind !== 'coded_room' && room.accessStatus === 'unknown') &&
     hasWalkableNavNode(dataset, [room.id], linkedPoi?.navNodeId);
 
   return {

@@ -64,6 +64,29 @@ export function normalizeCampusId(raw?: string | null): CanonicalCampusId | null
   return null;
 }
 
+export function normalizeKeangnamFloorId(raw?: string | null): string | undefined {
+  if (!raw || !raw.trim()) return undefined;
+  const trimmed = raw.trim();
+  const compact = normalizeCompactCode(trimmed);
+  if (
+    compact === '4' ||
+    compact === '04' ||
+    compact === 'f4' ||
+    compact === 'f04' ||
+    compact === 'floor4' ||
+    compact === 'floor04' ||
+    compact === 'tang4' ||
+    compact === 'tang04' ||
+    compact === 'level4' ||
+    compact === 'level04' ||
+    compact === 'keangnamfloor04' ||
+    compact === 'keangnamfloor4'
+  ) {
+    return KEANGNAM_FLOOR_04_DATASET.floor.id;
+  }
+  return trimmed;
+}
+
 export function toChatMapCampusCode(campusId: CanonicalCampusId): ChatMapCampusCode {
   switch (campusId) {
     case 'keangnam':
@@ -155,8 +178,11 @@ export function parseKeangnamMapSearchParams(
     }
   }
 
+  const normalizedFloor =
+    campus === 'keangnam' ? normalizeKeangnamFloorId(floor) : floor;
+
   const resolvedFloor =
-    floor ??
+    normalizedFloor ??
     (campus === 'keangnam' && (room || poi || from || to || event)
       ? KEANGNAM_FLOOR_04_DATASET.floor.id
       : undefined);

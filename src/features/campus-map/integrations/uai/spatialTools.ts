@@ -1,10 +1,18 @@
+import type {
+  WayfindingNodeRef,
+  WayfindingRoutePayload,
+  WayfindingStep,
+  WayfindingStepKind,
+} from '../../../../api/types';
 import { KEANGNAM_FLOOR_04_DATASET } from '../../campuses/keangnam';
 import {
   buildRoomDetailViewModel,
   computeIndoorRoute,
   formatShortZoneLabel,
+  getSearchEmptyStateNotice,
   listRoutableEndpoints,
   mapPoiCategoryToRoomCategory,
+  REFERENCE_ROUTE_WARNING_TEXT,
   resolveCanonicalSearchEntity,
   searchSpatialDataset,
   toRouteViewModel,
@@ -30,6 +38,7 @@ import type { ChatMapBlock } from '../../types/chatMap';
 import {
   buildKeangnamMapHref,
   normalizeCampusId,
+  normalizeKeangnamFloorId,
   toChatMapCampusCode,
   type CanonicalCampusId,
 } from './deepLinks';
@@ -366,11 +375,21 @@ export function searchCampusRoom(
 
   results.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
 
+  const slicedHits = results.slice(0, limit);
+  const emptyMessageVi =
+    slicedHits.length === 0 && (!resolvedCampus || resolvedCampus === 'keangnam')
+      ? getSearchEmptyStateNotice(getKeangnamDataset(), trimmed, {
+          eventOverlayActive,
+          activeEventOverlayId,
+        })
+      : undefined;
+
   return {
     query: trimmed,
     campusId: resolvedCampus ?? 'all',
     campusAvailable: true,
-    hits: results.slice(0, limit),
+    hits: slicedHits,
+    ...(emptyMessageVi ? { messageVi: emptyMessageVi } : {}),
   };
 }
 
@@ -700,11 +719,12 @@ export function getCampusPOIs(
 
   if (normalized === 'keangnam') {
     const dataset = getKeangnamDataset();
-    if (floorId && floorId !== dataset.floor.id) {
+    const normalizedFloorId = floorId ? normalizeKeangnamFloorId(floorId) : undefined;
+    if (normalizedFloorId && normalizedFloorId !== dataset.floor.id) {
       return {
         campusId: 'keangnam',
         campusNameVi: dataset.campus.nameVi,
-        floorId,
+        floorId: normalizedFloorId,
         available: false,
         pois: [],
         defaultIngressPoiIds: [],
@@ -1029,5 +1049,135 @@ export function getIndoorRoute(
     href,
     chatMapBlock,
     rawComputation: computed,
+  };
+}
+
+export interface ToWayfindingPayloadOptions {
+  readonly startAssumed?: boolean;
+}
+
+function mapStepDirectionToWayfindingKind(
+  direction: IndoorRouteStep['direction'],
+  instruction: string,
+): WayfindingStepKind {
+  if (direction === 'start') return 'start';
+  if (direction === 'arrive') return 'arrive';
+  if (/cầu thang|stair/i.test(instruction)) return 'stair';
+  return 'corridor';
+}
+
+function endpointToWayfindingNodeRef(
+  endpoint: ResolvedRouteEndpoint,
+  campusId: CanonicalCampusId,
+  floorLevel: number,
+  floorName: string,
+): WayfindingNodeRef {
+  const defaultAreaName =
+    campusId === 'keangnam'
+      ? KEANGNAM_FLOOR_04_DATASET.building.nameVi
+      : minhKhaiCampus.name;
+
+  return {
+    id: endpoint.id,
+    code: endpoint.code,
+    name: endpoint.label,
+    area_id: endpoint.zoneId ?? campusId,
+    area_name: endpoint.zoneLabel ?? defaultAreaName,
+    floor_level: floorLevel,
+    floor_name: floorName,
+  };
+}
+
+/**
+ * Converts a deterministic `IndoorRouteToolResult` (Keangnam or Minh Khai) into
+ * the standard `WayfindingRoutePayload` contract consumed by `WayfindingStepsCard`
+ * and UAI chat messages, strictly preserving zero metric distances and zero compass bearings.
+ */
+export function toWayfindingRoutePayload(
+  result: IndoorRouteToolResult,
+  options: ToWayfindingPayloadOptions = {},
+): WayfindingRoutePayload {
+  if (!result.ok) {
+    return {
+      status: result.reasonCode === 'ENDPOINT_NOT_FOUND' ? 'not_found' : 'no_path',
+      answer: result.messageVi,
+      start_assumed: false,
+      start: null,
+      destination: null,
+      steps: [],
+      candidates: [],
+      error_code: result.reasonCode,
+      error_message: result.messageVi,
+    };
+  }
+
+  const floorLevel =
+    result.campusId === 'keangnam'
+      ? KEANGNAM_FLOOR_04_DATASET.floor.level
+      : (result.chatMapBlock.floor_level ?? 1);
+  const floorName =
+    result.campusId === 'keangnam'
+      ? KEANGNAM_FLOOR_04_DATASET.floor.labelVi
+      : `Tầng ${floorLevel}`;
+
+  const startRef = endpointToWayfindingNodeRef(
+    result.origin,
+    result.campusId,
+    floorLevel,
+    floorName,
+  );
+  const destRef = endpointToWayfindingNodeRef(
+    result.destination,
+    result.campusId,
+    floorLevel,
+    floorName,
+  );
+
+  const steps: WayfindingStep[] = result.steps.map((step, idx) => ({
+    step_index: idx + 1,
+    kind: mapStepDirectionToWayfindingKind(step.direction, step.instruction),
+    area_id:
+      idx === 0
+        ? startRef.area_id
+        : idx === result.steps.length - 1
+          ? destRef.area_id
+          : (step.corridorId ?? destRef.area_id),
+    area_name:
+      idx === 0
+        ? startRef.area_name
+        : destRef.area_name,
+    floor_level: floorLevel,
+    floor_name: floorName,
+    node_id:
+      idx === 0
+        ? result.origin.id
+        : idx === result.steps.length - 1
+          ? result.destination.id
+          : step.id,
+    label: step.landmark ?? (idx === 0 ? startRef.name : idx === result.steps.length - 1 ? destRef.name : 'Hành lang'),
+    instruction: step.instruction,
+  }));
+
+  const usesImageDerived =
+    result.route.verificationStatus === 'image-derived' ||
+    Boolean(result.routeViewModel?.usesImageDerivedSegments);
+
+  const warningSuffix =
+    result.campusId === 'keangnam' && usesImageDerived
+      ? ` (${REFERENCE_ROUTE_WARNING_TEXT}).`
+      : '.';
+
+  const answer = `Lộ trình từ ${startRef.name} đến ${destRef.name} (${floorName}) gồm ${steps.length} bước${warningSuffix}`;
+
+  return {
+    status: 'ok',
+    answer,
+    start_assumed: options.startAssumed ?? (result.campusId === 'minh-khai'),
+    start: startRef,
+    destination: destRef,
+    steps,
+    candidates: [],
+    error_code: null,
+    error_message: null,
   };
 }

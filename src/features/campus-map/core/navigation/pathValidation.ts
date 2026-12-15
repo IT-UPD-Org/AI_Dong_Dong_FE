@@ -2,6 +2,8 @@ import {
   boundingBoxesOverlap,
   computeBoundingBox,
   DEFAULT_INTERIOR_OVERLAP_EPSILON,
+  isPointInPolygon,
+  isPointStrictlyInPolygon,
   pointToSegmentDistance,
   segmentEntersPolygonInterior,
   segmentProperIntersectionPoint,
@@ -85,7 +87,8 @@ function buildGeometrySafetyContext(dataset: SpatialFloorDataset): GeometrySafet
       room.kind === 'unmapped_area' ||
       room.kind === 'building_core' ||
       room.accessStatus === 'restricted' ||
-      room.verificationStatus === 'unverified'
+      room.verificationStatus === 'unverified' ||
+      (room.kind !== 'coded_room' && room.accessStatus === 'unknown')
     ) {
       hardObstacles.push(indexed);
     } else if (room.kind === 'coded_room') {
@@ -286,6 +289,144 @@ export function validatePathSafety(
   }
   return {
     safe: violations.length === 0,
+    violations,
+  };
+}
+
+export type NavigationGraphViolationKind =
+  | PathSafetyViolationKind
+  | 'node_outside_floor'
+  | 'node_inside_forbidden_obstacle'
+  | 'invalid_edge_endpoint'
+  | 'invalid_edge_cost'
+  | 'self_loop_edge';
+
+export interface NavigationGraphSafetyViolation {
+  readonly kind: NavigationGraphViolationKind;
+  readonly entityId: string;
+  readonly obstacleId?: string;
+  readonly message: string;
+}
+
+export interface NavigationGraphSafetyReport {
+  readonly safe: boolean;
+  readonly nodeCount: number;
+  readonly edgeCount: number;
+  readonly traversableEdgeCount: number;
+  readonly violations: readonly NavigationGraphSafetyViolation[];
+}
+
+/**
+ * Validates every node and edge in `dataset.navigation` against architectural geometry:
+ * - Every node has finite coordinates inside the floor perimeter and outside hard obstacles
+ *   (`unmapped_area`, `building_core`, restricted/unverified/unknown non-coded spaces).
+ * - Every edge references valid existing nodes with non-negative finite planar cost and no self-loops.
+ * - Every traversable edge passes full segment safety validation (zero wall crossings outside
+ *   traversable doors, zero column hits, zero classroom cutting, zero unmapped/core transit).
+ */
+export function validateNavigationGraphSafety(
+  dataset: SpatialFloorDataset,
+): NavigationGraphSafetyReport {
+  const ctx = getSafetyContext(dataset);
+  const violations: NavigationGraphSafetyViolation[] = [];
+  const nodeMap = new Map<string, NavigationNode>();
+
+  for (const node of dataset.navigation.nodes) {
+    nodeMap.set(node.id, node);
+
+    const { x, y } = node.position;
+    if (
+      !Number.isFinite(x) ||
+      !Number.isFinite(y) ||
+      !isPointInPolygon(node.position, dataset.floor.polygon, true, 2.0)
+    ) {
+      violations.push({
+        kind: 'node_outside_floor',
+        entityId: node.id,
+        message: `NavigationNode "${node.id}" (${x}, ${y}) lies outside floor footprint.`,
+      });
+    }
+
+    if (node.accessStatus !== 'restricted' && node.verificationStatus !== 'unverified') {
+      for (const obs of ctx.hardObstacles) {
+        if (isPointStrictlyInPolygon(node.position, obs.polygon, DEFAULT_INTERIOR_OVERLAP_EPSILON)) {
+          violations.push({
+            kind: 'node_inside_forbidden_obstacle',
+            entityId: node.id,
+            obstacleId: obs.id,
+            message: `NavigationNode "${node.id}" lies inside forbidden ${obs.kind} "${obs.id}".`,
+          });
+        }
+      }
+    }
+  }
+
+  let traversableEdgeCount = 0;
+
+  for (let i = 0; i < dataset.navigation.edges.length; i++) {
+    const edge = dataset.navigation.edges[i];
+    const fromNode = nodeMap.get(edge.fromNodeId);
+    const toNode = nodeMap.get(edge.toNodeId);
+
+    if (!fromNode || !toNode) {
+      violations.push({
+        kind: 'invalid_edge_endpoint',
+        entityId: edge.id,
+        message: `NavigationEdge "${edge.id}" references missing node(s): ${edge.fromNodeId} -> ${edge.toNodeId}.`,
+      });
+      continue;
+    }
+
+    if (edge.fromNodeId === edge.toNodeId) {
+      violations.push({
+        kind: 'self_loop_edge',
+        entityId: edge.id,
+        message: `NavigationEdge "${edge.id}" is a self-loop on "${edge.fromNodeId}".`,
+      });
+      continue;
+    }
+
+    if (!Number.isFinite(edge.planarCost) || edge.planarCost < 0) {
+      violations.push({
+        kind: 'invalid_edge_cost',
+        entityId: edge.id,
+        message: `NavigationEdge "${edge.id}" has invalid planarCost ${edge.planarCost}.`,
+      });
+      continue;
+    }
+
+    if (!edge.traversableByDefault || edge.verificationStatus === 'unverified') {
+      continue;
+    }
+
+    traversableEdgeCount += 1;
+
+    const allowedRoomIds = new Set<string>();
+    if (fromNode.roomId) allowedRoomIds.add(fromNode.roomId);
+    if (toNode.roomId) allowedRoomIds.add(toNode.roomId);
+
+    const segViolations = validateRouteSegmentSafety(
+      dataset,
+      fromNode,
+      toNode,
+      allowedRoomIds,
+      i,
+    );
+    for (const v of segViolations) {
+      violations.push({
+        kind: v.kind,
+        entityId: edge.id,
+        obstacleId: v.obstacleId,
+        message: v.message,
+      });
+    }
+  }
+
+  return {
+    safe: violations.length === 0,
+    nodeCount: dataset.navigation.nodes.length,
+    edgeCount: dataset.navigation.edges.length,
+    traversableEdgeCount,
     violations,
   };
 }

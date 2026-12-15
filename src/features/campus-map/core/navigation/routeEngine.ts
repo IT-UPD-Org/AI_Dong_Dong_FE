@@ -16,6 +16,7 @@ import type {
   PointOfInterest,
   RoomCategory,
   RouteResult,
+  SpatialDoor,
   SpatialFloorDataset,
   SpatialRoom,
   SpatialZone,
@@ -98,6 +99,7 @@ interface FilteredGraph {
   readonly roomMap: Map<string, SpatialRoom>;
   readonly poiMap: Map<string, PointOfInterest>;
   readonly zoneMap: Map<SpatialZoneId, SpatialZone>;
+  readonly doorMap: Map<string, SpatialDoor>;
   readonly heuristicScale: number;
 }
 
@@ -180,7 +182,8 @@ function isRoomBlocked(room: SpatialRoom): boolean {
     room.kind === 'unmapped_area' ||
     room.kind === 'building_core' ||
     room.accessStatus === 'restricted' ||
-    room.verificationStatus === 'unverified'
+    room.verificationStatus === 'unverified' ||
+    (room.kind !== 'coded_room' && room.accessStatus === 'unknown')
   );
 }
 
@@ -212,6 +215,23 @@ function buildFilteredGraph(dataset: SpatialFloorDataset): FilteredGraph {
     if (node.roomId) {
       const room = roomMap.get(node.roomId);
       if (room && isRoomBlocked(room)) {
+        continue;
+      }
+    }
+    if (node.doorId) {
+      const door = doorMap.get(node.doorId);
+      if (
+        door &&
+        (!door.traversable ||
+          door.accessStatus === 'restricted' ||
+          door.verificationStatus === 'unverified')
+      ) {
+        continue;
+      }
+    }
+    if (node.poiId) {
+      const poi = poiMap.get(node.poiId);
+      if (poi && (poi.accessStatus === 'restricted' || poi.verificationStatus === 'unverified')) {
         continue;
       }
     }
@@ -279,6 +299,7 @@ function buildFilteredGraph(dataset: SpatialFloorDataset): FilteredGraph {
     roomMap,
     poiMap,
     zoneMap,
+    doorMap,
     heuristicScale,
   };
 }
@@ -474,6 +495,7 @@ export function resolveNavigationEndpoint(
       g.id === trimmed ||
       normalizeCompactCode(g.groupCode) === compact ||
       normalizeSearchText(g.nameVi) === norm ||
+      normalizeSearchText(g.nameEn) === norm ||
       g.aliases.some((a) => normalizeSearchText(a) === norm),
   );
   if (group) {
@@ -542,6 +564,14 @@ export function resolveNavigationEndpoint(
         reasonCode: 'UNVERIFIED_ENDPOINT',
         messageVi:
           'Điểm này chưa được xác minh trên sơ đồ nên không hỗ trợ chỉ đường.',
+      };
+    }
+    if (room.kind !== 'coded_room' && room.accessStatus === 'unknown') {
+      return {
+        ok: false,
+        reasonCode: 'RESTRICTED_ENDPOINT',
+        messageVi:
+          'Khu vực này chưa xác minh quyền tiếp cận công khai, không thể tạo tuyến đường tới đây.',
       };
     }
 
@@ -721,7 +751,7 @@ function runMultiEndpointAStar(
       const nextNode = graph.nodeMap.get(adj.toNodeId);
       if (!nextNode) continue;
 
-      // Never allow transiting through an intermediate coded_room anchor (ZERO classroom-cutting!)
+      // Never allow transiting through an intermediate coded_room or non-public room anchor (ZERO classroom-cutting!)
       if (
         !goalSet.has(nextNode.id) &&
         nextNode.kind === 'room_anchor' &&
@@ -729,7 +759,7 @@ function runMultiEndpointAStar(
         !allowedEndpointRoomIds.has(nextNode.roomId)
       ) {
         const nextRoom = graph.roomMap.get(nextNode.roomId);
-        if (nextRoom && nextRoom.kind === 'coded_room') {
+        if (nextRoom && (nextRoom.kind === 'coded_room' || nextRoom.accessStatus !== 'public')) {
           continue;
         }
       }
@@ -809,7 +839,10 @@ export function computeIndoorRoute(
   );
   if (sharedNodeId) {
     const node = graph.nodeMap.get(sharedNodeId)!;
-    const isImageDerived = node.verificationStatus === 'image-derived';
+    const doorIsImageDerived = Boolean(
+      node.doorId && graph.doorMap.get(node.doorId)?.verificationStatus === 'image-derived',
+    );
+    const isImageDerived = node.verificationStatus === 'image-derived' || doorIsImageDerived;
     const warnings = isImageDerived ? [REFERENCE_ROUTE_WARNING_TEXT] : [];
     const steps = generateTurnByTurnInstructions({
       dataset,
@@ -917,8 +950,16 @@ export function computeIndoorRoute(
     .filter((e): e is NavigationEdge => Boolean(e));
 
   const usesImageDerivedSegments =
-    foundPathNodes.some((n) => n.verificationStatus === 'image-derived') ||
-    traversedEdges.some((e) => e.verificationStatus === 'image-derived');
+    foundPathNodes.some(
+      (n) =>
+        n.verificationStatus === 'image-derived' ||
+        Boolean(n.doorId && graph.doorMap.get(n.doorId)?.verificationStatus === 'image-derived'),
+    ) ||
+    traversedEdges.some(
+      (e) =>
+        e.verificationStatus === 'image-derived' ||
+        Boolean(e.doorId && graph.doorMap.get(e.doorId)?.verificationStatus === 'image-derived'),
+    );
 
   const verificationStatus: VerificationStatus = usesImageDerivedSegments
     ? 'image-derived'
@@ -1037,7 +1078,24 @@ export function listRoutableEndpoints(
     }
   }
 
-  // 2. Coded rooms (including E01 Library) & standalone walkable functional spaces
+  // 2. Logical Room Groups (e.g. Hội trường A05 -> A05-1 & A05-2)
+  const logicalGroupOptions: RouteEndpointOption[] = [];
+  for (const group of dataset.logicalGroups) {
+    if (group.verificationStatus === 'unverified') continue;
+    const resolved = resolveNavigationEndpoint(dataset, group.id, options);
+    if (!resolved.ok) continue;
+
+    logicalGroupOptions.push({
+      id: group.id,
+      label: group.nameVi,
+      code: group.groupCode,
+      zoneLabel: formatShortZoneLabel(graph.zoneMap.get(group.zoneId), group.zoneId),
+      category: resolved.endpoint.category,
+      isSuggestedStart: false,
+    });
+  }
+
+  // 3. Coded rooms (including E01 Library) & standalone walkable functional spaces
   for (const room of dataset.rooms) {
     if (isRoomBlocked(room)) continue;
     if (coveredRoomIds.has(room.id)) continue;
@@ -1056,13 +1114,14 @@ export function listRoutableEndpoints(
   }
 
   otherPois.sort((a, b) => a.label.localeCompare(b.label, 'vi'));
+  logicalGroupOptions.sort((a, b) => (a.code ?? a.label).localeCompare(b.code ?? b.label, 'vi'));
   codedRoomOptions.sort((a, b) => {
     const keyA = a.code ?? a.label;
     const keyB = b.code ?? b.label;
     return keyA.localeCompare(keyB, 'vi');
   });
 
-  return [...suggestedStarts, ...otherPois, ...codedRoomOptions];
+  return [...suggestedStarts, ...otherPois, ...logicalGroupOptions, ...codedRoomOptions];
 }
 
 function toEndpointOption(endpoint: ResolvedRouteEndpoint | null | undefined): RouteEndpointOption | null {

@@ -1,7 +1,13 @@
+import { FORBIDDEN_ZONE_C_ODD_CODES } from '../validation/validateSpatialDataset';
+
 /**
  * Deterministic Vietnamese & room-code text normalization helpers
  * for UAI Smart Campus Map local search.
  */
+
+const FORBIDDEN_ZONE_C_ODD_SET: ReadonlySet<string> = new Set(
+  FORBIDDEN_ZONE_C_ODD_CODES.map((code) => code.toUpperCase()),
+);
 
 /**
  * Strips Vietnamese diacritics (including đ/Đ -> d), normalizes case to lowercase,
@@ -43,10 +49,41 @@ export function tokenizeSearchText(raw: string): string[] {
 }
 
 /**
+ * Extracts an uppercase room-code candidate from queries like "C07", "Phòng C15",
+ * "Room C25", "B12-A", or "A12" without fabricating or fuzzy-correcting missing codes.
+ * Returns null for non-code text queries (e.g. "Thư viện", "Căn tin", "4MF").
+ */
+export function extractRoomCodeCandidate(raw: string): string | null {
+  const norm = normalizeSearchText(raw);
+  if (!norm) return null;
+
+  const stripped = norm
+    .replace(/^(?:phong|room|hoi truong|hall|giang duong)\s+/i, '')
+    .trim();
+  if (!stripped) return null;
+
+  const compact = normalizeCompactCode(stripped);
+  if (/^[a-z]\d{2}[a-z0-9]?$/.test(compact)) {
+    return compact.toUpperCase();
+  }
+  return null;
+}
+
+/**
+ * Returns true if the query targets one of the non-existent Zone C odd room codes
+ * (`C07`, `C09`, `C11`, `C13`, `C15`, `C17`, `C19`, `C21`, `C23`, `C25`).
+ */
+export function isForbiddenZoneCOddCodeQuery(raw: string): boolean {
+  const candidate = extractRoomCodeCandidate(raw);
+  return candidate !== null && FORBIDDEN_ZONE_C_ODD_SET.has(candidate);
+}
+
+/**
  * Extracts a plausible room-code token shape (e.g., A05-1, A05 2, B12A, C08, E01)
  * without fabricating or fuzzy-correcting missing codes.
  */
 export function looksLikeRoomCodeQuery(raw: string): boolean {
+  if (extractRoomCodeCandidate(raw) !== null) return true;
   const compact = normalizeCompactCode(raw);
   return /^[a-z]\d{1,2}[a-z0-9]?$/.test(compact) || /^[a-z]\d{2}\d$/.test(compact);
 }
