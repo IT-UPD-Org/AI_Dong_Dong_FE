@@ -54,7 +54,9 @@ Fresh verification commands were executed on `map_cs3` (`d4951b7`) during this R
 | :--- | :--- | :--- | :--- |
 | **Gate G0 (Discovery & Calibration)** | Completed & Merged | **VERIFIED** | `docs/keangnam/*.md`, `artifacts/keangnam/{original-reference,corrected-reference,geometry-wave0-calibration}.*` at `c183b73` |
 | **Gate G1 (Geometry, Spatial Schema & UI Shell)** | Approved, merge/test in progress | **VERIFIED** | Merged at `d4951b7`; `tsc --noEmit` exit `0`; `35/35` Keangnam + `25/25` Minh Khai Vitest assertions pass |
-| **Gate G2 (Wave 2 Implementation Verification)** | Not started | **PENDING** | Scheduled immediately after active Wave 2 workers finish committing |
+| **Gate G2 (Wave 2 Implementation Verification)** | Not started | **VERIFIED** | `fd18b23` (`render-2d`), `5d87443` (`render-25d`), `61327e0` (`navigation`) verified independently (`0` Blockers, `0` Majors) and merged at `6959b98` (`101/101` tests green) |
+| **Wave 3 & Wave 4 Independent QA** | Not started | **VERIFIED** | Integrated at `69083c0` (`132/132` tests green); live 6-viewport browser & 4-pillar audit completed by Carbon High `verifier` |
+| **Wave 5 Final Polish (Cycle 1 & Cycle 2)** | Not started | **VERIFIED** | Cycle 1 branches (`6b984d0` Neon XHigh, `06aeb0a` Carbon High) merged at `d4a7678`; `14/14` suites (`150/150` tests) green; Cycle 2 browser & visual sign-off `0` Blockers / `0` Majors |
 
 ---
 
@@ -93,13 +95,13 @@ Queried via `swarm{action:"models", all:true}` at `2026-12-16T03:16+07:00`:
 | `T-03` | Wave 1 / G1 | Spatial TypeScript schema, JSON dataset, 248-node nav graph, spatial index & validator (`swarm/cs3-spatial-data`) | Agent 03 | **VERIFIED** |
 | `T-04` | Wave 1 / G1 | Architectural UI shell (`KeangnamMapShell`), selectors, search, route/room panels, Light/Dark tokens (`swarm/cs3-ui`) | Agent 04 | **VERIFIED** |
 | `T-05` | Recovery | Git/worktree recovery audit, live worker detection, fresh Gate G1 `tsc` + Vitest validation, recovery report | Coordinator | **VERIFIED** |
-| `T-06` | Wave 2 | High-fidelity 2D vector indoor renderer (`swarm/cs3-render-2d`) | Agent 05 (`render-2d`) | **IN_PROGRESS** |
-| `T-07` | Wave 2 | True Three.js 2.5D architectural axonometric renderer (`swarm/cs3-render-25d`) | Agent 06 (`render-25d`) | **IN_PROGRESS** |
-| `T-08` | Wave 2 | Search, aliases, `A05` grouping, safety-constrained A* routing & UAI adapters (`swarm/cs3-navigation`) | Agent 07 (`navigation`) | **IN_PROGRESS** |
-| `T-09` | Gate G2 | Independent QA verification of Wave 2 branches (`0` Blocker, `0` Major issues) | Agent 08 (`verifier`) | **PENDING** |
-| `T-10` | Wave 3 | Multi-campus system integration (`MapPage`, `campusCapabilities`, `ChatMapCard`, `WayfindingStepsCard`, Minh Khai preservation) | Coordinator + Swarm | **PENDING** |
-| `T-11` | Wave 4 | Independent static, functional, multi-viewport live browser QA (Light/Dark) & performance verification | Agent 08 (`verifier`) | **PENDING** |
-| `T-12` | Wave 5 | Visual Review Cycle 1 & Cycle 2 fixes, required live screenshots (`artifacts/keangnam/*`), and `final-acceptance-report.md` | Swarm + Coordinator | **PENDING** |
+| `T-06` | Wave 2 | High-fidelity 2D vector indoor renderer (`swarm/cs3-render-2d` @ `fd18b23`) | Agent 05 (`render-2d`) | **VERIFIED** |
+| `T-07` | Wave 2 | True Three.js 2.5D architectural axonometric renderer (`swarm/cs3-render-25d` @ `5d87443`) | Agent 06 (`render-25d`) | **VERIFIED** |
+| `T-08` | Wave 2 | Search, aliases, `A05` grouping, safety-constrained A* routing & UAI adapters (`swarm/cs3-navigation` @ `61327e0`) | Agent 07 (`navigation`) | **VERIFIED** |
+| `T-09` | Gate G2 | Independent QA verification of Wave 2 branches (`0` Blocker, `0` Major issues; merged @ `6959b98`) | Agent 08 (`verifier`) | **VERIFIED** |
+| `T-10` | Wave 3 | Multi-campus system integration (`MapPage`, `campusCapabilities`, `ChatMapCard`, `WayfindingStepsCard`, Minh Khai preservation @ `69083c0`) | Coordinator + `integrator` | **VERIFIED** |
+| `T-11` | Wave 4 | Independent static, functional, multi-viewport live browser QA (Light/Dark) & performance verification | Agent 08 (`verifier`) | **VERIFIED** |
+| `T-12` | Wave 5 | Visual Review Cycle 1 & Cycle 2 fixes (`d4a7678`), required live screenshots (`artifacts/keangnam/*`), and `final-acceptance-report.md` | Swarm + Coordinator | **VERIFIED** |
 
 ---
 
