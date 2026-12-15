@@ -1,0 +1,519 @@
+{
+  "floorId": "keangnam-floor-04",
+  "zones": [
+    {
+      "id": "zone-a",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "code": "A",
+      "nameVi": "Khu A (Cánh Đông)",
+      "nameEn": "Zone A (East Wing)",
+      "polygon": [
+        {
+          "x": 6780,
+          "y": 1520
+        },
+        {
+          "x": 7315,
+          "y": 1365
+        },
+        {
+          "x": 7315,
+          "y": 1535
+        },
+        {
+          "x": 7375,
+          "y": 1535
+        },
+        {
+          "x": 7375,
+          "y": 4690
+        },
+        {
+          "x": 7455,
+          "y": 4690
+        },
+        {
+          "x": 7455,
+          "y": 4910
+        },
+        {
+          "x": 7430,
+          "y": 4910
+        },
+        {
+          "x": 7313,
+          "y": 5885
+        },
+        {
+          "x": 6715,
+          "y": 5730
+        },
+        {
+          "x": 6715,
+          "y": 5690
+        },
+        {
+          "x": 6445,
+          "y": 5620
+        },
+        {
+          "x": 6445,
+          "y": 5565
+        },
+        {
+          "x": 5940,
+          "y": 5565
+        },
+        {
+          "x": 5940,
+          "y": 5115
+        },
+        {
+          "x": 6795,
+          "y": 5115
+        },
+        {
+          "x": 6795,
+          "y": 4275
+        },
+        {
+          "x": 6790,
+          "y": 4275
+        },
+        {
+          "x": 6790,
+          "y": 3280
+        },
+        {
+          "x": 6375,
+          "y": 3280
+        },
+        {
+          "x": 6375,
+          "y": 3075
+        },
+        {
+          "x": 6790,
+          "y": 3075
+        },
+        {
+          "x": 6790,
+          "y": 2250
+        },
+        {
+          "x": 6780,
+          "y": 2250
+        }
+      ],
+      "labelPosition": {
+        "x": 6978,
+        "y": 3856
+      },
+      "roomIds": [
+        "keangnam-f04-a01",
+        "keangnam-f04-a02",
+        "keangnam-f04-a03",
+        "keangnam-f04-a04",
+        "keangnam-f04-a05-1",
+        "keangnam-f04-a05-2",
+        "keangnam-f04-a06",
+        "keangnam-f04-a07",
+        "keangnam-f04-a08",
+        "keangnam-f04-a09",
+        "keangnam-f04-a10",
+        "keangnam-f04-a11",
+        "keangnam-f04-space-restrooms-ab-e",
+        "keangnam-f04-entrance-4mf",
+        "keangnam-f04-unmapped-a-mid",
+        "keangnam-f04-core-ab-south-pockets"
+      ],
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "zone-b",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "code": "B",
+      "nameVi": "Khu B (Khối Trung tâm & Lõi Tháp)",
+      "nameEn": "Zone B (Central Spine & Tower Cores)",
+      "polygon": [
+        {
+          "x": 5420,
+          "y": 1515
+        },
+        {
+          "x": 5990,
+          "y": 1660
+        },
+        {
+          "x": 5990,
+          "y": 1705
+        },
+        {
+          "x": 6370,
+          "y": 1790
+        },
+        {
+          "x": 6370,
+          "y": 1655
+        },
+        {
+          "x": 6780,
+          "y": 1550
+        },
+        {
+          "x": 6780,
+          "y": 2250
+        },
+        {
+          "x": 6790,
+          "y": 2250
+        },
+        {
+          "x": 6790,
+          "y": 3075
+        },
+        {
+          "x": 6375,
+          "y": 3075
+        },
+        {
+          "x": 6375,
+          "y": 3280
+        },
+        {
+          "x": 6790,
+          "y": 3280
+        },
+        {
+          "x": 6790,
+          "y": 4275
+        },
+        {
+          "x": 6795,
+          "y": 4275
+        },
+        {
+          "x": 6795,
+          "y": 5115
+        },
+        {
+          "x": 5940,
+          "y": 5115
+        },
+        {
+          "x": 5940,
+          "y": 5565
+        },
+        {
+          "x": 6445,
+          "y": 5565
+        },
+        {
+          "x": 6445,
+          "y": 5770
+        },
+        {
+          "x": 5940,
+          "y": 5840
+        },
+        {
+          "x": 5940,
+          "y": 5890
+        },
+        {
+          "x": 5431,
+          "y": 6045
+        },
+        {
+          "x": 5295,
+          "y": 5365
+        },
+        {
+          "x": 5460,
+          "y": 5365
+        },
+        {
+          "x": 5460,
+          "y": 4845
+        },
+        {
+          "x": 5030,
+          "y": 4845
+        },
+        {
+          "x": 5030,
+          "y": 3405
+        },
+        {
+          "x": 5310,
+          "y": 3405
+        },
+        {
+          "x": 5310,
+          "y": 2880
+        },
+        {
+          "x": 5244,
+          "y": 2880
+        },
+        {
+          "x": 5244,
+          "y": 2875
+        }
+      ],
+      "labelPosition": {
+        "x": 5959,
+        "y": 3644
+      },
+      "roomIds": [
+        "keangnam-f04-b01",
+        "keangnam-f04-b02",
+        "keangnam-f04-b03",
+        "keangnam-f04-b04",
+        "keangnam-f04-b05",
+        "keangnam-f04-b06",
+        "keangnam-f04-b07",
+        "keangnam-f04-b08",
+        "keangnam-f04-b09",
+        "keangnam-f04-b10",
+        "keangnam-f04-b11",
+        "keangnam-f04-b12",
+        "keangnam-f04-b12a",
+        "keangnam-f04-space-restrooms-ab-w",
+        "keangnam-f04-space-open-space",
+        "keangnam-f04-unmapped-ab-north",
+        "keangnam-f04-core-bc-escalator-v",
+        "keangnam-f04-core-b-mid-stair",
+        "keangnam-f04-core-ab-north",
+        "keangnam-f04-core-ab-mid",
+        "keangnam-f04-core-ab-south"
+      ],
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "zone-c",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "code": "C",
+      "nameVi": "Khu C (Cánh Bắc & Trung tâm)",
+      "nameEn": "Zone C (North & Central Podium Wing)",
+      "polygon": [
+        {
+          "x": 1025,
+          "y": 2885
+        },
+        {
+          "x": 1480,
+          "y": 2885
+        },
+        {
+          "x": 1480,
+          "y": 2875
+        },
+        {
+          "x": 5244,
+          "y": 2875
+        },
+        {
+          "x": 5244,
+          "y": 2880
+        },
+        {
+          "x": 5310,
+          "y": 2880
+        },
+        {
+          "x": 5310,
+          "y": 3405
+        },
+        {
+          "x": 5030,
+          "y": 3405
+        },
+        {
+          "x": 5030,
+          "y": 4085
+        },
+        {
+          "x": 1490,
+          "y": 4085
+        },
+        {
+          "x": 1490,
+          "y": 4065
+        },
+        {
+          "x": 1065,
+          "y": 4065
+        },
+        {
+          "x": 1065,
+          "y": 3275
+        },
+        {
+          "x": 1025,
+          "y": 3275
+        }
+      ],
+      "labelPosition": {
+        "x": 3109,
+        "y": 3468
+      },
+      "roomIds": [
+        "keangnam-f04-c01",
+        "keangnam-f04-c02",
+        "keangnam-f04-c03",
+        "keangnam-f04-c04",
+        "keangnam-f04-c05",
+        "keangnam-f04-c06",
+        "keangnam-f04-c08",
+        "keangnam-f04-c10",
+        "keangnam-f04-c12",
+        "keangnam-f04-c14",
+        "keangnam-f04-c16",
+        "keangnam-f04-c18",
+        "keangnam-f04-c20",
+        "keangnam-f04-c22",
+        "keangnam-f04-c24",
+        "keangnam-f04-c26",
+        "keangnam-f04-space-elevator-c",
+        "keangnam-f04-space-restrooms-c",
+        "keangnam-f04-space-canteen",
+        "keangnam-f04-space-multimedia-lab",
+        "keangnam-f04-unmapped-c-west",
+        "keangnam-f04-unmapped-c-north",
+        "keangnam-f04-core-c-north",
+        "keangnam-f04-core-c-escalator-h"
+      ],
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "zone-d",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "code": "D",
+      "nameVi": "Khu D (Dãy Phòng học Giữa)",
+      "nameEn": "Zone D (Middle Classroom Row)",
+      "polygon": [
+        {
+          "x": 1490,
+          "y": 4085
+        },
+        {
+          "x": 5030,
+          "y": 4085
+        },
+        {
+          "x": 5030,
+          "y": 4785
+        },
+        {
+          "x": 1490,
+          "y": 4785
+        }
+      ],
+      "labelPosition": {
+        "x": 3260,
+        "y": 4435
+      },
+      "roomIds": [
+        "keangnam-f04-d10",
+        "keangnam-f04-d09",
+        "keangnam-f04-d08",
+        "keangnam-f04-d07",
+        "keangnam-f04-d06",
+        "keangnam-f04-d05",
+        "keangnam-f04-d04",
+        "keangnam-f04-d03",
+        "keangnam-f04-d02",
+        "keangnam-f04-d01"
+      ],
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "zone-e",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "code": "E",
+      "nameVi": "Khu E (Cánh Nam & Thư viện)",
+      "nameEn": "Zone E (South Wing & Library)",
+      "polygon": [
+        {
+          "x": 1490,
+          "y": 4785
+        },
+        {
+          "x": 5030,
+          "y": 4785
+        },
+        {
+          "x": 5030,
+          "y": 4845
+        },
+        {
+          "x": 5460,
+          "y": 4845
+        },
+        {
+          "x": 5460,
+          "y": 5365
+        },
+        {
+          "x": 4550,
+          "y": 5365
+        },
+        {
+          "x": 4550,
+          "y": 5355
+        },
+        {
+          "x": 3160,
+          "y": 5355
+        },
+        {
+          "x": 2820,
+          "y": 5345
+        },
+        {
+          "x": 1985,
+          "y": 5345
+        },
+        {
+          "x": 1985,
+          "y": 5335
+        },
+        {
+          "x": 1445,
+          "y": 5335
+        },
+        {
+          "x": 1445,
+          "y": 5195
+        },
+        {
+          "x": 1490,
+          "y": 5195
+        }
+      ],
+      "labelPosition": {
+        "x": 3467,
+        "y": 5072
+      },
+      "roomIds": [
+        "keangnam-f04-e08",
+        "keangnam-f04-e07",
+        "keangnam-f04-e06",
+        "keangnam-f04-e05",
+        "keangnam-f04-e04",
+        "keangnam-f04-e03",
+        "keangnam-f04-e02",
+        "keangnam-f04-e01",
+        "keangnam-f04-unmapped-e-west",
+        "keangnam-f04-core-e-mep"
+      ],
+      "verificationStatus": "image-derived"
+    }
+  ]
+}

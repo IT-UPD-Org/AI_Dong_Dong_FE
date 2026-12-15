@@ -1,0 +1,141 @@
+{
+  "floorId": "keangnam-floor-04",
+  "defaultActiveOverlayId": null,
+  "overlays": [
+    {
+      "id": "asiacall-2026",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "nameVi": "Hội thảo Quốc tế AsiaCALL 2026",
+      "nameEn": "AsiaCALL 2026 International Conference",
+      "eventDates": "2026-11-14..2026-11-15",
+      "enabledByDefault": false,
+      "isPermanent": false,
+      "plenaryRoomIds": [
+        "keangnam-f04-a05-1",
+        "keangnam-f04-a05-2"
+      ],
+      "parallelRoomIds": [
+        "keangnam-f04-a02",
+        "keangnam-f04-a03",
+        "keangnam-f04-a04",
+        "keangnam-f04-a05-1",
+        "keangnam-f04-a05-2",
+        "keangnam-f04-a06",
+        "keangnam-f04-a07",
+        "keangnam-f04-a08",
+        "keangnam-f04-a11"
+      ],
+      "roomHighlights": [
+        {
+          "roomId": "keangnam-f04-a05-1",
+          "roomCode": "A05-1",
+          "role": "plenary_and_parallel",
+          "badgeVi": "Phiên Toàn thể & Song song (AsiaCALL 2026)",
+          "badgeEn": "Plenary & Parallel Sessions (AsiaCALL 2026)"
+        },
+        {
+          "roomId": "keangnam-f04-a05-2",
+          "roomCode": "A05-2",
+          "role": "plenary_and_parallel",
+          "badgeVi": "Phiên Toàn thể & Song song (AsiaCALL 2026)",
+          "badgeEn": "Plenary & Parallel Sessions (AsiaCALL 2026)"
+        },
+        {
+          "roomId": "keangnam-f04-a02",
+          "roomCode": "A02",
+          "role": "parallel",
+          "badgeVi": "Phiên Song song (AsiaCALL 2026)",
+          "badgeEn": "Parallel Session (AsiaCALL 2026)"
+        },
+        {
+          "roomId": "keangnam-f04-a03",
+          "roomCode": "A03",
+          "role": "parallel",
+          "badgeVi": "Phiên Song song (AsiaCALL 2026)",
+          "badgeEn": "Parallel Session (AsiaCALL 2026)"
+        },
+        {
+          "roomId": "keangnam-f04-a04",
+          "roomCode": "A04",
+          "role": "parallel",
+          "badgeVi": "Phiên Song song (AsiaCALL 2026)",
+          "badgeEn": "Parallel Session (AsiaCALL 2026)"
+        },
+        {
+          "roomId": "keangnam-f04-a06",
+          "roomCode": "A06",
+          "role": "parallel",
+          "badgeVi": "Phiên Song song (AsiaCALL 2026)",
+          "badgeEn": "Parallel Session (AsiaCALL 2026)"
+        },
+        {
+          "roomId": "keangnam-f04-a07",
+          "roomCode": "A07",
+          "role": "parallel",
+          "badgeVi": "Phiên Song song (AsiaCALL 2026)",
+          "badgeEn": "Parallel Session (AsiaCALL 2026)"
+        },
+        {
+          "roomId": "keangnam-f04-a08",
+          "roomCode": "A08",
+          "role": "parallel",
+          "badgeVi": "Phiên Song song (AsiaCALL 2026)",
+          "badgeEn": "Parallel Session (AsiaCALL 2026)"
+        },
+        {
+          "roomId": "keangnam-f04-a11",
+          "roomCode": "A11",
+          "role": "parallel",
+          "badgeVi": "Phiên Song song (AsiaCALL 2026)",
+          "badgeEn": "Parallel Session (AsiaCALL 2026)"
+        }
+      ],
+      "temporaryZones": [
+        {
+          "id": "keangnam-f04-event-asiacall2026-checkin-zone",
+          "poiId": "keangnam-f04-event-asiacall2026-checkin",
+          "nameVi": "Khu vực Check-in tạm thời (AsiaCALL 2026)",
+          "nameEn": "Temporary Check-in Desk (AsiaCALL 2026)",
+          "role": "checkin",
+          "polygon": [
+            {
+              "x": 3095,
+              "y": 3550
+            },
+            {
+              "x": 3295,
+              "y": 3550
+            },
+            {
+              "x": 3295,
+              "y": 4080
+            },
+            {
+              "x": 3095,
+              "y": 4080
+            }
+          ],
+          "labelPosition": {
+            "x": 3195,
+            "y": 3815
+          },
+          "blocksPermanentCorridor": false,
+          "notes": "Bàn đón tiếp tạm thời trong khuôn khổ hội thảo AsiaCALL 2026 (14–15/11/2026); không chắn hành lang thường trực."
+        }
+      ],
+      "poiAnnotations": [
+        {
+          "poiId": "keangnam-f04-poi-canteen",
+          "subtitleVi": "(Khu vực Tea-break / Ăn trưa hội thảo)",
+          "subtitleEn": "(Tea-break/Luncheon Area)"
+        }
+      ],
+      "sourceRefs": [
+        "SRC-01",
+        "SRC-03"
+      ],
+      "verificationStatus": "confirmed"
+    }
+  ]
+}

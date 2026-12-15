@@ -1,0 +1,49 @@
+{
+  "id": "keangnam",
+  "timetableCode": "KEANGNAM",
+  "shortCode": "CS3",
+  "nameVi": "Cơ sở liên ngành Keangnam – Trường Đại học Phương Đông",
+  "nameEn": "UPD Keangnam Interdisciplinary Campus",
+  "shortNameVi": "Cơ sở Keangnam",
+  "shortNameEn": "Keangnam Campus",
+  "universityVi": "Trường Đại học Phương Đông",
+  "universityEn": "University of Phuong Dong (UPD)",
+  "addressVi": "Tầng 4, Tòa nhà Keangnam Landmark 72, Lô E6, Phường Yên Hòa, Thành phố Hà Nội",
+  "addressEn": "Level 04, Keangnam Landmark 72, Plot E6, Yen Hoa Ward, Hanoi, Vietnam",
+  "defaultBuildingId": "keangnam-landmark72",
+  "defaultFloorId": "keangnam-floor-04",
+  "buildings": [
+    {
+      "id": "keangnam-landmark72",
+      "campusId": "keangnam",
+      "nameVi": "Tòa nhà Keangnam Landmark 72",
+      "nameEn": "Keangnam Hanoi Landmark Tower (Landmark 72)",
+      "addressVi": "Lô E6, Đường Phạm Hùng, Phường Yên Hòa, Thành phố Hà Nội",
+      "addressEn": "Plot E6, Pham Hung Road, Yen Hoa Ward, Hanoi, Vietnam",
+      "floorIds": [
+        "keangnam-floor-04"
+      ],
+      "scopeNoteVi": "Tòa phức hợp đa mục đích Keangnam Landmark 72; bản đồ số này chỉ thể hiện phạm vi không gian đào tạo liên ngành Tầng 4 của Trường Đại học Phương Đông (UPD) theo sơ đồ gốc.",
+      "scopeNoteEn": "Multi-tenant Keangnam Landmark 72 complex; this digital twin covers exclusively UPD's mapped Level 04 interdisciplinary academic perimeter.",
+      "sourceRefs": [
+        "SRC-01",
+        "SRC-02",
+        "SRC-03",
+        "SRC-06",
+        "SRC-07"
+      ],
+      "verificationStatus": "confirmed"
+    }
+  ],
+  "disclaimerVi": "Sơ đồ phục vụ tra cứu phòng học và định hướng tham khảo trong phạm vi Tầng 4 Cơ sở Keangnam của Trường Đại học Phương Đông. Không có tỷ lệ mét kỹ thuật, không có hướng Bắc địa lý và không sử dụng làm sơ đồ thoát hiểm khẩn cấp.",
+  "disclaimerEn": "Academic indoor wayfinding reference for UPD's Level 04 perimeter at Keangnam Landmark 72. Contains no certified metric scale, no geographic North bearing, and must not be used for emergency fire egress.",
+  "sourceRefs": [
+    "SRC-01",
+    "SRC-02",
+    "SRC-03",
+    "SRC-05",
+    "SRC-06",
+    "SRC-07",
+    "SRC-08"
+  ]
+}

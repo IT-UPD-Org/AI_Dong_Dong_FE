@@ -1,0 +1,5659 @@
+{
+  "floorId": "keangnam-floor-04",
+  "defaultStartNodeIds": [
+    "keangnam-f04-space-elevator-c-nav-anchor",
+    "keangnam-f04-entrance-4mf-nav-anchor"
+  ],
+  "nodes": [
+    {
+      "id": "keangnam-f04-nav-cnw-1315",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1315,
+        "y": 3350
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cnw-1800",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1800,
+        "y": 3350
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cnw-2022",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2022,
+        "y": 3350
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cnw-2395",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2395,
+        "y": 3350
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cnw-2550",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2550,
+        "y": 3350
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cnw-3175",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3175,
+        "y": 3350
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cne-3175",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3175,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cne-3285",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3285,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cne-3322",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3322,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cne-3855",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3855,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cne-4215",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4215,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cne-4245",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4245,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cne-4525",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4525,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cne-4545",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4545,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cne-4825",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4825,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cne-4912",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4912,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cne-5000",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5000,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cne-5482",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5482,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cne-5885",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-1942",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1942,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-1980",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1980,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-2228",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2228,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-2342",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2342,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-2558",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2558,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-2698",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2698,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-2962",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2962,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-3198",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3198,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-3322",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3322,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-3618",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3618,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-3938",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3938,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-4258",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4258,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-4578",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4578,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-4898",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4898,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-4912",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4912,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-cd-5000",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5000,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dew-1942",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1942,
+        "y": 4810
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dew-2192",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2192,
+        "y": 4810
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dew-2472",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2472,
+        "y": 4810
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dew-2752",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2752,
+        "y": 4810
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dew-3322",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3322,
+        "y": 4810
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dee-3322",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3322,
+        "y": 4780
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dee-3368",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3368,
+        "y": 4780
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dee-3718",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3718,
+        "y": 4780
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dee-4098",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4098,
+        "y": 4780
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dee-4478",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4478,
+        "y": 4780
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dee-4710",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4710,
+        "y": 4780
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dee-5000",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5000,
+        "y": 4780
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dee-5220",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5220,
+        "y": 4780
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dee-5425",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5425,
+        "y": 4780
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-dee-5885",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 4780
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-ab0-5885",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 2195
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-ab0-6300",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6300,
+        "y": 2195
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-ab0-6845",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 2195
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-ab1-5885",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 3675
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-ab1-6845",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 3675
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-ab2-5885",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 4175
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-ab2-6845",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 4175
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-ab3-5885",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 5180
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-ab3-6345",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6345,
+        "y": 5180
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-ab3-6845",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 5180
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-wd10-4152",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1942,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-wd10-4665",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1942,
+        "y": 4665
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-wd10-4810",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1942,
+        "y": 4810
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-mid-3385",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3322,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-mid-3585",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3322,
+        "y": 3585
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-mid-3592",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3322,
+        "y": 3592
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-mid-3965",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3322,
+        "y": 3965
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-mid-4152",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3322,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-mid-4780",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3322,
+        "y": 4780
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-mid-4810",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3322,
+        "y": 4810
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-ecd-3385",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5000,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-ecd-4152",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5000,
+        "y": 4152
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-ecd-4780",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5000,
+        "y": 4780
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-2080",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 2080
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-2115",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 2115
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-2195",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 2195
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-2535",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 2535
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-3135",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 3135
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-3385",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 3385
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-3600",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 3600
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-3675",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 3675
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-3870",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 3870
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-4175",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 4175
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-4310",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 4310
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-4780",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 4780
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-4965",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 4965
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-5180",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 5180
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-5525",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 5525
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-bsp-5635",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5885,
+        "y": 5635
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-1740",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 1740
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-1825",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 1825
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-2125",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 2125
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-2195",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 2195
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-2535",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 2535
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-2930",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 2930
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-3135",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 3135
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-3630",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 3630
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-3675",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 3675
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-3778",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 3778
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-3995",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 3995
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-4125",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 4125
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-4175",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 4175
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-4465",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 4465
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-5180",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 5180
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-5225",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 5225
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-5370",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 5370
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-asp-5520",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6845,
+        "y": 5520
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-b056-1",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5482,
+        "y": 3380
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-b056-2",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5482,
+        "y": 3220
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-nav-b056-3",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5482,
+        "y": 3060
+      },
+      "kind": "corridor_junction",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-a01-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 7060,
+        "y": 1560
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-a01",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-a02-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 7140,
+        "y": 1850
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-a02",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-a03-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 7140,
+        "y": 2222
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-a03",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-a04-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 7140,
+        "y": 2638
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-a04",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-a05-1-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 7122,
+        "y": 3052
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-a05-1",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-a05-2-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 7122,
+        "y": 3482
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-a05-2",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-a06-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 7142,
+        "y": 3952
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-a06",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-a07-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 7142,
+        "y": 4292
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-a07",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-a08-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 7161,
+        "y": 5107
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-a08",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-a09-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 7141,
+        "y": 5434
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-a09",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-a10-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 7020,
+        "y": 5675
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-a10",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-a11-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6192,
+        "y": 5405
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-a11",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-b01-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6180,
+        "y": 2025
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-b01",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-b02-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5710,
+        "y": 1825
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-b02",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-b03-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5583,
+        "y": 2241
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-b03",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-b04-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5556,
+        "y": 2666
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-b04",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-b05-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5565,
+        "y": 2962
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-b05",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-b06-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5595,
+        "y": 3200
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-b06",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-b07-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5602,
+        "y": 3558
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-b07",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-b08-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5602,
+        "y": 3870
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-b08",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-b09-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5602,
+        "y": 4312
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-b09",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-b10-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5645,
+        "y": 5105
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-b10",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-b11-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5558,
+        "y": 5521
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-b11",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-b12-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5650,
+        "y": 5840
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-b12",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-b12a-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6190,
+        "y": 5690
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-b12a",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c01-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4432,
+        "y": 3120
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c01",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c02-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4795,
+        "y": 3640
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c02",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c03-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4120,
+        "y": 3120
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c03",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c04-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4795,
+        "y": 3940
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c04",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c05-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1990,
+        "y": 3080
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c05",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c06-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4470,
+        "y": 3785
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c06",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c08-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4185,
+        "y": 3785
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c08",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c10-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3915,
+        "y": 3785
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c10",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c12-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3582,
+        "y": 3640
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c12",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c14-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3582,
+        "y": 3940
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c14",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c16-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2850,
+        "y": 4020
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c16",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c18-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2450,
+        "y": 4020
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c18",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c20-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2945,
+        "y": 3572
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c20",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c22-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2545,
+        "y": 3572
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c22",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c24-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1292,
+        "y": 3562
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c24",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-c26-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1292,
+        "y": 3890
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-c26",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-d10-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1698,
+        "y": 4435
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-d10",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-d09-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2140,
+        "y": 4468
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-d09",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-d08-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2465,
+        "y": 4468
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-d08",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-d07-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2792,
+        "y": 4468
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-d07",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-d06-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3112,
+        "y": 4468
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-d06",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-d05-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3532,
+        "y": 4468
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-d05",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-d04-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3850,
+        "y": 4468
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-d04",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-d03-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4170,
+        "y": 4468
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-d03",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-d02-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4490,
+        "y": 4468
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-d02",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-d01-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4810,
+        "y": 4468
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-d01",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-e08-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2122,
+        "y": 5090
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-e08",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-e07-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2400,
+        "y": 5090
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-e07",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-e06-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2680,
+        "y": 5090
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-e06",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-e05-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3298,
+        "y": 5100
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-e05",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-e04-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3612,
+        "y": 5100
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-e04",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-e03-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3980,
+        "y": 5100
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-e03",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-e02-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4360,
+        "y": 5100
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-e02",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-e01-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5005,
+        "y": 5105
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-e01",
+      "verificationStatus": "confirmed",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-space-elevator-c-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2550,
+        "y": 3210
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-space-elevator-c",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-space-restrooms-c-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3328,
+        "y": 3120
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-space-restrooms-c",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-space-restrooms-ab-w-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6148,
+        "y": 3178
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-space-restrooms-ab-w",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-space-restrooms-ab-e-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6582,
+        "y": 3178
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-space-restrooms-ab-e",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-space-canteen-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4950,
+        "y": 3108
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-space-canteen",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-space-multimedia-lab-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1885,
+        "y": 3752
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-space-multimedia-lab",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-space-open-space-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5428,
+        "y": 4625
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-space-open-space",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-entrance-4mf-nav-anchor",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 7122,
+        "y": 3778
+      },
+      "kind": "room_anchor",
+      "roomId": "keangnam-f04-entrance-4mf",
+      "verificationStatus": "confirmed",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-door-a01-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6840,
+        "y": 1685
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-a01",
+      "doorId": "keangnam-f04-door-a01",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-a02-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6905,
+        "y": 1825
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-a02",
+      "doorId": "keangnam-f04-door-a02",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-a03-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6905,
+        "y": 2125
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-a03",
+      "doorId": "keangnam-f04-door-a03",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-a04-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6905,
+        "y": 2535
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-a04",
+      "doorId": "keangnam-f04-door-a04",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-a05-1-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6870,
+        "y": 2930
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-a05-1",
+      "doorId": "keangnam-f04-door-a05-1",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-a05-2-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6870,
+        "y": 3630
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-a05-2",
+      "doorId": "keangnam-f04-door-a05-2",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-a06-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6910,
+        "y": 3995
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-a06",
+      "doorId": "keangnam-f04-door-a06",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-a07-n-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6910,
+        "y": 4125
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-a07",
+      "doorId": "keangnam-f04-door-a07-n",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-a07-s-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6910,
+        "y": 4465
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-a07",
+      "doorId": "keangnam-f04-door-a07-s",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-a08-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6915,
+        "y": 5225
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-a08",
+      "doorId": "keangnam-f04-door-a08",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-a09-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6915,
+        "y": 5370
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-a09",
+      "doorId": "keangnam-f04-door-a09",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-a10-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6850,
+        "y": 5560
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-a10",
+      "doorId": "keangnam-f04-door-a10",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-a11-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6345,
+        "y": 5245
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-a11",
+      "doorId": "keangnam-f04-door-a11",
+      "verificationStatus": "confirmed",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-b01-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6300,
+        "y": 2145
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-b01",
+      "doorId": "keangnam-f04-door-b01",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-b02-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5890,
+        "y": 2025
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-b02",
+      "doorId": "keangnam-f04-door-b02",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-b03-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5840,
+        "y": 2115
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-b03",
+      "doorId": "keangnam-f04-door-b03",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-b04-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5840,
+        "y": 2535
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-b04",
+      "doorId": "keangnam-f04-door-b04",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-b05-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5482,
+        "y": 3045
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-b05",
+      "doorId": "keangnam-f04-door-b05",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-b06-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5510,
+        "y": 3220
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-b06",
+      "doorId": "keangnam-f04-door-b06",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-b07-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5825,
+        "y": 3600
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-b07",
+      "doorId": "keangnam-f04-door-b07",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-b08-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5825,
+        "y": 3870
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-b08",
+      "doorId": "keangnam-f04-door-b08",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-b09-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5825,
+        "y": 4310
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-b09",
+      "doorId": "keangnam-f04-door-b09",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-b10-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5830,
+        "y": 4965
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-b10",
+      "doorId": "keangnam-f04-door-b10",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-b11-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5790,
+        "y": 5525
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-b11",
+      "doorId": "keangnam-f04-door-b11",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-b12-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5860,
+        "y": 5685
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-b12",
+      "doorId": "keangnam-f04-door-b12",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-b12a-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5940,
+        "y": 5635
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-b12a",
+      "doorId": "keangnam-f04-door-b12a",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c01-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4525,
+        "y": 3365
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c01",
+      "doorId": "keangnam-f04-door-c01",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c02-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4912,
+        "y": 3485
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c02",
+      "doorId": "keangnam-f04-door-c02",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c03-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4215,
+        "y": 3365
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c03",
+      "doorId": "keangnam-f04-door-c03",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c04-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4912,
+        "y": 4085
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c04",
+      "doorId": "keangnam-f04-door-c04",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c05-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2022,
+        "y": 3275
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c05",
+      "doorId": "keangnam-f04-door-c05",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c06-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4545,
+        "y": 3485
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c06",
+      "doorId": "keangnam-f04-door-c06",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c08-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4245,
+        "y": 3485
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c08",
+      "doorId": "keangnam-f04-door-c08",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c10-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3855,
+        "y": 3485
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c10",
+      "doorId": "keangnam-f04-door-c10",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c12-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3385,
+        "y": 3585
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c12",
+      "doorId": "keangnam-f04-door-c12",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c14-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3385,
+        "y": 3965
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c14",
+      "doorId": "keangnam-f04-door-c14",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c16-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2962,
+        "y": 4085
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c16",
+      "doorId": "keangnam-f04-door-c16",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c18-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2342,
+        "y": 4085
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c18",
+      "doorId": "keangnam-f04-door-c18",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c20-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3050,
+        "y": 3592
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c20",
+      "doorId": "keangnam-f04-door-c20",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c22-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2395,
+        "y": 3420
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c22",
+      "doorId": "keangnam-f04-door-c22",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c24-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1315,
+        "y": 3410
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c24",
+      "doorId": "keangnam-f04-door-c24",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-c26-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1520,
+        "y": 3995
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-c26",
+      "doorId": "keangnam-f04-door-c26",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-d10-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1905,
+        "y": 4665
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-d10",
+      "doorId": "keangnam-f04-door-d10",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-d09-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2228,
+        "y": 4220
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-d09",
+      "doorId": "keangnam-f04-door-d09",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-d08-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2558,
+        "y": 4220
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-d08",
+      "doorId": "keangnam-f04-door-d08",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-d07-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2698,
+        "y": 4220
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-d07",
+      "doorId": "keangnam-f04-door-d07",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-d06-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3198,
+        "y": 4220
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-d06",
+      "doorId": "keangnam-f04-door-d06",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-d05-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3618,
+        "y": 4220
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-d05",
+      "doorId": "keangnam-f04-door-d05",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-d04-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3938,
+        "y": 4220
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-d04",
+      "doorId": "keangnam-f04-door-d04",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-d03-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4258,
+        "y": 4220
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-d03",
+      "doorId": "keangnam-f04-door-d03",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-d02-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4578,
+        "y": 4220
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-d02",
+      "doorId": "keangnam-f04-door-d02",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-d01-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4898,
+        "y": 4220
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-d01",
+      "doorId": "keangnam-f04-door-d01",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-e08-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2192,
+        "y": 4835
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-e08",
+      "doorId": "keangnam-f04-door-e08",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-e07-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2472,
+        "y": 4835
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-e07",
+      "doorId": "keangnam-f04-door-e07",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-e06-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2752,
+        "y": 4835
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-e06",
+      "doorId": "keangnam-f04-door-e06",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-e05-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3368,
+        "y": 4845
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-e05",
+      "doorId": "keangnam-f04-door-e05",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-e04-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3718,
+        "y": 4845
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-e04",
+      "doorId": "keangnam-f04-door-e04",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-e03-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4098,
+        "y": 4845
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-e03",
+      "doorId": "keangnam-f04-door-e03",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-e02-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4478,
+        "y": 4845
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-e02",
+      "doorId": "keangnam-f04-door-e02",
+      "verificationStatus": "image-derived",
+      "accessStatus": "unknown"
+    },
+    {
+      "id": "keangnam-f04-door-e01-w-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4710,
+        "y": 4845
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-e01",
+      "doorId": "keangnam-f04-door-e01-w",
+      "verificationStatus": "confirmed",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-door-e01-e-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5220,
+        "y": 4845
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-e01",
+      "doorId": "keangnam-f04-door-e01-e",
+      "verificationStatus": "confirmed",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-door-elev-c-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 2550,
+        "y": 3305
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-space-elevator-c",
+      "doorId": "keangnam-f04-door-elev-c",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-door-wc-c-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 3285,
+        "y": 3365
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-space-restrooms-c",
+      "doorId": "keangnam-f04-door-wc-c",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-door-wc-ab-w-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5940,
+        "y": 3135
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-space-restrooms-ab-w",
+      "doorId": "keangnam-f04-door-wc-ab-w",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-door-wc-ab-e-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6790,
+        "y": 3135
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-space-restrooms-ab-e",
+      "doorId": "keangnam-f04-door-wc-ab-e",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-door-canteen-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 4825,
+        "y": 3340
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-space-canteen",
+      "doorId": "keangnam-f04-door-canteen",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-door-mmlab-n-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1800,
+        "y": 3420
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-space-multimedia-lab",
+      "doorId": "keangnam-f04-door-mmlab-n",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-door-mmlab-s-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 1980,
+        "y": 4085
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-space-multimedia-lab",
+      "doorId": "keangnam-f04-door-mmlab-s",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-door-openspace-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 5425,
+        "y": 4720
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-space-open-space",
+      "doorId": "keangnam-f04-door-openspace",
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-door-4mf-corridor-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 6870,
+        "y": 3778
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-entrance-4mf",
+      "doorId": "keangnam-f04-door-4mf-corridor",
+      "verificationStatus": "confirmed",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-door-4mf-exterior-node",
+      "floorId": "keangnam-floor-04",
+      "position": {
+        "x": 7375,
+        "y": 3778
+      },
+      "kind": "door_threshold",
+      "roomId": "keangnam-f04-entrance-4mf",
+      "doorId": "keangnam-f04-door-4mf-exterior",
+      "verificationStatus": "confirmed",
+      "accessStatus": "public"
+    }
+  ],
+  "edges": [
+    {
+      "id": "keangnam-f04-nav-edge-001",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cnw-1315",
+      "toNodeId": "keangnam-f04-nav-cnw-1800",
+      "planarCost": 485,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-002",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cnw-1800",
+      "toNodeId": "keangnam-f04-nav-cnw-2022",
+      "planarCost": 222,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-003",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cnw-2022",
+      "toNodeId": "keangnam-f04-nav-cnw-2395",
+      "planarCost": 373,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-004",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cnw-2395",
+      "toNodeId": "keangnam-f04-nav-cnw-2550",
+      "planarCost": 155,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-005",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cnw-2550",
+      "toNodeId": "keangnam-f04-nav-cnw-3175",
+      "planarCost": 625,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-006",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-3175",
+      "toNodeId": "keangnam-f04-nav-cne-3285",
+      "planarCost": 110,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-007",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-3285",
+      "toNodeId": "keangnam-f04-nav-cne-3322",
+      "planarCost": 37,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-008",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-3322",
+      "toNodeId": "keangnam-f04-nav-cne-3855",
+      "planarCost": 533,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-009",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-3855",
+      "toNodeId": "keangnam-f04-nav-cne-4215",
+      "planarCost": 360,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-010",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-4215",
+      "toNodeId": "keangnam-f04-nav-cne-4245",
+      "planarCost": 30,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-011",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-4245",
+      "toNodeId": "keangnam-f04-nav-cne-4525",
+      "planarCost": 280,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-012",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-4525",
+      "toNodeId": "keangnam-f04-nav-cne-4545",
+      "planarCost": 20,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-013",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-4545",
+      "toNodeId": "keangnam-f04-nav-cne-4825",
+      "planarCost": 280,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-014",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-4825",
+      "toNodeId": "keangnam-f04-nav-cne-4912",
+      "planarCost": 87,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-015",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-4912",
+      "toNodeId": "keangnam-f04-nav-cne-5000",
+      "planarCost": 88,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-016",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-5000",
+      "toNodeId": "keangnam-f04-nav-cne-5482",
+      "planarCost": 482,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-017",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-5482",
+      "toNodeId": "keangnam-f04-nav-cne-5885",
+      "planarCost": 403,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-018",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cnw-3175",
+      "toNodeId": "keangnam-f04-nav-cne-3175",
+      "planarCost": 35,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-019",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-1942",
+      "toNodeId": "keangnam-f04-nav-cd-1980",
+      "planarCost": 38,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-020",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-1980",
+      "toNodeId": "keangnam-f04-nav-cd-2228",
+      "planarCost": 248,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-021",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-2228",
+      "toNodeId": "keangnam-f04-nav-cd-2342",
+      "planarCost": 114,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-022",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-2342",
+      "toNodeId": "keangnam-f04-nav-cd-2558",
+      "planarCost": 216,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-023",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-2558",
+      "toNodeId": "keangnam-f04-nav-cd-2698",
+      "planarCost": 140,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-024",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-2698",
+      "toNodeId": "keangnam-f04-nav-cd-2962",
+      "planarCost": 264,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-025",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-2962",
+      "toNodeId": "keangnam-f04-nav-cd-3198",
+      "planarCost": 236,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-026",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-3198",
+      "toNodeId": "keangnam-f04-nav-cd-3322",
+      "planarCost": 124,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-027",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-3322",
+      "toNodeId": "keangnam-f04-nav-cd-3618",
+      "planarCost": 296,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-028",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-3618",
+      "toNodeId": "keangnam-f04-nav-cd-3938",
+      "planarCost": 320,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-029",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-3938",
+      "toNodeId": "keangnam-f04-nav-cd-4258",
+      "planarCost": 320,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-030",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-4258",
+      "toNodeId": "keangnam-f04-nav-cd-4578",
+      "planarCost": 320,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-031",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-4578",
+      "toNodeId": "keangnam-f04-nav-cd-4898",
+      "planarCost": 320,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-032",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-4898",
+      "toNodeId": "keangnam-f04-nav-cd-4912",
+      "planarCost": 14,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-033",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-4912",
+      "toNodeId": "keangnam-f04-nav-cd-5000",
+      "planarCost": 88,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-034",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dew-1942",
+      "toNodeId": "keangnam-f04-nav-dew-2192",
+      "planarCost": 250,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-035",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dew-2192",
+      "toNodeId": "keangnam-f04-nav-dew-2472",
+      "planarCost": 280,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-036",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dew-2472",
+      "toNodeId": "keangnam-f04-nav-dew-2752",
+      "planarCost": 280,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-037",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dew-2752",
+      "toNodeId": "keangnam-f04-nav-dew-3322",
+      "planarCost": 570,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-038",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-3322",
+      "toNodeId": "keangnam-f04-nav-dee-3368",
+      "planarCost": 46,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-039",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-3368",
+      "toNodeId": "keangnam-f04-nav-dee-3718",
+      "planarCost": 350,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-040",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-3718",
+      "toNodeId": "keangnam-f04-nav-dee-4098",
+      "planarCost": 380,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-041",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-4098",
+      "toNodeId": "keangnam-f04-nav-dee-4478",
+      "planarCost": 380,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-042",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-4478",
+      "toNodeId": "keangnam-f04-nav-dee-4710",
+      "planarCost": 232,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-043",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-4710",
+      "toNodeId": "keangnam-f04-nav-dee-5000",
+      "planarCost": 290,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-044",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-5000",
+      "toNodeId": "keangnam-f04-nav-dee-5220",
+      "planarCost": 220,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-045",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-5220",
+      "toNodeId": "keangnam-f04-nav-dee-5425",
+      "planarCost": 205,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-046",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-5425",
+      "toNodeId": "keangnam-f04-nav-dee-5885",
+      "planarCost": 460,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-047",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-ab0-5885",
+      "toNodeId": "keangnam-f04-nav-ab0-6300",
+      "planarCost": 415,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-048",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-ab0-6300",
+      "toNodeId": "keangnam-f04-nav-ab0-6845",
+      "planarCost": 545,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-049",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-ab1-5885",
+      "toNodeId": "keangnam-f04-nav-ab1-6845",
+      "planarCost": 960,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-050",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-ab2-5885",
+      "toNodeId": "keangnam-f04-nav-ab2-6845",
+      "planarCost": 960,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-051",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-ab3-5885",
+      "toNodeId": "keangnam-f04-nav-ab3-6345",
+      "planarCost": 460,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-052",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-ab3-6345",
+      "toNodeId": "keangnam-f04-nav-ab3-6845",
+      "planarCost": 500,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-053",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-wd10-4152",
+      "toNodeId": "keangnam-f04-nav-wd10-4665",
+      "planarCost": 513,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-054",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-wd10-4665",
+      "toNodeId": "keangnam-f04-nav-wd10-4810",
+      "planarCost": 145,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-055",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-mid-3385",
+      "toNodeId": "keangnam-f04-nav-mid-3585",
+      "planarCost": 200,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-056",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-mid-3585",
+      "toNodeId": "keangnam-f04-nav-mid-3592",
+      "planarCost": 7,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-057",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-mid-3592",
+      "toNodeId": "keangnam-f04-nav-mid-3965",
+      "planarCost": 373,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-058",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-mid-3965",
+      "toNodeId": "keangnam-f04-nav-mid-4152",
+      "planarCost": 187,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-059",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-mid-4152",
+      "toNodeId": "keangnam-f04-nav-mid-4780",
+      "planarCost": 628,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-060",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-mid-4780",
+      "toNodeId": "keangnam-f04-nav-mid-4810",
+      "planarCost": 30,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-061",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-ecd-3385",
+      "toNodeId": "keangnam-f04-nav-ecd-4152",
+      "planarCost": 767,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-062",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-ecd-4152",
+      "toNodeId": "keangnam-f04-nav-ecd-4780",
+      "planarCost": 628,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-063",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-2080",
+      "toNodeId": "keangnam-f04-nav-bsp-2115",
+      "planarCost": 35,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-064",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-2115",
+      "toNodeId": "keangnam-f04-nav-bsp-2195",
+      "planarCost": 80,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-065",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-2195",
+      "toNodeId": "keangnam-f04-nav-bsp-2535",
+      "planarCost": 340,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-066",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-2535",
+      "toNodeId": "keangnam-f04-nav-bsp-3135",
+      "planarCost": 600,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-067",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-3135",
+      "toNodeId": "keangnam-f04-nav-bsp-3385",
+      "planarCost": 250,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-068",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-3385",
+      "toNodeId": "keangnam-f04-nav-bsp-3600",
+      "planarCost": 215,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-069",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-3600",
+      "toNodeId": "keangnam-f04-nav-bsp-3675",
+      "planarCost": 75,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-070",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-3675",
+      "toNodeId": "keangnam-f04-nav-bsp-3870",
+      "planarCost": 195,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-071",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-3870",
+      "toNodeId": "keangnam-f04-nav-bsp-4175",
+      "planarCost": 305,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-072",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-4175",
+      "toNodeId": "keangnam-f04-nav-bsp-4310",
+      "planarCost": 135,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-073",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-4310",
+      "toNodeId": "keangnam-f04-nav-bsp-4780",
+      "planarCost": 470,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-074",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-4780",
+      "toNodeId": "keangnam-f04-nav-bsp-4965",
+      "planarCost": 185,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-075",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-4965",
+      "toNodeId": "keangnam-f04-nav-bsp-5180",
+      "planarCost": 215,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-076",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-5180",
+      "toNodeId": "keangnam-f04-nav-bsp-5525",
+      "planarCost": 345,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-077",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-5525",
+      "toNodeId": "keangnam-f04-nav-bsp-5635",
+      "planarCost": 110,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-078",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-1740",
+      "toNodeId": "keangnam-f04-nav-asp-1825",
+      "planarCost": 85,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-079",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-1825",
+      "toNodeId": "keangnam-f04-nav-asp-2125",
+      "planarCost": 300,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-080",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-2125",
+      "toNodeId": "keangnam-f04-nav-asp-2195",
+      "planarCost": 70,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-081",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-2195",
+      "toNodeId": "keangnam-f04-nav-asp-2535",
+      "planarCost": 340,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-082",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-2535",
+      "toNodeId": "keangnam-f04-nav-asp-2930",
+      "planarCost": 395,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-083",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-2930",
+      "toNodeId": "keangnam-f04-nav-asp-3135",
+      "planarCost": 205,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-084",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-3135",
+      "toNodeId": "keangnam-f04-nav-asp-3630",
+      "planarCost": 495,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-085",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-3630",
+      "toNodeId": "keangnam-f04-nav-asp-3675",
+      "planarCost": 45,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-086",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-3675",
+      "toNodeId": "keangnam-f04-nav-asp-3778",
+      "planarCost": 103,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-087",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-3778",
+      "toNodeId": "keangnam-f04-nav-asp-3995",
+      "planarCost": 217,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-088",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-3995",
+      "toNodeId": "keangnam-f04-nav-asp-4125",
+      "planarCost": 130,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-089",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-4125",
+      "toNodeId": "keangnam-f04-nav-asp-4175",
+      "planarCost": 50,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-090",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-4175",
+      "toNodeId": "keangnam-f04-nav-asp-4465",
+      "planarCost": 290,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-091",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-4465",
+      "toNodeId": "keangnam-f04-nav-asp-5180",
+      "planarCost": 715,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-092",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-5180",
+      "toNodeId": "keangnam-f04-nav-asp-5225",
+      "planarCost": 45,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-093",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-5225",
+      "toNodeId": "keangnam-f04-nav-asp-5370",
+      "planarCost": 145,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-094",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-5370",
+      "toNodeId": "keangnam-f04-nav-asp-5520",
+      "planarCost": 150,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-095",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-wd10-4152",
+      "toNodeId": "keangnam-f04-nav-cd-1942",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-096",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-wd10-4810",
+      "toNodeId": "keangnam-f04-nav-dew-1942",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-097",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-mid-3385",
+      "toNodeId": "keangnam-f04-nav-cne-3322",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-098",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-mid-4152",
+      "toNodeId": "keangnam-f04-nav-cd-3322",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-099",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-mid-4780",
+      "toNodeId": "keangnam-f04-nav-dee-3322",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-100",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-mid-4810",
+      "toNodeId": "keangnam-f04-nav-dew-3322",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-101",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-ecd-3385",
+      "toNodeId": "keangnam-f04-nav-cne-5000",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-102",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-ecd-4152",
+      "toNodeId": "keangnam-f04-nav-cd-5000",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-103",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-ecd-4780",
+      "toNodeId": "keangnam-f04-nav-dee-5000",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-104",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-2195",
+      "toNodeId": "keangnam-f04-nav-ab0-5885",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-105",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-3385",
+      "toNodeId": "keangnam-f04-nav-cne-5885",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-106",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-3675",
+      "toNodeId": "keangnam-f04-nav-ab1-5885",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-107",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-4175",
+      "toNodeId": "keangnam-f04-nav-ab2-5885",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-108",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-4780",
+      "toNodeId": "keangnam-f04-nav-dee-5885",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-109",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-5180",
+      "toNodeId": "keangnam-f04-nav-ab3-5885",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-110",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-2195",
+      "toNodeId": "keangnam-f04-nav-ab0-6845",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-111",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-3675",
+      "toNodeId": "keangnam-f04-nav-ab1-6845",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-112",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-4175",
+      "toNodeId": "keangnam-f04-nav-ab2-6845",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-113",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-5180",
+      "toNodeId": "keangnam-f04-nav-ab3-6845",
+      "planarCost": 0,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-114",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-5482",
+      "toNodeId": "keangnam-f04-nav-b056-1",
+      "planarCost": 5,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-115",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-b056-1",
+      "toNodeId": "keangnam-f04-nav-b056-2",
+      "planarCost": 160,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-116",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-b056-2",
+      "toNodeId": "keangnam-f04-nav-b056-3",
+      "planarCost": 160,
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-117",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-a01-node",
+      "toNodeId": "keangnam-f04-a01-nav-anchor",
+      "planarCost": 253.032,
+      "doorId": "keangnam-f04-door-a01",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-118",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-1740",
+      "toNodeId": "keangnam-f04-door-a01-node",
+      "planarCost": 55.227,
+      "doorId": "keangnam-f04-door-a01",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-119",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-a02-node",
+      "toNodeId": "keangnam-f04-a02-nav-anchor",
+      "planarCost": 236.326,
+      "doorId": "keangnam-f04-door-a02",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-120",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-1825",
+      "toNodeId": "keangnam-f04-door-a02-node",
+      "planarCost": 60,
+      "doorId": "keangnam-f04-door-a02",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-121",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-a03-node",
+      "toNodeId": "keangnam-f04-a03-nav-anchor",
+      "planarCost": 254.232,
+      "doorId": "keangnam-f04-door-a03",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-122",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-2125",
+      "toNodeId": "keangnam-f04-door-a03-node",
+      "planarCost": 60,
+      "doorId": "keangnam-f04-door-a03",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-123",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-a04-node",
+      "toNodeId": "keangnam-f04-a04-nav-anchor",
+      "planarCost": 256.581,
+      "doorId": "keangnam-f04-door-a04",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-124",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-2535",
+      "toNodeId": "keangnam-f04-door-a04-node",
+      "planarCost": 60,
+      "doorId": "keangnam-f04-door-a04",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-125",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-a05-1-node",
+      "toNodeId": "keangnam-f04-a05-1-nav-anchor",
+      "planarCost": 279.979,
+      "doorId": "keangnam-f04-door-a05-1",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-126",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-2930",
+      "toNodeId": "keangnam-f04-door-a05-1-node",
+      "planarCost": 25,
+      "doorId": "keangnam-f04-door-a05-1",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-127",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-a05-2-node",
+      "toNodeId": "keangnam-f04-a05-2-nav-anchor",
+      "planarCost": 292.246,
+      "doorId": "keangnam-f04-door-a05-2",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-128",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-3630",
+      "toNodeId": "keangnam-f04-door-a05-2-node",
+      "planarCost": 25,
+      "doorId": "keangnam-f04-door-a05-2",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-129",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-a06-node",
+      "toNodeId": "keangnam-f04-a06-nav-anchor",
+      "planarCost": 235.951,
+      "doorId": "keangnam-f04-door-a06",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-130",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-3995",
+      "toNodeId": "keangnam-f04-door-a06-node",
+      "planarCost": 65,
+      "doorId": "keangnam-f04-door-a06",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-131",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-a07-n-node",
+      "toNodeId": "keangnam-f04-a07-nav-anchor",
+      "planarCost": 285.855,
+      "doorId": "keangnam-f04-door-a07-n",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-132",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-4125",
+      "toNodeId": "keangnam-f04-door-a07-n-node",
+      "planarCost": 65,
+      "doorId": "keangnam-f04-door-a07-n",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-133",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-a07-s-node",
+      "toNodeId": "keangnam-f04-a07-nav-anchor",
+      "planarCost": 289.401,
+      "doorId": "keangnam-f04-door-a07-s",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-134",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-4465",
+      "toNodeId": "keangnam-f04-door-a07-s-node",
+      "planarCost": 65,
+      "doorId": "keangnam-f04-door-a07-s",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-135",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-a08-node",
+      "toNodeId": "keangnam-f04-a08-nav-anchor",
+      "planarCost": 272.837,
+      "doorId": "keangnam-f04-door-a08",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-136",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-5225",
+      "toNodeId": "keangnam-f04-door-a08-node",
+      "planarCost": 70,
+      "doorId": "keangnam-f04-door-a08",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-137",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-a09-node",
+      "toNodeId": "keangnam-f04-a09-nav-anchor",
+      "planarCost": 234.887,
+      "doorId": "keangnam-f04-door-a09",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-138",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-5370",
+      "toNodeId": "keangnam-f04-door-a09-node",
+      "planarCost": 70,
+      "doorId": "keangnam-f04-door-a09",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-139",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-a10-node",
+      "toNodeId": "keangnam-f04-a10-nav-anchor",
+      "planarCost": 205.244,
+      "doorId": "keangnam-f04-door-a10",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-140",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-5520",
+      "toNodeId": "keangnam-f04-door-a10-node",
+      "planarCost": 40.311,
+      "doorId": "keangnam-f04-door-a10",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-141",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-a11-node",
+      "toNodeId": "keangnam-f04-a11-nav-anchor",
+      "planarCost": 221.38,
+      "doorId": "keangnam-f04-door-a11",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-142",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-ab3-6345",
+      "toNodeId": "keangnam-f04-door-a11-node",
+      "planarCost": 65,
+      "doorId": "keangnam-f04-door-a11",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-143",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-b01-node",
+      "toNodeId": "keangnam-f04-b01-nav-anchor",
+      "planarCost": 169.706,
+      "doorId": "keangnam-f04-door-b01",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-144",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-ab0-6300",
+      "toNodeId": "keangnam-f04-door-b01-node",
+      "planarCost": 50,
+      "doorId": "keangnam-f04-door-b01",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-145",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-b02-node",
+      "toNodeId": "keangnam-f04-b02-nav-anchor",
+      "planarCost": 269.072,
+      "doorId": "keangnam-f04-door-b02",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-146",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-2080",
+      "toNodeId": "keangnam-f04-door-b02-node",
+      "planarCost": 55.227,
+      "doorId": "keangnam-f04-door-b02",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-147",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-b03-node",
+      "toNodeId": "keangnam-f04-b03-nav-anchor",
+      "planarCost": 286.225,
+      "doorId": "keangnam-f04-door-b03",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-148",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-2115",
+      "toNodeId": "keangnam-f04-door-b03-node",
+      "planarCost": 45,
+      "doorId": "keangnam-f04-door-b03",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-149",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-b04-node",
+      "toNodeId": "keangnam-f04-b04-nav-anchor",
+      "planarCost": 312.757,
+      "doorId": "keangnam-f04-door-b04",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-150",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-2535",
+      "toNodeId": "keangnam-f04-door-b04-node",
+      "planarCost": 45,
+      "doorId": "keangnam-f04-door-b04",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-151",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-b05-node",
+      "toNodeId": "keangnam-f04-b05-nav-anchor",
+      "planarCost": 117.38,
+      "doorId": "keangnam-f04-door-b05",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-152",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-b056-3",
+      "toNodeId": "keangnam-f04-door-b05-node",
+      "planarCost": 15,
+      "doorId": "keangnam-f04-door-b05",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-153",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-b06-node",
+      "toNodeId": "keangnam-f04-b06-nav-anchor",
+      "planarCost": 87.321,
+      "doorId": "keangnam-f04-door-b06",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-154",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-b056-2",
+      "toNodeId": "keangnam-f04-door-b06-node",
+      "planarCost": 28,
+      "doorId": "keangnam-f04-door-b06",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-155",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-b07-node",
+      "toNodeId": "keangnam-f04-b07-nav-anchor",
+      "planarCost": 226.921,
+      "doorId": "keangnam-f04-door-b07",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-156",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-3600",
+      "toNodeId": "keangnam-f04-door-b07-node",
+      "planarCost": 60,
+      "doorId": "keangnam-f04-door-b07",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-157",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-b08-node",
+      "toNodeId": "keangnam-f04-b08-nav-anchor",
+      "planarCost": 223,
+      "doorId": "keangnam-f04-door-b08",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-158",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-3870",
+      "toNodeId": "keangnam-f04-door-b08-node",
+      "planarCost": 60,
+      "doorId": "keangnam-f04-door-b08",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-159",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-b09-node",
+      "toNodeId": "keangnam-f04-b09-nav-anchor",
+      "planarCost": 223.009,
+      "doorId": "keangnam-f04-door-b09",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-160",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-4310",
+      "toNodeId": "keangnam-f04-door-b09-node",
+      "planarCost": 60,
+      "doorId": "keangnam-f04-door-b09",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-161",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-b10-node",
+      "toNodeId": "keangnam-f04-b10-nav-anchor",
+      "planarCost": 232.002,
+      "doorId": "keangnam-f04-door-b10",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-162",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-4965",
+      "toNodeId": "keangnam-f04-door-b10-node",
+      "planarCost": 55,
+      "doorId": "keangnam-f04-door-b10",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-163",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-b11-node",
+      "toNodeId": "keangnam-f04-b11-nav-anchor",
+      "planarCost": 232.034,
+      "doorId": "keangnam-f04-door-b11",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-164",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-5525",
+      "toNodeId": "keangnam-f04-door-b11-node",
+      "planarCost": 95,
+      "doorId": "keangnam-f04-door-b11",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-165",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-b12-node",
+      "toNodeId": "keangnam-f04-b12-nav-anchor",
+      "planarCost": 261.008,
+      "doorId": "keangnam-f04-door-b12",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-166",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-5635",
+      "toNodeId": "keangnam-f04-door-b12-node",
+      "planarCost": 55.902,
+      "doorId": "keangnam-f04-door-b12",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-167",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-b12a-node",
+      "toNodeId": "keangnam-f04-b12a-nav-anchor",
+      "planarCost": 255.979,
+      "doorId": "keangnam-f04-door-b12a",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-168",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-5635",
+      "toNodeId": "keangnam-f04-door-b12a-node",
+      "planarCost": 55,
+      "doorId": "keangnam-f04-door-b12a",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-169",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c01-node",
+      "toNodeId": "keangnam-f04-c01-nav-anchor",
+      "planarCost": 262.057,
+      "doorId": "keangnam-f04-door-c01",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-170",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-4525",
+      "toNodeId": "keangnam-f04-door-c01-node",
+      "planarCost": 20,
+      "doorId": "keangnam-f04-door-c01",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-171",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c02-node",
+      "toNodeId": "keangnam-f04-c02-nav-anchor",
+      "planarCost": 194.201,
+      "doorId": "keangnam-f04-door-c02",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-172",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-4912",
+      "toNodeId": "keangnam-f04-door-c02-node",
+      "planarCost": 100,
+      "doorId": "keangnam-f04-door-c02",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-173",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c03-node",
+      "toNodeId": "keangnam-f04-c03-nav-anchor",
+      "planarCost": 262.774,
+      "doorId": "keangnam-f04-door-c03",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-174",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-4215",
+      "toNodeId": "keangnam-f04-door-c03-node",
+      "planarCost": 20,
+      "doorId": "keangnam-f04-door-c03",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-175",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c04-node",
+      "toNodeId": "keangnam-f04-c04-nav-anchor",
+      "planarCost": 186.317,
+      "doorId": "keangnam-f04-door-c04",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-176",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-4912",
+      "toNodeId": "keangnam-f04-door-c04-node",
+      "planarCost": 67,
+      "doorId": "keangnam-f04-door-c04",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-177",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c05-node",
+      "toNodeId": "keangnam-f04-c05-nav-anchor",
+      "planarCost": 197.608,
+      "doorId": "keangnam-f04-door-c05",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-178",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cnw-2022",
+      "toNodeId": "keangnam-f04-door-c05-node",
+      "planarCost": 75,
+      "doorId": "keangnam-f04-door-c05",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-179",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c06-node",
+      "toNodeId": "keangnam-f04-c06-nav-anchor",
+      "planarCost": 309.233,
+      "doorId": "keangnam-f04-door-c06",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-180",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-4545",
+      "toNodeId": "keangnam-f04-door-c06-node",
+      "planarCost": 100,
+      "doorId": "keangnam-f04-door-c06",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-181",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c08-node",
+      "toNodeId": "keangnam-f04-c08-nav-anchor",
+      "planarCost": 305.941,
+      "doorId": "keangnam-f04-door-c08",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-182",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-4245",
+      "toNodeId": "keangnam-f04-door-c08-node",
+      "planarCost": 100,
+      "doorId": "keangnam-f04-door-c08",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-183",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c10-node",
+      "toNodeId": "keangnam-f04-c10-nav-anchor",
+      "planarCost": 305.941,
+      "doorId": "keangnam-f04-door-c10",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-184",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-3855",
+      "toNodeId": "keangnam-f04-door-c10-node",
+      "planarCost": 100,
+      "doorId": "keangnam-f04-door-c10",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-185",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c12-node",
+      "toNodeId": "keangnam-f04-c12-nav-anchor",
+      "planarCost": 204.534,
+      "doorId": "keangnam-f04-door-c12",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-186",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-mid-3585",
+      "toNodeId": "keangnam-f04-door-c12-node",
+      "planarCost": 63,
+      "doorId": "keangnam-f04-door-c12",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-187",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c14-node",
+      "toNodeId": "keangnam-f04-c14-nav-anchor",
+      "planarCost": 198.58,
+      "doorId": "keangnam-f04-door-c14",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-188",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-mid-3965",
+      "toNodeId": "keangnam-f04-door-c14-node",
+      "planarCost": 63,
+      "doorId": "keangnam-f04-door-c14",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-189",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c16-node",
+      "toNodeId": "keangnam-f04-c16-nav-anchor",
+      "planarCost": 129.495,
+      "doorId": "keangnam-f04-door-c16",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-190",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-2962",
+      "toNodeId": "keangnam-f04-door-c16-node",
+      "planarCost": 67,
+      "doorId": "keangnam-f04-door-c16",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-191",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c18-node",
+      "toNodeId": "keangnam-f04-c18-nav-anchor",
+      "planarCost": 126.052,
+      "doorId": "keangnam-f04-door-c18",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-192",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-2342",
+      "toNodeId": "keangnam-f04-door-c18-node",
+      "planarCost": 67,
+      "doorId": "keangnam-f04-door-c18",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-193",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c20-node",
+      "toNodeId": "keangnam-f04-c20-nav-anchor",
+      "planarCost": 106.888,
+      "doorId": "keangnam-f04-door-c20",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-194",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-mid-3592",
+      "toNodeId": "keangnam-f04-door-c20-node",
+      "planarCost": 272,
+      "doorId": "keangnam-f04-door-c20",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-195",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c22-node",
+      "toNodeId": "keangnam-f04-c22-nav-anchor",
+      "planarCost": 213.551,
+      "doorId": "keangnam-f04-door-c22",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-196",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cnw-2395",
+      "toNodeId": "keangnam-f04-door-c22-node",
+      "planarCost": 70,
+      "doorId": "keangnam-f04-door-c22",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-197",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c24-node",
+      "toNodeId": "keangnam-f04-c24-nav-anchor",
+      "planarCost": 153.73,
+      "doorId": "keangnam-f04-door-c24",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-198",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cnw-1315",
+      "toNodeId": "keangnam-f04-door-c24-node",
+      "planarCost": 60,
+      "doorId": "keangnam-f04-door-c24",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-199",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-c26-node",
+      "toNodeId": "keangnam-f04-c26-nav-anchor",
+      "planarCost": 251.016,
+      "doorId": "keangnam-f04-door-c26",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-200",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-space-multimedia-lab-nav-anchor",
+      "toNodeId": "keangnam-f04-door-c26-node",
+      "planarCost": 438.491,
+      "doorId": "keangnam-f04-door-c26",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-201",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-d10-node",
+      "toNodeId": "keangnam-f04-d10-nav-anchor",
+      "planarCost": 309.433,
+      "doorId": "keangnam-f04-door-d10",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-202",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-wd10-4665",
+      "toNodeId": "keangnam-f04-door-d10-node",
+      "planarCost": 37,
+      "doorId": "keangnam-f04-door-d10",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-203",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-d09-node",
+      "toNodeId": "keangnam-f04-d09-nav-anchor",
+      "planarCost": 263.15,
+      "doorId": "keangnam-f04-door-d09",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-204",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-2228",
+      "toNodeId": "keangnam-f04-door-d09-node",
+      "planarCost": 68,
+      "doorId": "keangnam-f04-door-d09",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-205",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-d08-node",
+      "toNodeId": "keangnam-f04-d08-nav-anchor",
+      "planarCost": 264.864,
+      "doorId": "keangnam-f04-door-d08",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-206",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-2558",
+      "toNodeId": "keangnam-f04-door-d08-node",
+      "planarCost": 68,
+      "doorId": "keangnam-f04-door-d08",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-207",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-d07-node",
+      "toNodeId": "keangnam-f04-d07-nav-anchor",
+      "planarCost": 265.217,
+      "doorId": "keangnam-f04-door-d07",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-208",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-2698",
+      "toNodeId": "keangnam-f04-door-d07-node",
+      "planarCost": 68,
+      "doorId": "keangnam-f04-door-d07",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-209",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-d06-node",
+      "toNodeId": "keangnam-f04-d06-nav-anchor",
+      "planarCost": 262.488,
+      "doorId": "keangnam-f04-door-d06",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-210",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-3198",
+      "toNodeId": "keangnam-f04-door-d06-node",
+      "planarCost": 68,
+      "doorId": "keangnam-f04-door-d06",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-211",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-d05-node",
+      "toNodeId": "keangnam-f04-d05-nav-anchor",
+      "planarCost": 262.488,
+      "doorId": "keangnam-f04-door-d05",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-212",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-3618",
+      "toNodeId": "keangnam-f04-door-d05-node",
+      "planarCost": 68,
+      "doorId": "keangnam-f04-door-d05",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-213",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-d04-node",
+      "toNodeId": "keangnam-f04-d04-nav-anchor",
+      "planarCost": 263.15,
+      "doorId": "keangnam-f04-door-d04",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-214",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-3938",
+      "toNodeId": "keangnam-f04-door-d04-node",
+      "planarCost": 68,
+      "doorId": "keangnam-f04-door-d04",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-215",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-d03-node",
+      "toNodeId": "keangnam-f04-d03-nav-anchor",
+      "planarCost": 263.15,
+      "doorId": "keangnam-f04-door-d03",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-216",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-4258",
+      "toNodeId": "keangnam-f04-door-d03-node",
+      "planarCost": 68,
+      "doorId": "keangnam-f04-door-d03",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-217",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-d02-node",
+      "toNodeId": "keangnam-f04-d02-nav-anchor",
+      "planarCost": 263.15,
+      "doorId": "keangnam-f04-door-d02",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-218",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-4578",
+      "toNodeId": "keangnam-f04-door-d02-node",
+      "planarCost": 68,
+      "doorId": "keangnam-f04-door-d02",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-219",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-d01-node",
+      "toNodeId": "keangnam-f04-d01-nav-anchor",
+      "planarCost": 263.15,
+      "doorId": "keangnam-f04-door-d01",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-220",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-4898",
+      "toNodeId": "keangnam-f04-door-d01-node",
+      "planarCost": 68,
+      "doorId": "keangnam-f04-door-d01",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-221",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-e08-node",
+      "toNodeId": "keangnam-f04-e08-nav-anchor",
+      "planarCost": 264.433,
+      "doorId": "keangnam-f04-door-e08",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-222",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dew-2192",
+      "toNodeId": "keangnam-f04-door-e08-node",
+      "planarCost": 25,
+      "doorId": "keangnam-f04-door-e08",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-223",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-e07-node",
+      "toNodeId": "keangnam-f04-e07-nav-anchor",
+      "planarCost": 264.97,
+      "doorId": "keangnam-f04-door-e07",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-224",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dew-2472",
+      "toNodeId": "keangnam-f04-door-e07-node",
+      "planarCost": 25,
+      "doorId": "keangnam-f04-door-e07",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-225",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-e06-node",
+      "toNodeId": "keangnam-f04-e06-nav-anchor",
+      "planarCost": 264.97,
+      "doorId": "keangnam-f04-door-e06",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-226",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dew-2752",
+      "toNodeId": "keangnam-f04-door-e06-node",
+      "planarCost": 25,
+      "doorId": "keangnam-f04-door-e06",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-227",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-e05-node",
+      "toNodeId": "keangnam-f04-e05-nav-anchor",
+      "planarCost": 264.433,
+      "doorId": "keangnam-f04-door-e05",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-228",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-3368",
+      "toNodeId": "keangnam-f04-door-e05-node",
+      "planarCost": 65,
+      "doorId": "keangnam-f04-door-e05",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-229",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-e04-node",
+      "toNodeId": "keangnam-f04-e04-nav-anchor",
+      "planarCost": 276.154,
+      "doorId": "keangnam-f04-door-e04",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-230",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-3718",
+      "toNodeId": "keangnam-f04-door-e04-node",
+      "planarCost": 65,
+      "doorId": "keangnam-f04-door-e04",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-231",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-e03-node",
+      "toNodeId": "keangnam-f04-e03-nav-anchor",
+      "planarCost": 280.979,
+      "doorId": "keangnam-f04-door-e03",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-232",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-4098",
+      "toNodeId": "keangnam-f04-door-e03-node",
+      "planarCost": 65,
+      "doorId": "keangnam-f04-door-e03",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-233",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-e02-node",
+      "toNodeId": "keangnam-f04-e02-nav-anchor",
+      "planarCost": 280.979,
+      "doorId": "keangnam-f04-door-e02",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-234",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-4478",
+      "toNodeId": "keangnam-f04-door-e02-node",
+      "planarCost": 65,
+      "doorId": "keangnam-f04-door-e02",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-235",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-e01-w-node",
+      "toNodeId": "keangnam-f04-e01-nav-anchor",
+      "planarCost": 393.224,
+      "doorId": "keangnam-f04-door-e01-w",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-236",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-4710",
+      "toNodeId": "keangnam-f04-door-e01-w-node",
+      "planarCost": 65,
+      "doorId": "keangnam-f04-door-e01-w",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-237",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-e01-e-node",
+      "toNodeId": "keangnam-f04-e01-nav-anchor",
+      "planarCost": 337.38,
+      "doorId": "keangnam-f04-door-e01-e",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-238",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-5220",
+      "toNodeId": "keangnam-f04-door-e01-e-node",
+      "planarCost": 65,
+      "doorId": "keangnam-f04-door-e01-e",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-239",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-elev-c-node",
+      "toNodeId": "keangnam-f04-space-elevator-c-nav-anchor",
+      "planarCost": 95,
+      "doorId": "keangnam-f04-door-elev-c",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-240",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cnw-2550",
+      "toNodeId": "keangnam-f04-door-elev-c-node",
+      "planarCost": 45,
+      "doorId": "keangnam-f04-door-elev-c",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-241",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-wc-c-node",
+      "toNodeId": "keangnam-f04-space-restrooms-c-nav-anchor",
+      "planarCost": 248.745,
+      "doorId": "keangnam-f04-door-wc-c",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-242",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-3285",
+      "toNodeId": "keangnam-f04-door-wc-c-node",
+      "planarCost": 20,
+      "doorId": "keangnam-f04-door-wc-c",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-243",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-wc-ab-w-node",
+      "toNodeId": "keangnam-f04-space-restrooms-ab-w-nav-anchor",
+      "planarCost": 212.398,
+      "doorId": "keangnam-f04-door-wc-ab-w",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-244",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-bsp-3135",
+      "toNodeId": "keangnam-f04-door-wc-ab-w-node",
+      "planarCost": 55,
+      "doorId": "keangnam-f04-door-wc-ab-w",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-245",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-wc-ab-e-node",
+      "toNodeId": "keangnam-f04-space-restrooms-ab-e-nav-anchor",
+      "planarCost": 212.398,
+      "doorId": "keangnam-f04-door-wc-ab-e",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-246",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-3135",
+      "toNodeId": "keangnam-f04-door-wc-ab-e-node",
+      "planarCost": 55,
+      "doorId": "keangnam-f04-door-wc-ab-e",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-247",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-canteen-node",
+      "toNodeId": "keangnam-f04-space-canteen-nav-anchor",
+      "planarCost": 263.532,
+      "doorId": "keangnam-f04-door-canteen",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-248",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cne-4825",
+      "toNodeId": "keangnam-f04-door-canteen-node",
+      "planarCost": 45,
+      "doorId": "keangnam-f04-door-canteen",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-249",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-mmlab-n-node",
+      "toNodeId": "keangnam-f04-space-multimedia-lab-nav-anchor",
+      "planarCost": 342.708,
+      "doorId": "keangnam-f04-door-mmlab-n",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-250",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cnw-1800",
+      "toNodeId": "keangnam-f04-door-mmlab-n-node",
+      "planarCost": 70,
+      "doorId": "keangnam-f04-door-mmlab-n",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-251",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-mmlab-s-node",
+      "toNodeId": "keangnam-f04-space-multimedia-lab-nav-anchor",
+      "planarCost": 346.286,
+      "doorId": "keangnam-f04-door-mmlab-s",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-252",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-cd-1980",
+      "toNodeId": "keangnam-f04-door-mmlab-s-node",
+      "planarCost": 67,
+      "doorId": "keangnam-f04-door-mmlab-s",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-253",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-openspace-node",
+      "toNodeId": "keangnam-f04-space-open-space-nav-anchor",
+      "planarCost": 95.047,
+      "doorId": "keangnam-f04-door-openspace",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-254",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-dee-5425",
+      "toNodeId": "keangnam-f04-door-openspace-node",
+      "planarCost": 60,
+      "doorId": "keangnam-f04-door-openspace",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-255",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-door-4mf-corridor-node",
+      "toNodeId": "keangnam-f04-entrance-4mf-nav-anchor",
+      "planarCost": 252,
+      "doorId": "keangnam-f04-door-4mf-corridor",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "confirmed"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-256",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-nav-asp-3778",
+      "toNodeId": "keangnam-f04-door-4mf-corridor-node",
+      "planarCost": 25,
+      "doorId": "keangnam-f04-door-4mf-corridor",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "confirmed"
+    },
+    {
+      "id": "keangnam-f04-nav-edge-257",
+      "floorId": "keangnam-floor-04",
+      "fromNodeId": "keangnam-f04-entrance-4mf-nav-anchor",
+      "toNodeId": "keangnam-f04-door-4mf-exterior-node",
+      "planarCost": 253,
+      "doorId": "keangnam-f04-door-4mf-exterior",
+      "bidirectional": true,
+      "traversableByDefault": true,
+      "verificationStatus": "confirmed"
+    }
+  ]
+}

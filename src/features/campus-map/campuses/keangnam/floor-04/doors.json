@@ -1,0 +1,1780 @@
+{
+  "floorId": "keangnam-floor-04",
+  "doors": [
+    {
+      "id": "keangnam-f04-door-a01",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-a01",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 6840,
+        "y": 1685
+      },
+      "segment": {
+        "start": {
+          "x": 6810,
+          "y": 1685
+        },
+        "end": {
+          "x": 6870,
+          "y": 1685
+        }
+      },
+      "width": 60,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-a02",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-a02",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 6905,
+        "y": 1825
+      },
+      "segment": {
+        "start": {
+          "x": 6905,
+          "y": 1790
+        },
+        "end": {
+          "x": 6905,
+          "y": 1860
+        }
+      },
+      "width": 70,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-a03",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-a03",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 6905,
+        "y": 2125
+      },
+      "segment": {
+        "start": {
+          "x": 6905,
+          "y": 2090
+        },
+        "end": {
+          "x": 6905,
+          "y": 2160
+        }
+      },
+      "width": 70,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-a04",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-a04",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 6905,
+        "y": 2535
+      },
+      "segment": {
+        "start": {
+          "x": 6905,
+          "y": 2500
+        },
+        "end": {
+          "x": 6905,
+          "y": 2570
+        }
+      },
+      "width": 70,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-a05-1",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-a05-1",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 6870,
+        "y": 2930
+      },
+      "segment": {
+        "start": {
+          "x": 6870,
+          "y": 2890
+        },
+        "end": {
+          "x": 6870,
+          "y": 2970
+        }
+      },
+      "width": 80,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-a05-2",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-a05-2",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 6870,
+        "y": 3630
+      },
+      "segment": {
+        "start": {
+          "x": 6870,
+          "y": 3590
+        },
+        "end": {
+          "x": 6870,
+          "y": 3670
+        }
+      },
+      "width": 80,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-a06",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-a06",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 6910,
+        "y": 3995
+      },
+      "segment": {
+        "start": {
+          "x": 6910,
+          "y": 3960
+        },
+        "end": {
+          "x": 6910,
+          "y": 4030
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-a07-n",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-a07",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 6910,
+        "y": 4125
+      },
+      "segment": {
+        "start": {
+          "x": 6910,
+          "y": 4090
+        },
+        "end": {
+          "x": 6910,
+          "y": 4160
+        }
+      },
+      "width": 70,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-a07-s",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-a07",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 6910,
+        "y": 4465
+      },
+      "segment": {
+        "start": {
+          "x": 6910,
+          "y": 4430
+        },
+        "end": {
+          "x": 6910,
+          "y": 4500
+        }
+      },
+      "width": 70,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-a08",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-a08",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 6915,
+        "y": 5225
+      },
+      "segment": {
+        "start": {
+          "x": 6915,
+          "y": 5190
+        },
+        "end": {
+          "x": 6915,
+          "y": 5260
+        }
+      },
+      "width": 70,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-a09",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-a09",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 6915,
+        "y": 5370
+      },
+      "segment": {
+        "start": {
+          "x": 6915,
+          "y": 5340
+        },
+        "end": {
+          "x": 6915,
+          "y": 5400
+        }
+      },
+      "width": 60,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-a10",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-a10",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 6850,
+        "y": 5560
+      },
+      "segment": {
+        "start": {
+          "x": 6815,
+          "y": 5560
+        },
+        "end": {
+          "x": 6885,
+          "y": 5560
+        }
+      },
+      "width": 70,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-a11",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-a11",
+      "connectsToId": "keangnam-f04-corridor-ab-cross-3",
+      "position": {
+        "x": 6345,
+        "y": 5245
+      },
+      "segment": {
+        "start": {
+          "x": 6310,
+          "y": 5245
+        },
+        "end": {
+          "x": 6380,
+          "y": 5245
+        }
+      },
+      "width": 70,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-b01",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-b01",
+      "connectsToId": "keangnam-f04-corridor-ab-cross-0",
+      "position": {
+        "x": 6300,
+        "y": 2145
+      },
+      "segment": {
+        "start": {
+          "x": 6270,
+          "y": 2145
+        },
+        "end": {
+          "x": 6330,
+          "y": 2145
+        }
+      },
+      "width": 60,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-b02",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-b02",
+      "connectsToId": "keangnam-f04-corridor-b-spine",
+      "position": {
+        "x": 5890,
+        "y": 2025
+      },
+      "segment": {
+        "start": {
+          "x": 5855,
+          "y": 2025
+        },
+        "end": {
+          "x": 5925,
+          "y": 2025
+        }
+      },
+      "width": 70,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-b03",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-b03",
+      "connectsToId": "keangnam-f04-corridor-b-spine",
+      "position": {
+        "x": 5840,
+        "y": 2115
+      },
+      "segment": {
+        "start": {
+          "x": 5840,
+          "y": 2080
+        },
+        "end": {
+          "x": 5840,
+          "y": 2150
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-b04",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-b04",
+      "connectsToId": "keangnam-f04-corridor-b-spine",
+      "position": {
+        "x": 5840,
+        "y": 2535
+      },
+      "segment": {
+        "start": {
+          "x": 5840,
+          "y": 2500
+        },
+        "end": {
+          "x": 5840,
+          "y": 2570
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-b05",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-b05",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 5482,
+        "y": 3045
+      },
+      "segment": {
+        "start": {
+          "x": 5460,
+          "y": 3045
+        },
+        "end": {
+          "x": 5505,
+          "y": 3045
+        }
+      },
+      "width": 45,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-b06",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-b06",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 5510,
+        "y": 3220
+      },
+      "segment": {
+        "start": {
+          "x": 5510,
+          "y": 3190
+        },
+        "end": {
+          "x": 5510,
+          "y": 3250
+        }
+      },
+      "width": 60,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-b07",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-b07",
+      "connectsToId": "keangnam-f04-corridor-b-spine",
+      "position": {
+        "x": 5825,
+        "y": 3600
+      },
+      "segment": {
+        "start": {
+          "x": 5825,
+          "y": 3570
+        },
+        "end": {
+          "x": 5825,
+          "y": 3630
+        }
+      },
+      "width": 60,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-b08",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-b08",
+      "connectsToId": "keangnam-f04-corridor-b-spine",
+      "position": {
+        "x": 5825,
+        "y": 3870
+      },
+      "segment": {
+        "start": {
+          "x": 5825,
+          "y": 3840
+        },
+        "end": {
+          "x": 5825,
+          "y": 3900
+        }
+      },
+      "width": 60,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-b09",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-b09",
+      "connectsToId": "keangnam-f04-corridor-b-spine",
+      "position": {
+        "x": 5825,
+        "y": 4310
+      },
+      "segment": {
+        "start": {
+          "x": 5825,
+          "y": 4280
+        },
+        "end": {
+          "x": 5825,
+          "y": 4340
+        }
+      },
+      "width": 60,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-b10",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-b10",
+      "connectsToId": "keangnam-f04-corridor-b-spine",
+      "position": {
+        "x": 5830,
+        "y": 4965
+      },
+      "segment": {
+        "start": {
+          "x": 5830,
+          "y": 4930
+        },
+        "end": {
+          "x": 5830,
+          "y": 5000
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-b11",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-b11",
+      "connectsToId": "keangnam-f04-corridor-b-spine",
+      "position": {
+        "x": 5790,
+        "y": 5525
+      },
+      "segment": {
+        "start": {
+          "x": 5790,
+          "y": 5490
+        },
+        "end": {
+          "x": 5790,
+          "y": 5560
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-b12",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-b12",
+      "connectsToId": "keangnam-f04-corridor-b-spine",
+      "position": {
+        "x": 5860,
+        "y": 5685
+      },
+      "segment": {
+        "start": {
+          "x": 5820,
+          "y": 5685
+        },
+        "end": {
+          "x": 5900,
+          "y": 5685
+        }
+      },
+      "width": 80,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-b12a",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-b12a",
+      "connectsToId": "keangnam-f04-corridor-b-spine",
+      "position": {
+        "x": 5940,
+        "y": 5635
+      },
+      "segment": {
+        "start": {
+          "x": 5940,
+          "y": 5600
+        },
+        "end": {
+          "x": 5940,
+          "y": 5670
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c01",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c01",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 4525,
+        "y": 3365
+      },
+      "segment": {
+        "start": {
+          "x": 4490,
+          "y": 3365
+        },
+        "end": {
+          "x": 4560,
+          "y": 3365
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c02",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c02",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 4912,
+        "y": 3485
+      },
+      "segment": {
+        "start": {
+          "x": 4880,
+          "y": 3485
+        },
+        "end": {
+          "x": 4945,
+          "y": 3485
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c03",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c03",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 4215,
+        "y": 3365
+      },
+      "segment": {
+        "start": {
+          "x": 4180,
+          "y": 3365
+        },
+        "end": {
+          "x": 4250,
+          "y": 3365
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c04",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c04",
+      "connectsToId": "keangnam-f04-corridor-cd-east",
+      "position": {
+        "x": 4912,
+        "y": 4085
+      },
+      "segment": {
+        "start": {
+          "x": 4880,
+          "y": 4085
+        },
+        "end": {
+          "x": 4945,
+          "y": 4085
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c05",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c05",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 2022,
+        "y": 3275
+      },
+      "segment": {
+        "start": {
+          "x": 1990,
+          "y": 3275
+        },
+        "end": {
+          "x": 2055,
+          "y": 3275
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c06",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c06",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 4545,
+        "y": 3485
+      },
+      "segment": {
+        "start": {
+          "x": 4510,
+          "y": 3485
+        },
+        "end": {
+          "x": 4580,
+          "y": 3485
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c08",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c08",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 4245,
+        "y": 3485
+      },
+      "segment": {
+        "start": {
+          "x": 4210,
+          "y": 3485
+        },
+        "end": {
+          "x": 4280,
+          "y": 3485
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c10",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c10",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 3855,
+        "y": 3485
+      },
+      "segment": {
+        "start": {
+          "x": 3820,
+          "y": 3485
+        },
+        "end": {
+          "x": 3890,
+          "y": 3485
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c12",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c12",
+      "connectsToId": "keangnam-f04-corridor-c-central-ns",
+      "position": {
+        "x": 3385,
+        "y": 3585
+      },
+      "segment": {
+        "start": {
+          "x": 3385,
+          "y": 3550
+        },
+        "end": {
+          "x": 3385,
+          "y": 3620
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c14",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c14",
+      "connectsToId": "keangnam-f04-corridor-c-central-ns",
+      "position": {
+        "x": 3385,
+        "y": 3965
+      },
+      "segment": {
+        "start": {
+          "x": 3385,
+          "y": 3930
+        },
+        "end": {
+          "x": 3385,
+          "y": 4000
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c16",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c16",
+      "connectsToId": "keangnam-f04-corridor-cd-main",
+      "position": {
+        "x": 2962,
+        "y": 4085
+      },
+      "segment": {
+        "start": {
+          "x": 2930,
+          "y": 4085
+        },
+        "end": {
+          "x": 2995,
+          "y": 4085
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c18",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c18",
+      "connectsToId": "keangnam-f04-corridor-cd-main",
+      "position": {
+        "x": 2342,
+        "y": 4085
+      },
+      "segment": {
+        "start": {
+          "x": 2310,
+          "y": 4085
+        },
+        "end": {
+          "x": 2375,
+          "y": 4085
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c20",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c20",
+      "connectsToId": "keangnam-f04-corridor-c-central-ns",
+      "position": {
+        "x": 3050,
+        "y": 3592
+      },
+      "segment": {
+        "start": {
+          "x": 3050,
+          "y": 3560
+        },
+        "end": {
+          "x": 3050,
+          "y": 3625
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c22",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c22",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 2395,
+        "y": 3420
+      },
+      "segment": {
+        "start": {
+          "x": 2360,
+          "y": 3420
+        },
+        "end": {
+          "x": 2430,
+          "y": 3420
+        }
+      },
+      "width": 70,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c24",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c24",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 1315,
+        "y": 3410
+      },
+      "segment": {
+        "start": {
+          "x": 1280,
+          "y": 3410
+        },
+        "end": {
+          "x": 1350,
+          "y": 3410
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-c26",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-c26",
+      "connectsToId": "keangnam-f04-space-multimedia-lab",
+      "position": {
+        "x": 1520,
+        "y": 3995
+      },
+      "segment": {
+        "start": {
+          "x": 1520,
+          "y": 3960
+        },
+        "end": {
+          "x": 1520,
+          "y": 4030
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-d10",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-d10",
+      "connectsToId": "keangnam-f04-corridor-cd-main",
+      "position": {
+        "x": 1905,
+        "y": 4665
+      },
+      "segment": {
+        "start": {
+          "x": 1905,
+          "y": 4630
+        },
+        "end": {
+          "x": 1905,
+          "y": 4700
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-d09",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-d09",
+      "connectsToId": "keangnam-f04-corridor-cd-main",
+      "position": {
+        "x": 2228,
+        "y": 4220
+      },
+      "segment": {
+        "start": {
+          "x": 2195,
+          "y": 4220
+        },
+        "end": {
+          "x": 2260,
+          "y": 4220
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-d08",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-d08",
+      "connectsToId": "keangnam-f04-corridor-cd-main",
+      "position": {
+        "x": 2558,
+        "y": 4220
+      },
+      "segment": {
+        "start": {
+          "x": 2525,
+          "y": 4220
+        },
+        "end": {
+          "x": 2590,
+          "y": 4220
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-d07",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-d07",
+      "connectsToId": "keangnam-f04-corridor-cd-main",
+      "position": {
+        "x": 2698,
+        "y": 4220
+      },
+      "segment": {
+        "start": {
+          "x": 2665,
+          "y": 4220
+        },
+        "end": {
+          "x": 2730,
+          "y": 4220
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-d06",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-d06",
+      "connectsToId": "keangnam-f04-corridor-cd-main",
+      "position": {
+        "x": 3198,
+        "y": 4220
+      },
+      "segment": {
+        "start": {
+          "x": 3165,
+          "y": 4220
+        },
+        "end": {
+          "x": 3230,
+          "y": 4220
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-d05",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-d05",
+      "connectsToId": "keangnam-f04-corridor-cd-east",
+      "position": {
+        "x": 3618,
+        "y": 4220
+      },
+      "segment": {
+        "start": {
+          "x": 3585,
+          "y": 4220
+        },
+        "end": {
+          "x": 3650,
+          "y": 4220
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-d04",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-d04",
+      "connectsToId": "keangnam-f04-corridor-cd-east",
+      "position": {
+        "x": 3938,
+        "y": 4220
+      },
+      "segment": {
+        "start": {
+          "x": 3905,
+          "y": 4220
+        },
+        "end": {
+          "x": 3970,
+          "y": 4220
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-d03",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-d03",
+      "connectsToId": "keangnam-f04-corridor-cd-east",
+      "position": {
+        "x": 4258,
+        "y": 4220
+      },
+      "segment": {
+        "start": {
+          "x": 4225,
+          "y": 4220
+        },
+        "end": {
+          "x": 4290,
+          "y": 4220
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-d02",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-d02",
+      "connectsToId": "keangnam-f04-corridor-cd-east",
+      "position": {
+        "x": 4578,
+        "y": 4220
+      },
+      "segment": {
+        "start": {
+          "x": 4545,
+          "y": 4220
+        },
+        "end": {
+          "x": 4610,
+          "y": 4220
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-d01",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-d01",
+      "connectsToId": "keangnam-f04-corridor-cd-east",
+      "position": {
+        "x": 4898,
+        "y": 4220
+      },
+      "segment": {
+        "start": {
+          "x": 4865,
+          "y": 4220
+        },
+        "end": {
+          "x": 4930,
+          "y": 4220
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-e08",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-e08",
+      "connectsToId": "keangnam-f04-corridor-de-main",
+      "position": {
+        "x": 2192,
+        "y": 4835
+      },
+      "segment": {
+        "start": {
+          "x": 2160,
+          "y": 4835
+        },
+        "end": {
+          "x": 2225,
+          "y": 4835
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-e07",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-e07",
+      "connectsToId": "keangnam-f04-corridor-de-main",
+      "position": {
+        "x": 2472,
+        "y": 4835
+      },
+      "segment": {
+        "start": {
+          "x": 2440,
+          "y": 4835
+        },
+        "end": {
+          "x": 2505,
+          "y": 4835
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-e06",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-e06",
+      "connectsToId": "keangnam-f04-corridor-de-main",
+      "position": {
+        "x": 2752,
+        "y": 4835
+      },
+      "segment": {
+        "start": {
+          "x": 2720,
+          "y": 4835
+        },
+        "end": {
+          "x": 2785,
+          "y": 4835
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-e05",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-e05",
+      "connectsToId": "keangnam-f04-corridor-de-main",
+      "position": {
+        "x": 3368,
+        "y": 4845
+      },
+      "segment": {
+        "start": {
+          "x": 3335,
+          "y": 4845
+        },
+        "end": {
+          "x": 3400,
+          "y": 4845
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-e04",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-e04",
+      "connectsToId": "keangnam-f04-corridor-de-main",
+      "position": {
+        "x": 3718,
+        "y": 4845
+      },
+      "segment": {
+        "start": {
+          "x": 3685,
+          "y": 4845
+        },
+        "end": {
+          "x": 3750,
+          "y": 4845
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-e03",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-e03",
+      "connectsToId": "keangnam-f04-corridor-de-main",
+      "position": {
+        "x": 4098,
+        "y": 4845
+      },
+      "segment": {
+        "start": {
+          "x": 4065,
+          "y": 4845
+        },
+        "end": {
+          "x": 4130,
+          "y": 4845
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-e02",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-e02",
+      "connectsToId": "keangnam-f04-corridor-de-main",
+      "position": {
+        "x": 4478,
+        "y": 4845
+      },
+      "segment": {
+        "start": {
+          "x": 4445,
+          "y": 4845
+        },
+        "end": {
+          "x": 4510,
+          "y": 4845
+        }
+      },
+      "width": 65,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "unknown",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-e01-w",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-e01",
+      "connectsToId": "keangnam-f04-corridor-de-main",
+      "position": {
+        "x": 4710,
+        "y": 4845
+      },
+      "segment": {
+        "start": {
+          "x": 4670,
+          "y": 4845
+        },
+        "end": {
+          "x": 4750,
+          "y": 4845
+        }
+      },
+      "width": 80,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-e01-e",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-e01",
+      "connectsToId": "keangnam-f04-corridor-de-main",
+      "position": {
+        "x": 5220,
+        "y": 4845
+      },
+      "segment": {
+        "start": {
+          "x": 5180,
+          "y": 4845
+        },
+        "end": {
+          "x": 5260,
+          "y": 4845
+        }
+      },
+      "width": 80,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-elev-c",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-space-elevator-c",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 2550,
+        "y": 3305
+      },
+      "segment": {
+        "start": {
+          "x": 2450,
+          "y": 3305
+        },
+        "end": {
+          "x": 2650,
+          "y": 3305
+        }
+      },
+      "width": 200,
+      "kind": "portal",
+      "traversable": true,
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-wc-c",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-space-restrooms-c",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 3285,
+        "y": 3365
+      },
+      "segment": {
+        "start": {
+          "x": 3250,
+          "y": 3365
+        },
+        "end": {
+          "x": 3320,
+          "y": 3365
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-wc-ab-w",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-space-restrooms-ab-w",
+      "connectsToId": "keangnam-f04-corridor-b-spine",
+      "position": {
+        "x": 5940,
+        "y": 3135
+      },
+      "segment": {
+        "start": {
+          "x": 5940,
+          "y": 3100
+        },
+        "end": {
+          "x": 5940,
+          "y": 3170
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-wc-ab-e",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-space-restrooms-ab-e",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 6790,
+        "y": 3135
+      },
+      "segment": {
+        "start": {
+          "x": 6790,
+          "y": 3100
+        },
+        "end": {
+          "x": 6790,
+          "y": 3170
+        }
+      },
+      "width": 70,
+      "kind": "single",
+      "traversable": true,
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-canteen",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-space-canteen",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 4825,
+        "y": 3340
+      },
+      "segment": {
+        "start": {
+          "x": 4750,
+          "y": 3340
+        },
+        "end": {
+          "x": 4900,
+          "y": 3340
+        }
+      },
+      "width": 150,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-mmlab-n",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-space-multimedia-lab",
+      "connectsToId": "keangnam-f04-corridor-c-north",
+      "position": {
+        "x": 1800,
+        "y": 3420
+      },
+      "segment": {
+        "start": {
+          "x": 1650,
+          "y": 3420
+        },
+        "end": {
+          "x": 1950,
+          "y": 3420
+        }
+      },
+      "width": 300,
+      "kind": "portal",
+      "traversable": true,
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-mmlab-s",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-space-multimedia-lab",
+      "connectsToId": "keangnam-f04-corridor-cd-main",
+      "position": {
+        "x": 1980,
+        "y": 4085
+      },
+      "segment": {
+        "start": {
+          "x": 1920,
+          "y": 4085
+        },
+        "end": {
+          "x": 2040,
+          "y": 4085
+        }
+      },
+      "width": 120,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-openspace",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-space-open-space",
+      "connectsToId": "keangnam-f04-corridor-de-main",
+      "position": {
+        "x": 5425,
+        "y": 4720
+      },
+      "segment": {
+        "start": {
+          "x": 5150,
+          "y": 4720
+        },
+        "end": {
+          "x": 5700,
+          "y": 4720
+        }
+      },
+      "width": 550,
+      "kind": "portal",
+      "traversable": true,
+      "accessStatus": "public",
+      "verificationStatus": "image-derived"
+    },
+    {
+      "id": "keangnam-f04-door-4mf-corridor",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-entrance-4mf",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 6870,
+        "y": 3778
+      },
+      "segment": {
+        "start": {
+          "x": 6870,
+          "y": 3720
+        },
+        "end": {
+          "x": 6870,
+          "y": 3835
+        }
+      },
+      "width": 115,
+      "kind": "portal",
+      "traversable": true,
+      "accessStatus": "public",
+      "verificationStatus": "confirmed"
+    },
+    {
+      "id": "keangnam-f04-door-4mf-exterior",
+      "floorId": "keangnam-floor-04",
+      "roomId": "keangnam-f04-entrance-4mf",
+      "connectsToId": "keangnam-f04-corridor-a-spine",
+      "position": {
+        "x": 7375,
+        "y": 3778
+      },
+      "segment": {
+        "start": {
+          "x": 7375,
+          "y": 3725
+        },
+        "end": {
+          "x": 7375,
+          "y": 3830
+        }
+      },
+      "width": 105,
+      "kind": "double",
+      "traversable": true,
+      "accessStatus": "public",
+      "verificationStatus": "confirmed"
+    }
+  ]
+}
