@@ -34,7 +34,7 @@ import {
 } from '../BuildingScene';
 import { useTween } from '../../hooks/useTween';
 import type { ProjectionMode } from '../../maps/projection';
-import { buildRouteToRoom } from '../../maps/wayfinding';
+import { resolveChatRoute } from '../../maps/chatRoute';
 import {
   DEFAULT_PHI,
   buildRoomMapHref,
@@ -43,7 +43,6 @@ import {
   formatRoomLabel,
   formatRouteTrail,
   getUnavailableBuildingNotice,
-  hasRouteToRoom,
   projectRoomFocusPoint,
 } from '../../utils/sceneView';
 import { ChatMapFullscreenModal } from './ChatMapFullscreenModal';
@@ -61,7 +60,7 @@ function resolveInitialState(data: ChatMapBlock) {
 
   const roomRef = data.room_id ? getRoomRef(data.room_id) : undefined;
   if (roomRef) {
-    const hasRoute = hasRouteToRoom(roomRef);
+    const hasRoute = resolveChatRoute(roomRef, data.route_from_room_id) !== null;
     return {
       view: 'building' as MapView,
       buildingId: roomRef.building.building_id,
@@ -115,6 +114,10 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
   const [toast, setToast] = useState<string | null>(null);
   const [mobileInteractive, setMobileInteractive] = useState(false);
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
+  // Phòng xuất phát của thẻ (từ thẻ <Map>); mất đi khi người xem tự chọn phòng khác.
+  const [routeFromRoomId, setRouteFromRoomId] = useState<string | null>(
+    data.route_from_room_id ?? null,
+  );
 
   const canvasRef = useRef<MapCanvasHandle>(null);
 
@@ -129,6 +132,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
     setSelectedRoomId(next.selectedRoomId);
     setProjection(data.projection ?? 'iso');
     setShowRoute(data.show_route ?? true);
+    setRouteFromRoomId(data.route_from_room_id ?? null);
   }, [data]);
 
   useEffect(() => {
@@ -148,10 +152,10 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
   const detailBuilding = view === 'building' && building?.detail_available ? building : null;
   const roomRef = selectedRoomId ? getRoomRef(selectedRoomId) ?? null : null;
 
-  const route = useMemo(() => {
-    if (!roomRef) return null;
-    return buildRouteToRoom(roomRef.building, roomRef.floor, roomRef.room);
-  }, [roomRef]);
+  const route = useMemo(
+    () => resolveChatRoute(roomRef, routeFromRoomId),
+    [roomRef, routeFromRoomId],
+  );
 
   const activeRoute = showRoute ? route : null;
 
@@ -213,19 +217,23 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
     canvasRef.current?.reset(false);
   }, []);
 
-  const showRoomRoute = useCallback((id: string) => {
-    const ref = getRoomRef(id);
-    if (!ref) return;
-    const hasRoute = hasRouteToRoom(ref);
-    setSelectedRoomId(id);
-    setLevel(ref.floor.level);
-    setShowRoute(true);
-    setMode(hasRoute ? 'exploded' : 'floor');
-    if (hasRoute) {
-      setProjection('iso');
-      canvasRef.current?.reset(true);
-    }
-  }, []);
+  // Chọn phòng khác trên thẻ: vẫn giữ phòng xuất phát của thẻ, không tự quay về Lối vào chính.
+  const showRoomRoute = useCallback(
+    (id: string) => {
+      const ref = getRoomRef(id);
+      if (!ref) return;
+      const hasRoute = resolveChatRoute(ref, routeFromRoomId) !== null;
+      setSelectedRoomId(id);
+      setLevel(ref.floor.level);
+      setShowRoute(true);
+      setMode(hasRoute ? 'exploded' : 'floor');
+      if (hasRoute) {
+        setProjection('iso');
+        canvasRef.current?.reset(true);
+      }
+    },
+    [routeFromRoomId],
+  );
 
   const pickLevel = useCallback(
     (l: number) => {
@@ -296,6 +304,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
             {meta?.address && (
               <p className="mt-0.5 text-[11px] text-slate-500">Địa chỉ: {meta.address}</p>
             )}
+            {!data.lock_campus && (
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -312,6 +321,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
                 <span>Xem sơ đồ {defaultMeta.shortName.replace(/^CS\s+/i, 'Cơ sở ')}</span>
               </button>
             </div>
+            )}
           </div>
         </div>
       </div>
@@ -638,6 +648,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
           mode,
           level,
           selectedRoomId,
+          routeFromRoomId,
           projection,
           showRoute,
         }}

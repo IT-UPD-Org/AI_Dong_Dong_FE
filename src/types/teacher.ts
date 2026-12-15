@@ -14,16 +14,13 @@ export interface ManagedClass {
   status: ManagedClassStatus;
 }
 
-export interface TeacherConfigRecord {
+/** Response of `GET /api/teacher/me/classes` (identity comes from the JWT, never from the client). */
+export interface TeacherClassesResponse {
   teacher_id: string;
   email: string;
-  name: string;
+  name?: string;
   role: TeacherAdvisorRole;
   classes: ManagedClass[];
-}
-
-export interface TeacherClassesConfig {
-  teachers: TeacherConfigRecord[];
 }
 
 /**
@@ -38,6 +35,4 @@ export interface ResolvedTeacherProfile {
   role: TeacherAdvisorRole;
   role_label: string;
   classes: ManagedClass[];
-  /** Indicates how the class assignment was resolved (exact email vs config fallback). */
-  assignment_source: "email_match" | "dev_config_fallback" | "unassigned";
 }

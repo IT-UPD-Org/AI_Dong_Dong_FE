@@ -1,4 +1,7 @@
-import type { ChatResolutionStatus } from "./student";
+import type {
+  ChatResolutionStatus,
+  ConversationResolutionStatus,
+} from "./student";
 
 export type AnalysisMode = "conversations" | "narrative";
 
@@ -48,7 +51,7 @@ export interface AnalyzedIssueStudent {
     conversation_id: string;
     created_at: string;
     summary: string;
-    resolution_status: ChatResolutionStatus;
+    resolution_status: ConversationResolutionStatus;
   }>;
 }
 
@@ -83,6 +86,30 @@ export interface ConversationAnalysisResponse {
   total_conversations: number;
   total_issues: number;
   issues: AnalyzedIssue[];
+}
+
+/**
+ * Async Core job envelope returned by both analysis POST endpoints and by
+ * `GET /api/teacher/classes/{class_id}/analysis/jobs/{job_id}`.
+ * When the period has no data the job may already be `completed` with an empty result (no LLM call).
+ */
+export type AnalysisJobStatus =
+  | "queued"
+  | "running"
+  | "completed"
+  | "failed"
+  | "cancelled";
+
+export interface AnalysisJob<TResult> {
+  job_id: string;
+  class_id: string;
+  mode: AnalysisMode;
+  status: AnalysisJobStatus;
+  created_at: string;
+  completed_at?: string | null;
+  /** Server-side error text; never rendered directly (generic message is shown instead). */
+  error: string | null;
+  result: TResult | null;
 }
 
 /**

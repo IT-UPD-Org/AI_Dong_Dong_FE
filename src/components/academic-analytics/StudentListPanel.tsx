@@ -1,5 +1,4 @@
-import { useMemo } from "react";
-import { RefreshCw, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, RefreshCw, Search } from "lucide-react";
 import type { DataLoadStatus } from "../../types/academic-analytics";
 import type { Student, StudentStatus } from "../../types/student";
 import { StudentListSkeleton } from "./AnalyticsSkeletons";
@@ -17,6 +16,9 @@ interface StudentListPanelProps {
   selectedStudentId: string | null;
   onSelectStudent: (student: Student) => void;
   onRetry: () => void;
+  page: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
 }
 
 export function StudentListPanel({
@@ -32,21 +34,18 @@ export function StudentListPanel({
   selectedStudentId,
   onSelectStudent,
   onRetry,
+  page,
+  pageSize,
+  onPageChange,
 }: StudentListPanelProps) {
-  const filteredStudents = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return students.filter((s) => {
-      if (statusFilter !== "all" && s.status !== statusFilter) return false;
-      if (!q) return true;
-      return (
-        s.full_name.toLowerCase().includes(q) ||
-        s.student_code.toLowerCase().includes(q)
-      );
-    });
-  }, [students, searchQuery, statusFilter]);
+  // Search and status filtering are done by the server; the list is shown as received.
+  const filteredStudents = students;
+  const hasActiveFilter = searchQuery.trim() !== "" || statusFilter !== "all";
+  const totalPages =
+    totalStudents === null ? null : Math.max(1, Math.ceil(totalStudents / pageSize));
 
-  const controlsDisabled =
-    !classId || status === "not_connected" || status === "loading";
+  // Keep the controls enabled while loading so typing does not lose focus.
+  const controlsDisabled = !classId || status === "not_connected";
 
   return (
     <aside
@@ -143,15 +142,15 @@ export function StudentListPanel({
             <p className="text-sm font-medium text-foreground">
               {!classId
                 ? "Chưa chọn lớp quản lý"
-                : students.length === 0
+                : !hasActiveFilter
                   ? "Chưa có dữ liệu sinh viên"
                   : "Không tìm thấy sinh viên phù hợp"}
             </p>
             <p className="text-xs leading-relaxed text-muted-foreground">
               {!classId
                 ? "Chọn một lớp học ở phía trên để xem danh sách sinh viên."
-                : students.length === 0
-                  ? "Thông tin sinh viên sẽ được đồng bộ từ hệ thống quản lý đào tạo của Nhà trường."
+                : !hasActiveFilter
+                  ? "Quản trị viên có thể nhập danh sách sinh viên của lớp tại Quản trị → Lớp & phân công."
                   : "Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái."}
             </p>
           </div>
@@ -208,6 +207,31 @@ export function StudentListPanel({
           </ul>
         )}
       </div>
+
+      {/* Server-side pager */}
+      {totalPages !== null && totalPages > 1 && (
+        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border-subtle px-4 py-2 text-xs">
+          <button
+            type="button"
+            onClick={() => onPageChange(page - 1)}
+            disabled={status === "loading" || page <= 1}
+            className="inline-flex h-7 items-center gap-1 rounded-md border border-border px-2 text-foreground hover:bg-hover disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+          >
+            <ChevronLeft size={12} aria-hidden="true" /> Trước
+          </button>
+          <span className="text-muted-foreground" aria-live="polite">
+            Trang {page}/{totalPages}
+          </span>
+          <button
+            type="button"
+            onClick={() => onPageChange(page + 1)}
+            disabled={status === "loading" || page >= totalPages}
+            className="inline-flex h-7 items-center gap-1 rounded-md border border-border px-2 text-foreground hover:bg-hover disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+          >
+            Sau <ChevronRight size={12} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </aside>
   );
 }

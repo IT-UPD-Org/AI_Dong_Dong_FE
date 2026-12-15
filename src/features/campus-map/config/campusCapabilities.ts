@@ -1,4 +1,13 @@
-export type CampusId = 'MINH_KHAI' | 'TRUNG_KINH';
+export type CampusId = 'MINH_KHAI' | 'TRUNG_KINH' | 'KEANGNAM_LANDMARK_72';
+
+/** Giá trị `cs` trong thẻ `<Map cs="1|2|3" ... />` → cơ sở tương ứng. */
+export const CAMPUS_TAG_CODES = {
+  '1': 'TRUNG_KINH',
+  '2': 'MINH_KHAI',
+  '3': 'KEANGNAM_LANDMARK_72',
+} as const satisfies Record<string, CampusId>;
+
+export type CampusTagCode = keyof typeof CAMPUS_TAG_CODES;
 
 export interface CampusCapabilityMeta {
   id: CampusId;
@@ -23,6 +32,14 @@ export const CAMPUS_REGISTRY: Record<CampusId, CampusCapabilityMeta> = {
     name: 'Cơ sở Trung Kính (171 Trung Kính)',
     shortName: 'CS Trung Kính',
     address: '171 phố Trung Kính, Yên Hòa, Hà Nội',
+    available: false,
+    detailedBuildings: [],
+  },
+  KEANGNAM_LANDMARK_72: {
+    id: 'KEANGNAM_LANDMARK_72',
+    name: 'Cơ sở Keangnam Landmark 72',
+    shortName: 'CS Keangnam Landmark 72',
+    address: 'Keangnam Hanoi Landmark Tower (Landmark 72), Phạm Hùng, Nam Từ Liêm, Hà Nội',
     available: false,
     detailedBuildings: [],
   },

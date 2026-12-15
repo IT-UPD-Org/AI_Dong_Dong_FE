@@ -5,22 +5,18 @@ import {
   AlertTriangle,
   CheckCircle2,
   ChevronRight,
-  Clock,
   Coins,
   HardDrive,
   LogIn,
   RefreshCw,
   Send,
   ShieldCheck,
-  UserCheck,
   XCircle,
 } from "lucide-react";
 import {
-  type AccountRequest,
   type RequestStatus,
   type StorageRequest,
   type StorageRequestSize,
-  type StudentStatus,
   type TokenRequest,
   STORAGE_REQUEST_SIZES_MB,
   requestApi,
@@ -84,155 +80,22 @@ function StatusBadge({ status }: { status: RequestStatus }) {
   );
 }
 
-/** Signed out: requests need a school Microsoft account. */
+/** Signed out: requests are sent from a signed-in account. */
 function SignInPrompt() {
   const navigate = useNavigate();
   return (
     <Card>
       <h2 className="text-xl font-bold text-foreground">Đăng nhập để gửi yêu cầu</h2>
       <p className="mt-2 text-sm text-fg-secondary">
-        Mọi yêu cầu cần đăng nhập bằng tài khoản Microsoft của trường (@pduni.edu.vn cho sinh viên, @phuongdong.edu.vn
-        cho giảng viên).
+        Bạn cần đăng nhập để gửi yêu cầu tăng token hoặc tăng dung lượng lưu trữ.
       </p>
       <button
         type="button"
         onClick={() => navigate("/login", { state: { from: "/request" } })}
         className="mt-5 inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-brand-foreground hover:bg-brand-hover cursor-pointer"
       >
-        <LogIn size={16} /> Đăng nhập bằng Microsoft
+        <LogIn size={16} /> Đăng nhập
       </button>
-    </Card>
-  );
-}
-
-/** INACTIVE: the access request form. */
-function AccountRequestForm({ onSent }: { onSent: () => Promise<void> }) {
-  const [studentStatus, setStudentStatus] = useState<StudentStatus>("student");
-  const [form, setForm] = useState({
-    full_name: "",
-    date_of_birth: "",
-    student_id: "",
-    class_code: "",
-    major: "",
-    faculty: "",
-    phone_number: "",
-    reason: "",
-  });
-  const [error, setError] = useState("");
-  const [sending, setSending] = useState(false);
-  const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
-    setForm((prev) => ({ ...prev, [key]: e.target.value }));
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setError("");
-    if (form.full_name.trim().length < 2) return setError("Vui lòng nhập họ và tên.");
-    if (!form.date_of_birth) return setError("Vui lòng nhập ngày sinh.");
-    if (studentStatus === "student" && (!form.student_id.trim() || !form.class_code.trim()))
-      return setError("Sinh viên cần nhập mã sinh viên và lớp.");
-    if (form.reason.trim().length < 10) return setError("Mục đích sử dụng cần ít nhất 10 ký tự.");
-    setSending(true);
-    try {
-      const trimmed = (value: string) => value.trim() || undefined;
-      await requestApi.createAccount({
-        full_name: form.full_name.trim(),
-        date_of_birth: form.date_of_birth,
-        student_status: studentStatus,
-        student_id: studentStatus === "student" ? trimmed(form.student_id) : undefined,
-        class_code: studentStatus === "student" ? trimmed(form.class_code) : undefined,
-        major: trimmed(form.major),
-        faculty: trimmed(form.faculty),
-        phone_number: trimmed(form.phone_number),
-        reason: form.reason.trim(),
-      });
-      await onSent();
-    } catch (err) {
-      setError(errorText(err, "Không thể gửi yêu cầu. Vui lòng thử lại."));
-    } finally {
-      setSending(false);
-    }
-  }
-
-  return (
-    <Card>
-      <div className="flex items-center gap-2 text-brand-text">
-        <UserCheck size={20} />
-        <h2 className="text-xl font-bold text-foreground">Yêu cầu cấp quyền truy cập</h2>
-      </div>
-      <p className="mt-2 text-sm text-fg-secondary">
-        Tài khoản của bạn chưa được kích hoạt. Gửi thông tin bên dưới, quản trị viên sẽ xem xét và kích hoạt.
-      </p>
-      <form onSubmit={submit} className="mt-6 grid gap-5 sm:grid-cols-2" noValidate>
-        <div className="sm:col-span-2">
-          <label className={labelClass} htmlFor="req-name">Họ và tên *</label>
-          <input id="req-name" className={inputClass} value={form.full_name} onChange={set("full_name")} maxLength={120} />
-        </div>
-        <div>
-          <label className={labelClass} htmlFor="req-dob">Ngày sinh *</label>
-          <input id="req-dob" type="date" className={inputClass} value={form.date_of_birth} onChange={set("date_of_birth")} />
-        </div>
-        <div>
-          <span className={labelClass}>Bạn là *</span>
-          <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
-            {(["student", "teacher"] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setStudentStatus(value)}
-                className={`rounded-lg py-2.5 text-sm font-semibold cursor-pointer ${
-                  studentStatus === value ? "bg-card text-brand-text shadow-sm" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {value === "student" ? "Sinh viên" : "Giảng viên"}
-              </button>
-            ))}
-          </div>
-        </div>
-        {studentStatus === "student" && (
-          <>
-            <div>
-              <label className={labelClass} htmlFor="req-sid">Mã sinh viên *</label>
-              <input id="req-sid" className={inputClass} value={form.student_id} onChange={set("student_id")} maxLength={40} />
-            </div>
-            <div>
-              <label className={labelClass} htmlFor="req-class">Lớp *</label>
-              <input id="req-class" className={inputClass} value={form.class_code} onChange={set("class_code")} maxLength={40} />
-            </div>
-          </>
-        )}
-        <div>
-          <label className={labelClass} htmlFor="req-major">Ngành</label>
-          <input id="req-major" className={inputClass} value={form.major} onChange={set("major")} maxLength={120} />
-        </div>
-        <div>
-          <label className={labelClass} htmlFor="req-faculty">Khoa</label>
-          <input id="req-faculty" className={inputClass} value={form.faculty} onChange={set("faculty")} maxLength={120} />
-        </div>
-        <div className="sm:col-span-2">
-          <label className={labelClass} htmlFor="req-phone">Số điện thoại</label>
-          <input id="req-phone" className={inputClass} value={form.phone_number} onChange={set("phone_number")} maxLength={20} />
-        </div>
-        <div className="sm:col-span-2">
-          <label className={labelClass} htmlFor="req-reason">Mục đích sử dụng *</label>
-          <textarea
-            id="req-reason"
-            rows={4}
-            className={inputClass}
-            value={form.reason}
-            onChange={set("reason")}
-            maxLength={2000}
-            placeholder="Học tập, làm đồ án, nghiên cứu khoa học..."
-          />
-        </div>
-        {error && (
-          <div className="sm:col-span-2">
-            <Notice tone="error">{error}</Notice>
-          </div>
-        )}
-        <div className="sm:col-span-2">
-          <SubmitButton sending={sending} label="Gửi yêu cầu cấp quyền" />
-        </div>
-      </form>
     </Card>
   );
 }
@@ -247,36 +110,6 @@ function SubmitButton({ sending, label }: { sending: boolean; label: string }) {
       {sending ? <RefreshCw size={16} className="animate-spin" /> : <Send size={16} />}
       {sending ? "Đang gửi..." : label}
     </button>
-  );
-}
-
-/** PENDING: the request is waiting for an admin. */
-function PendingNotice({ request }: { request: AccountRequest | undefined }) {
-  return (
-    <Card>
-      <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
-        <Clock size={20} />
-        <h2 className="text-xl font-bold text-foreground">Yêu cầu đang chờ duyệt</h2>
-      </div>
-      <p className="mt-2 text-sm text-fg-secondary">
-        Quản trị viên sẽ xem xét yêu cầu của bạn. Khi được duyệt, bạn có thể dùng UAI ngay.
-      </p>
-      {request && (
-        <p className="mt-4 text-xs text-muted-foreground">Đã gửi lúc {formatDate(request.created_at)}</p>
-      )}
-    </Card>
-  );
-}
-
-function RejectedNotice({ request }: { request: AccountRequest }) {
-  return (
-    <div className="mb-4">
-      <Notice tone="error">
-        <p className="font-semibold">Yêu cầu trước đã bị từ chối.</p>
-        {request.admin_note && <p className="mt-1">Lý do: {request.admin_note}</p>}
-        <p className="mt-1">Bạn có thể gửi lại yêu cầu bên dưới.</p>
-      </Notice>
-    </div>
   );
 }
 
@@ -550,36 +383,8 @@ function ActiveRequests() {
 }
 
 export function ApprovePage() {
-  const { user, isAuthenticated, isLoading, refreshUser } = useAuth();
-  const [accountRequests, setAccountRequests] = useState<AccountRequest[] | null>(null);
+  const { user, isAuthenticated, isLoading } = useAuth();
 
-  const needsAccountRequests =
-    isAuthenticated && (user?.state === "inactive" || user?.state === "pending");
-  const mounted = useRef(true);
-
-  const loadAccountRequests = useCallback(async () => {
-    try {
-      const items = await requestApi.listAccount();
-      if (mounted.current) setAccountRequests(items);
-    } catch {
-      if (mounted.current) setAccountRequests([]);
-    }
-  }, []);
-
-  useEffect(() => {
-    mounted.current = true;
-    if (needsAccountRequests) void loadAccountRequests();
-    return () => {
-      mounted.current = false;
-    };
-  }, [needsAccountRequests, loadAccountRequests]);
-
-  const onAccountRequestSent = async () => {
-    await refreshUser();
-    await loadAccountRequests();
-  };
-
-  const latest = accountRequests?.[0];
   let body: React.ReactNode;
   if (isLoading) {
     body = (
@@ -601,15 +406,6 @@ export function ApprovePage() {
         <p className="mt-2 text-sm text-fg-secondary">Vui lòng liên hệ quản trị viên.</p>
       </Card>
     );
-  } else if (user.state === "pending") {
-    body = <PendingNotice request={latest} />;
-  } else if (user.state === "inactive") {
-    body = (
-      <>
-        {latest?.status === "rejected" && <RejectedNotice request={latest} />}
-        <AccountRequestForm onSent={onAccountRequestSent} />
-      </>
-    );
   } else {
     body = <ActiveRequests />;
   }
@@ -621,14 +417,14 @@ export function ApprovePage() {
           <nav aria-label="Đường dẫn trang" className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <Link to="/" className="hover:text-brand-text">Trang chủ</Link>
             <ChevronRight size={14} className="opacity-40" />
-            <span className="font-semibold text-brand-text">Yêu cầu tài khoản</span>
+            <span className="font-semibold text-brand-text">Tăng token &amp; dung lượng</span>
           </nav>
           <div className="mt-4 sm:mt-5 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-brand/20 bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-text">
             <ShieldCheck size={14} className="shrink-0" /> CỔNG TIẾP NHẬN YÊU CẦU UAI
           </div>
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl text-foreground">Yêu cầu tài khoản UAI</h1>
+          <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl text-foreground">Yêu cầu tăng token &amp; dung lượng</h1>
           <p className="mt-2.5 sm:mt-3 max-w-2xl text-sm text-fg-secondary sm:text-base">
-            Yêu cầu cấp quyền truy cập, tăng token hoặc tăng dung lượng lưu trữ khi sử dụng UAI.
+            Gửi yêu cầu tăng token hoặc tăng dung lượng lưu trữ khi sử dụng UAI.
           </p>
         </div>
       </section>

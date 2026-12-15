@@ -45,9 +45,6 @@ export function HeroIntro() {
                 {isAuthenticated ? t("enterChat") : text("Thử Ngay")}
                 <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
-              <Link to="/request" className="upd-landing-button upd-landing-button--outline">
-                {t("approveAccount")}
-              </Link>
             </div>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { ApiError, apiClient } from "../api/client";
+import { apiClient } from "../api/client";
 import type { PageResponse } from "../api/pagination";
 import type { AnalysisPeriod, ServiceResult } from "../types/academic-analytics";
 import type {
@@ -19,70 +19,83 @@ export interface IConversationService {
     period: AnalysisPeriod,
     options?: ServiceRequestOptions,
   ): Promise<ServiceResult<PageResponse<ConversationSummaryItem>>>;
+  /** Summary only: the endpoint never returns original messages. */
   getConversationDetail(
     conversationId: string,
+    period: AnalysisPeriod,
     options?: ServiceRequestOptions,
   ): Promise<ServiceResult<ConversationDetail>>;
 }
 
-function isBackendEnabled(): boolean {
-  return import.meta.env.VITE_TEACHER_ACADEMIC_API_READY === "true";
-}
+/** Backend maximum per page. */
+export const CONVERSATION_PAGE_LIMIT = 200;
+/** Safety cap (a 31-day period must stay far below this); beyond it we fail loudly instead of truncating. */
+export const CONVERSATION_MAX_PAGES = 50;
 
-function isNotImplementedError(err: unknown): boolean {
-  return err instanceof ApiError && (err.status === 404 || err.status === 501);
+function periodQuery(period: AnalysisPeriod, page: number): URLSearchParams {
+  return new URLSearchParams({
+    period_type: period.type,
+    start_date: period.start_date,
+    end_date: period.end_date,
+    page: String(page),
+    limit: String(CONVERSATION_PAGE_LIMIT),
+  });
 }
 
 /**
- * Conversation domain service dedicated to teacher/advisor class-scoped chat retrieval.
- * Filtering by class ownership and time range is delegated strictly to Backend APIs.
- * Contains zero mock data.
+ * Collect every page (1..total) of a server-filtered conversation list.
+ * Aborting the signal stops the loop. The result is never silently cut short: if the
+ * server reports more rows than the page cap allows, an error is thrown.
+ */
+async function fetchAllConversationPages(
+  endpoint: string,
+  period: AnalysisPeriod,
+  options?: ServiceRequestOptions,
+): Promise<PageResponse<ConversationSummaryItem>> {
+  const seen = new Map<string, ConversationSummaryItem>();
+  let total = 0;
+
+  for (let page = 1; page <= CONVERSATION_MAX_PAGES; page += 1) {
+    if (options?.signal?.aborted) {
+      throw new DOMException("The operation was aborted.", "AbortError");
+    }
+    const data = await apiClient<PageResponse<ConversationSummaryItem>>(
+      `${endpoint}?${periodQuery(period, page).toString()}`,
+      { signal: options?.signal },
+    );
+    total = data.total;
+    for (const item of data.items) seen.set(item.conversation_id, item);
+    // Stop when everything has arrived or the server has no more rows for this page.
+    if (data.items.length === 0 || page * CONVERSATION_PAGE_LIMIT >= total) {
+      return { items: [...seen.values()], total };
+    }
+  }
+
+  throw new Error(
+    "Có quá nhiều hội thoại trong khoảng thời gian này để hiển thị đầy đủ. Vui lòng chọn khoảng thời gian ngắn hơn.",
+  );
+}
+
+/**
+ * Conversation domain service for teacher/advisor class-scoped, summary-only retrieval.
+ * Class ownership and date filtering are done by the backend. Real errors are thrown;
+ * there is no mock or local fallback.
  */
 export class HttpConversationService implements IConversationService {
-  constructor(private readonly isEnabled: () => boolean = isBackendEnabled) {}
-
   async listClassConversations(
     classId: string,
     period: AnalysisPeriod,
     options?: ServiceRequestOptions,
   ): Promise<ServiceResult<PageResponse<ConversationSummaryItem>>> {
     const endpoint = `/api/teacher/classes/${encodeURIComponent(classId)}/conversations`;
-    if (!this.isEnabled()) {
+    const data = await fetchAllConversationPages(endpoint, period, options);
+    if (data.items.length === 0) {
       return {
-        status: "not_connected",
-        endpoint,
-        message: "API lịch sử hội thoại theo lớp chưa được kết nối.",
+        status: "empty",
+        message: "Chưa có dữ liệu hội thoại trong khoảng thời gian này.",
       };
     }
-
-    const sp = new URLSearchParams({
-      period_type: period.type,
-      start_date: period.start_date,
-      end_date: period.end_date,
-    });
-
-    try {
-      const data = await apiClient<PageResponse<ConversationSummaryItem>>(
-        `${endpoint}?${sp.toString()}`,
-        { signal: options?.signal },
-      );
-      if (data.items.length === 0) {
-        return {
-          status: "empty",
-          message: "Chưa có dữ liệu hội thoại trong khoảng thời gian này.",
-        };
-      }
-      return { status: "ready", data };
-    } catch (err) {
-      if (isNotImplementedError(err)) {
-        return {
-          status: "not_connected",
-          endpoint,
-          message: "API lịch sử hội thoại theo lớp chưa được kích hoạt trên máy chủ.",
-        };
-      }
-      throw err;
-    }
+    return { status: "ready", data };
   }
 
   async listStudentConversations(
@@ -92,72 +105,30 @@ export class HttpConversationService implements IConversationService {
     options?: ServiceRequestOptions,
   ): Promise<ServiceResult<PageResponse<ConversationSummaryItem>>> {
     const endpoint = `/api/teacher/classes/${encodeURIComponent(classId)}/students/${encodeURIComponent(studentId)}/conversations`;
-    if (!this.isEnabled()) {
+    const data = await fetchAllConversationPages(endpoint, period, options);
+    if (data.items.length === 0) {
       return {
-        status: "not_connected",
-        endpoint,
-        message: "API lịch sử hội thoại sinh viên chưa được kết nối.",
+        status: "empty",
+        message: "Chưa có dữ liệu hội thoại trong khoảng thời gian này.",
       };
     }
-
-    const sp = new URLSearchParams({
-      period_type: period.type,
-      start_date: period.start_date,
-      end_date: period.end_date,
-    });
-
-    try {
-      const data = await apiClient<PageResponse<ConversationSummaryItem>>(
-        `${endpoint}?${sp.toString()}`,
-        { signal: options?.signal },
-      );
-      if (data.items.length === 0) {
-        return {
-          status: "empty",
-          message: "Chưa có dữ liệu hội thoại trong khoảng thời gian này.",
-        };
-      }
-      return { status: "ready", data };
-    } catch (err) {
-      if (isNotImplementedError(err)) {
-        return {
-          status: "not_connected",
-          endpoint,
-          message: "API lịch sử hội thoại sinh viên chưa được kích hoạt trên máy chủ.",
-        };
-      }
-      throw err;
-    }
+    return { status: "ready", data };
   }
 
   async getConversationDetail(
     conversationId: string,
+    period: AnalysisPeriod,
     options?: ServiceRequestOptions,
   ): Promise<ServiceResult<ConversationDetail>> {
-    const endpoint = `/api/teacher/conversations/${encodeURIComponent(conversationId)}`;
-    if (!this.isEnabled()) {
-      return {
-        status: "not_connected",
-        endpoint,
-        message: "API xem chi tiết nội dung hội thoại chưa được kết nối.",
-      };
-    }
-
-    try {
-      const data = await apiClient<ConversationDetail>(endpoint, {
-        signal: options?.signal,
-      });
-      return { status: "ready", data };
-    } catch (err) {
-      if (isNotImplementedError(err)) {
-        return {
-          status: "not_connected",
-          endpoint,
-          message: "API chi tiết hội thoại chưa được kích hoạt trên máy chủ.",
-        };
-      }
-      throw err;
-    }
+    const sp = new URLSearchParams({
+      start_date: period.start_date,
+      end_date: period.end_date,
+    });
+    const data = await apiClient<ConversationDetail>(
+      `/api/teacher/conversations/${encodeURIComponent(conversationId)}?${sp.toString()}`,
+      { signal: options?.signal },
+    );
+    return { status: "ready", data };
   }
 }
 

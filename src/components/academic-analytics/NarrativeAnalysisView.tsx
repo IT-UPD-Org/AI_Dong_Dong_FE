@@ -13,6 +13,7 @@ interface NarrativeAnalysisViewProps {
   classNameLabel: string;
   period: AnalysisPeriod;
   status: DataLoadStatus;
+  progress?: "queued" | "running" | null;
   statusMessage: string | null;
   report: NarrativeAnalysisResponse | null;
   onGenerate: () => void;
@@ -49,6 +50,7 @@ export function NarrativeAnalysisView({
   classNameLabel,
   period,
   status,
+  progress = null,
   statusMessage,
   report,
   onGenerate,
@@ -60,6 +62,9 @@ export function NarrativeAnalysisView({
     return (
       <div className="space-y-3" role="status" aria-live="polite">
         <p className="text-xs font-medium text-brand-text">
+          {progress === "running"
+            ? "Đang phân tích (đang xử lý)..."
+            : "Đang xếp hàng chờ phân tích..."}{" "}
           Đông Đông AI đang tổng hợp tình hình lớp {classNameLabel} thành bản nhận định...
         </p>
         <NarrativeReportSkeleton />
@@ -101,9 +106,7 @@ export function NarrativeAnalysisView({
           {statusMessage ||
             "Bản nhận định bằng ngôn ngữ tự nhiên sẽ được tạo tự động khi Backend tích hợp Narrative Analysis API."}
         </p>
-        <p className="pt-1 font-mono text-[10px] uppercase tracking-wider text-fg-disabled">
-          API chưa tích hợp · POST /api/teacher/classes/{"{class_id}"}/analysis/narrative
-        </p>
+
       </div>
     );
   }

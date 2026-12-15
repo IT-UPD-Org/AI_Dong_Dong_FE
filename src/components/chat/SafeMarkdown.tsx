@@ -19,7 +19,8 @@ import type { Components } from "react-markdown";
 import { CodeBlock } from "./CodeBlock";
 import { FileCard } from "./FileCard";
 import { LinkedDocCard } from "./LinkedDocCard";
-import { splitLinkTags } from "../../lib/linkTags";
+import { splitLinkTags, type SplitLinkTagsOptions } from "../../lib/linkTags";
+import { ChatMapTagCard } from "../../features/campus-map/components/chat/ChatMapTagCard";
 import { safeHttpUrl } from "../../lib/safeUrl";
 import {
   type PreviewFile,
@@ -147,9 +148,11 @@ interface SafeMarkdownProps {
   content: string;
   className?: string;
   onPreviewFile?: (file: PreviewFile) => void;
+  /** Assistant replies only: draw `<Map cs from to />` tags as map cards (limit and already-shown tags). */
+  mapTags?: SplitLinkTagsOptions["maps"];
 }
 
-export function SafeMarkdown({ content, className, onPreviewFile }: SafeMarkdownProps) {
+export function SafeMarkdown({ content, className, onPreviewFile, mapTags }: SafeMarkdownProps) {
   const markdownComponents = useMemo<Components>(
     () => ({
       ...BASE_MARKDOWN_COMPONENTS,
@@ -194,13 +197,24 @@ export function SafeMarkdown({ content, className, onPreviewFile }: SafeMarkdown
   );
 
   // `<LinkFile id=".."/>` / `<LinkKnowledge id=".."/>` become cards; the rest stays safe markdown.
-  const segments = useMemo(() => splitLinkTags(content), [content]);
+  const mapMax = mapTags?.max;
+  const mapSkip = mapTags?.skip;
+  const segments = useMemo(
+    () =>
+      splitLinkTags(
+        content,
+        mapMax === undefined ? undefined : { maps: { max: mapMax, skip: mapSkip } },
+      ),
+    [content, mapMax, mapSkip],
+  );
 
   return (
     <div className={`min-w-0 max-w-full [overflow-wrap:anywhere] ${className ?? ""}`}>
       {segments.map((segment, i) =>
         segment.type === "link" ? (
           <LinkedDocCard key={`${i}-${segment.kind}-${segment.id}`} kind={segment.kind} id={segment.id} onPreview={onPreviewFile} />
+        ) : segment.type === "map" ? (
+          <ChatMapTagCard key={`${i}-map-${segment.tag.key}`} cs={segment.tag.cs} from={segment.tag.from} to={segment.tag.to} />
         ) : (
           <ReactMarkdown
             key={i}

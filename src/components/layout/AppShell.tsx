@@ -161,6 +161,7 @@ function AppShellInner() {
   const { user, isAdmin, logout } = useAuth();
   const canAccessAcademic = isAdmin || user?.role !== "teacher";
   const academicRoute = isAdmin ? "/admin/academic" : "/academic";
+  const canAccessTeacherStudents = isAdmin || user?.role === "teacher";
   const [recentChats, setRecentChats] = useState<Conversation[]>([]);
   const [loadingRecentChats, setLoadingRecentChats] = useState(true);
   const [promptSnippets, setPromptSnippets] = useState<Record<string, string>>(
@@ -358,6 +359,7 @@ function AppShellInner() {
     if (location.pathname === "/chat/contributors") return t("navContributors");
     if (location.pathname === "/development" || location.pathname === "/visionary") return t("navVisionary");
     if (location.pathname === "/academic") return t("navAcademicAnalytics");
+    if (location.pathname.startsWith("/teacher/students")) return t("navTeacherStudents");
     if (location.pathname.startsWith("/admin/academic")) return t("navAcademicAnalytics");
     if (location.pathname.startsWith("/admin/timetable")) return t("navTimetableAdmin");
     if (location.pathname.startsWith("/admin")) return t("navAdmin");
@@ -617,7 +619,7 @@ function AppShellInner() {
         </nav>
 
         {/* Administration / Academic Group */}
-        {(isAdmin || canAccessAcademic) && (
+        {(isAdmin || canAccessAcademic || canAccessTeacherStudents) && (
           <div className="mt-2.5 shrink-0 border-t border-border/70 pt-2.5">
             <p
               className={`mb-1 px-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground ${
@@ -654,6 +656,19 @@ function AppShellInner() {
                   <BarChart3Icon size={15} strokeWidth={1.75} className="shrink-0" />
                   <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
                     {t("navAcademicAnalytics")}
+                  </span>
+                </NavLink>
+              )}
+              {canAccessTeacherStudents && (
+                <NavLink
+                  to="/teacher/students"
+                  title={t("navTeacherStudents")}
+                  onClick={closeMobileDrawer}
+                  className={sideNavClass}
+                >
+                  <UsersIcon size={15} strokeWidth={1.75} className="shrink-0" />
+                  <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
+                    {t("navTeacherStudents")}
                   </span>
                 </NavLink>
               )}

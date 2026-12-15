@@ -1,16 +1,33 @@
 import { useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, ShieldCheck } from "lucide-react";
 import { formatDateTimeVi } from "../../lib/periodUtils";
 import { conversationService } from "../../services/conversation.service";
-import type { DataLoadStatus } from "../../types/academic-analytics";
+import type {
+  AnalysisPeriod,
+  DataLoadStatus,
+} from "../../types/academic-analytics";
 import type {
   ConversationDetail,
   ConversationSummaryItem,
 } from "../../types/student";
 import { ConversationHistorySkeleton } from "./AnalyticsSkeletons";
 
+export const SUMMARY_ONLY_NOTICE =
+  "Chỉ hiển thị tóm tắt để bảo vệ quyền riêng tư";
+export const UNANALYZED_SUMMARY_PLACEHOLDER =
+  "Chưa có tóm tắt. Nhấn Phân tích hội thoại để AI tạo tóm tắt cho khoảng thời gian này.";
+
+export function resolutionLabel(
+  status: ConversationSummaryItem["resolution_status"],
+): string {
+  if (status === "resolved") return "Đã giải quyết";
+  if (status === "unresolved") return "Chưa giải quyết";
+  return "Chưa xác định";
+}
+
 interface StudentChatHistoryProps {
   conversations: ConversationSummaryItem[];
+  period: AnalysisPeriod;
   listStatus: DataLoadStatus;
   listMessage: string | null;
   initialSelectedChatId?: string | null;
@@ -19,6 +36,7 @@ interface StudentChatHistoryProps {
 
 export function StudentChatHistory({
   conversations,
+  period,
   listStatus,
   listMessage,
   initialSelectedChatId = null,
@@ -45,6 +63,7 @@ export function StudentChatHistory({
     }
   }, [initialSelectedChatId, conversations]);
 
+  // Loading the detail only reads the stored summary; it never triggers AI generation.
   useEffect(() => {
     if (!activeChatId) {
       setDetail(null);
@@ -57,7 +76,9 @@ export function StudentChatHistory({
     setDetailMessage(null);
 
     conversationService
-      .getConversationDetail(activeChatId, { signal: controller.signal })
+      .getConversationDetail(activeChatId, period, {
+        signal: controller.signal,
+      })
       .then((res) => {
         if (controller.signal.aborted) return;
         if (res.status === "ready") {
@@ -78,12 +99,12 @@ export function StudentChatHistory({
         setDetail(null);
         setDetailStatus("error");
         setDetailMessage(
-          err instanceof Error ? err.message : "Không thể tải nội dung hội thoại.",
+          err instanceof Error ? err.message : "Không thể tải tóm tắt hội thoại.",
         );
       });
 
     return () => controller.abort();
-  }, [activeChatId]);
+  }, [activeChatId, period]);
 
   if (listStatus === "loading") {
     return <ConversationHistorySkeleton />;
@@ -119,8 +140,7 @@ export function StudentChatHistory({
           Chưa kết nối lịch sử hội thoại
         </p>
         <p className="text-xs text-muted-foreground">
-          {listMessage ||
-            "Danh sách ID hội thoại và nội dung chi tiết sẽ hiển thị khi Backend hoàn thiện Conversation API."}
+          {listMessage || "Không thể tải danh sách hội thoại."}
         </p>
       </div>
     );
@@ -141,6 +161,11 @@ export function StudentChatHistory({
 
   return (
     <div className="space-y-4">
+      <p className="flex items-center gap-1.5 rounded-lg bg-surface/60 px-3 py-2 text-[11px] text-muted-foreground">
+        <ShieldCheck size={13} aria-hidden="true" className="shrink-0 text-brand-text" />
+        {SUMMARY_ONLY_NOTICE}
+      </p>
+
       <div className="space-y-2">
         <p className="text-xs font-medium text-muted-foreground">
           Lịch sử hội thoại ({conversations.length})
@@ -167,16 +192,16 @@ export function StudentChatHistory({
         </div>
       </div>
 
-      {/* Transcript Detail */}
+      {/* Summary Detail (never original messages) */}
       {detailStatus === "loading" ? (
         <ConversationHistorySkeleton count={1} />
       ) : detailStatus === "not_connected" ? (
         <p className="rounded-lg border border-dashed border-border p-4 text-xs text-muted-foreground">
-          {detailMessage || "API xem nội dung hội thoại chi tiết chưa được kết nối."}
+          {detailMessage || "Không thể tải tóm tắt hội thoại."}
         </p>
       ) : detailStatus === "error" ? (
         <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-xs text-destructive">
-          {detailMessage || "Không thể tải nội dung hội thoại."}
+          {detailMessage || "Không thể tải tóm tắt hội thoại."}
         </p>
       ) : detail ? (
         <div className="rounded-xl border border-border-subtle bg-surface/40 p-4 space-y-3">
@@ -189,32 +214,26 @@ export function StudentChatHistory({
             </span>
           </div>
 
-          {detail.summary && (
+          {detail.title?.trim() && (
+            <p className="text-xs font-medium text-foreground">{detail.title}</p>
+          )}
+
+          {detail.summary?.trim() ? (
             <p className="text-xs leading-relaxed text-fg-secondary">
               {detail.summary}
             </p>
+          ) : (
+            <p className="text-xs italic leading-relaxed text-muted-foreground">
+              {UNANALYZED_SUMMARY_PLACEHOLDER}
+            </p>
           )}
 
-          <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
-            {detail.messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`rounded-lg px-3.5 py-2.5 text-xs leading-relaxed ${
-                  msg.role === "student"
-                    ? "border border-border-subtle bg-card text-foreground"
-                    : "bg-brand-soft/45 text-foreground"
-                }`}
-              >
-                <div className="mb-1 flex items-center justify-between text-[10px] text-muted-foreground">
-                  <span className="font-semibold text-fg-secondary">
-                    {msg.role === "student" ? "Sinh viên" : "Đông Đông AI"}
-                  </span>
-                  <span className="font-mono">{formatDateTimeVi(msg.created_at)}</span>
-                </div>
-                <p>{msg.content}</p>
-              </div>
-            ))}
-          </div>
+          <p className="text-[11px] text-muted-foreground">
+            Mức độ giải quyết:{" "}
+            <span className="font-medium text-foreground">
+              {resolutionLabel(detail.resolution_status)}
+            </span>
+          </p>
         </div>
       ) : null}
     </div>

@@ -1,131 +1,51 @@
-import { ApiError, apiClient } from "../api/client";
+import { apiClient } from "../api/client";
 import type { User } from "../api/types";
-import teacherClassesJson from "../data/teacher-classes.json";
 import type {
-  ManagedClass,
   ResolvedTeacherProfile,
   TeacherAdvisorRole,
-  TeacherClassesConfig,
-  TeacherConfigRecord,
+  TeacherClassesResponse,
 } from "../types/teacher";
+import type { ServiceRequestOptions } from "./student.service";
 
 const ROLE_LABELS: Record<TeacherAdvisorRole, string> = {
-  homeroom_teacher: "Giảng viên chủ nhiệm / Cố vấn học tập",
+  homeroom_teacher: "Giảng viên chủ nhiệm",
   academic_advisor: "Cố vấn học tập",
   homeroom_and_advisor: "Giảng viên chủ nhiệm / Cố vấn học tập",
 };
 
-interface BackendTeacherClassesResponse {
-  teacher_id: string;
-  email: string;
-  name?: string;
-  role: TeacherAdvisorRole;
-  classes: ManagedClass[];
-}
-
 export interface ITeacherService {
-  getAllConfiguredTeachers(): TeacherConfigRecord[];
   resolveCurrentTeacher(
     user: Pick<User, "id" | "email" | "display_name" | "role"> | null | undefined,
+    options?: ServiceRequestOptions,
   ): Promise<ResolvedTeacherProfile>;
 }
 
-function getConfig(): TeacherClassesConfig {
-  return teacherClassesJson as TeacherClassesConfig;
-}
-
 export function formatTeacherRoleLabel(role: TeacherAdvisorRole): string {
-  return ROLE_LABELS[role] ?? "Giảng viên chủ nhiệm / Cố vấn học tập";
-}
-
-function isBackendEnabled(): boolean {
-  return import.meta.env.VITE_TEACHER_ACADEMIC_API_READY === "true";
+  return ROLE_LABELS[role] ?? ROLE_LABELS.homeroom_and_advisor;
 }
 
 /**
- * Resolves the logged-in teacher and assigned classes.
- * - Uses Backend `GET /api/teacher/me/classes` when connected.
- * - Falls back to temporary class assignment config `src/data/teacher-classes.json`
- *   while ALWAYS prioritizing the logged-in account's `display_name`.
+ * Resolves the logged-in teacher and assigned classes from `GET /api/teacher/me/classes`.
+ * The backend is the only source of class assignments: real errors (403, 5xx, network)
+ * are thrown to the caller; there is no local config or mock fallback.
  */
 class TeacherService implements ITeacherService {
-  getAllConfiguredTeachers(): TeacherConfigRecord[] {
-    return getConfig().teachers ?? [];
-  }
-
   async resolveCurrentTeacher(
     user: Pick<User, "id" | "email" | "display_name" | "role"> | null | undefined,
+    options?: ServiceRequestOptions,
   ): Promise<ResolvedTeacherProfile> {
-    if (isBackendEnabled()) {
-      try {
-        const remote = await apiClient<BackendTeacherClassesResponse>(
-          "/api/teacher/me/classes",
-        );
-        return {
-          teacher_id: remote.teacher_id,
-          email: user?.email || remote.email,
-          display_name:
-            user?.display_name?.trim() || remote.name || user?.email || "Giảng viên",
-          role: remote.role,
-          role_label: formatTeacherRoleLabel(remote.role),
-          classes: remote.classes.filter((c) => c.status === "active"),
-          assignment_source: "email_match",
-        };
-      } catch (err) {
-        if (!(err instanceof ApiError && (err.status === 404 || err.status === 501))) {
-          throw err;
-        }
-        // Gracefully fall through to temporary teacher-classes.json config
-      }
-    }
-
-    const teachers = this.getAllConfiguredTeachers();
-    const normalizedEmail = user?.email?.trim().toLowerCase() ?? "";
-
-    const exactMatch = normalizedEmail
-      ? teachers.find((t) => t.email.trim().toLowerCase() === normalizedEmail)
-      : undefined;
-
-    if (exactMatch) {
-      const displayName =
-        user?.display_name?.trim() || exactMatch.name || user?.email || "Giảng viên";
-      return {
-        teacher_id: exactMatch.teacher_id,
-        email: user?.email || exactMatch.email,
-        display_name: displayName,
-        role: exactMatch.role,
-        role_label: formatTeacherRoleLabel(exactMatch.role),
-        classes: exactMatch.classes.filter((c) => c.status === "active"),
-        assignment_source: "email_match",
-      };
-    }
-
-    const allowConfigFallback = import.meta.env.DEV || user?.role === "admin";
-    const fallbackTeacher = allowConfigFallback ? teachers[0] : undefined;
-
-    if (fallbackTeacher) {
-      const displayName =
-        user?.display_name?.trim() ||
-        (import.meta.env.DEV ? fallbackTeacher.name : user?.email || "Giảng viên");
-      return {
-        teacher_id: fallbackTeacher.teacher_id,
-        email: user?.email || fallbackTeacher.email,
-        display_name: displayName,
-        role: fallbackTeacher.role,
-        role_label: formatTeacherRoleLabel(fallbackTeacher.role),
-        classes: fallbackTeacher.classes.filter((c) => c.status === "active"),
-        assignment_source: "dev_config_fallback",
-      };
-    }
-
+    const remote = await apiClient<TeacherClassesResponse>(
+      "/api/teacher/me/classes",
+      { signal: options?.signal },
+    );
     return {
-      teacher_id: user?.id ?? "UNASSIGNED",
-      email: user?.email ?? "",
-      display_name: user?.display_name?.trim() || user?.email || "Giảng viên",
-      role: "homeroom_teacher",
-      role_label: formatTeacherRoleLabel("homeroom_teacher"),
-      classes: [],
-      assignment_source: "unassigned",
+      teacher_id: remote.teacher_id,
+      email: user?.email || remote.email,
+      display_name:
+        user?.display_name?.trim() || remote.name || user?.email || "Giảng viên",
+      role: remote.role,
+      role_label: formatTeacherRoleLabel(remote.role),
+      classes: (remote.classes ?? []).filter((c) => c.status === "active"),
     };
   }
 }

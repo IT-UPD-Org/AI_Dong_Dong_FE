@@ -1,9 +1,21 @@
 # Backend Technical Requirements — Quản lý Sinh viên & AI Academic Analytics
 
-**Module:** Phân tích đào tạo → Quản lý Sinh viên (Teacher / Advisor Academic Analytics)  
-**Đối tượng sử dụng:** Giảng viên chủ nhiệm (GVCN), Cố vấn học tập (CVHT), Quản trị viên được ủy quyền  
-**Trạng thái Frontend:** Đã hoàn thiện UI, Service Abstractions, TypeScript Interfaces, Skeleton / Empty / Not Connected / Error states; đã loại bỏ 100% mock data và sẵn sàng kích hoạt qua biến môi trường `VITE_TEACHER_ACADEMIC_API_READY=true`.  
+**Module:** Phân tích đào tạo → Quản lý Sinh viên (Teacher / Advisor Academic Analytics)
+**Đối tượng sử dụng:** Giảng viên chủ nhiệm (GVCN), Cố vấn học tập (CVHT), Quản trị viên được ủy quyền
+**Trạng thái Frontend:** Đã hoàn thiện UI, Service Abstractions, TypeScript Interfaces, Skeleton / Empty / Not Connected / Error states; đã loại bỏ 100% mock data. Từ 2026-12-15 FE gọi thẳng API thật, **không còn cờ `VITE_TEACHER_ACADEMIC_API_READY`** và không fallback sang `teacher-classes.json` hay dữ liệu giả (lỗi thật như 403/5xx được hiển thị).
 **Ngày tạo tài liệu:** 2026-12-13
+
+---
+
+## Quyết định đã chốt (2026-12-15) — ghi đè các mục bên dưới khi mâu thuẫn
+
+1. **Chỉ xem tóm tắt (summary-only):** Giảng viên không bao giờ nhận tin nhắn gốc, tiêu đề gốc, tin nhắn bị ẩn (`hidden`) hay dữ liệu tool. `GET /api/teacher/conversations/{id}?start_date&end_date` **không có `messages`**; `title` chỉ là tiêu đề do hệ thống sinh. Khi chưa phân tích: `summary` rỗng và `resolution_status = "unknown"` (giá trị hợp lệ: `unknown | resolved | unresolved`). Xem chi tiết **không** tự gọi AI. FE hiển thị: "Chỉ hiển thị tóm tắt để bảo vệ quyền riêng tư". Mục C.3 và H.6 bên dưới đã được thay thế bởi quyết định này.
+2. **Phân tích bất đồng bộ (job qua Redis):** `POST .../analysis/conversations` và `.../analysis/narrative` (body `{period:{type,start_date,end_date}}`) trả job envelope `{job_id, class_id, mode, status: queued|running|completed|failed|cancelled, created_at, completed_at, error: string|null, result: <response mục D/E>|null}`. FE poll `GET /api/teacher/classes/{class_id}/analysis/jobs/{job_id}` mỗi ~1,5 giây, tối đa 10 phút (hết hạn → báo "mất quá nhiều thời gian"). Đổi bộ lọc/điều hướng/bấm lại chỉ hủy việc chờ ở FE (AbortSignal), không hủy job. Không có dữ liệu → job `completed` với kết quả rỗng, **không gọi LLM**. `error` không chứa prompt; FE chỉ hiện thông báo chung. AI chỉ chạy khi giảng viên bấm nút.
+3. **Phân quyền & 403:** Admin và teacher đều chỉ dùng các endpoint `/api/teacher/...` cho lớp **được phân công**; BE kiểm tra từng `class_id`/`student_id`/`conversation_id` và trả `403` khi không được phân công hoặc tài khoản là `student`. FE chỉ ẩn/hiện UI (route `/teacher/students` cho `teacher`/`admin`), không thay thế kiểm tra ở BE. Route `/admin/academic` và các tab CTĐT vẫn chỉ cho admin.
+4. **Ánh xạ danh tính:** `teacher_user_id` (ID người dùng) ↔ lớp qua bảng phân công do admin quản lý; sinh viên ↔ tài khoản qua `email` trong danh sách lớp (CSV `student_code, full_name, email`), `user_id` rỗng cho đến khi sinh viên đăng nhập lần đầu. Nhập CSV không tự duyệt tài khoản và không đổi vai trò.
+5. **API quản trị lớp (FE tab `Quản trị → Lớp & phân công`):** `GET|POST /api/admin/teacher-classes`, `PATCH /api/admin/teacher-classes/{class_id}`, `GET|PUT /api/admin/teacher-classes/{class_id}/assignments` (`{teacher_user_id, role, active}`), `GET /api/admin/teacher-classes/{class_id}/students`, `POST /api/admin/teacher-classes/{class_id}/students/import` (multipart `file`, UTF-8, tối đa 1 MB / 5000 dòng → `{added, updated, invalid:[{row,message}]}`).
+6. **Danh sách sinh viên** lọc `q`, `status` và phân trang ở BE (FE gửi `page`, `limit=50`).
+7. **Truy cập mặc định (2026-12-15):** tài khoản mới mặc định `active`; trạng thái tài khoản chỉ còn `active` (Hoạt động) và `disable` (Khóa). FE đã bỏ trang xin cấp quyền truy cập (`/request` chỉ còn tăng token / dung lượng; `/approve` chuyển sang `/request`), bỏ tab "Tự động duyệt" khỏi trang quản trị và chuẩn hóa `inactive` / `pending` cũ từ BE thành `active`. Trạng thái `active | inactive` của sinh viên trong danh sách lớp là khái niệm khác và giữ nguyên. Tài khoản `disable` bị chặn (403) và FE hiển thị thông báo khóa, không chuyển hướng.
 
 ---
 
@@ -16,7 +28,7 @@ Dựa trên các contract mà Frontend hiện đang gọi trong `src/api/client.
 - **Chuẩn phân trang hiện hành:** `PageResponse<T>` gồm `{ "items": T[], "total": number }` (có thể mở rộng thêm `page`, `limit`).
 - **Chuẩn báo lỗi hiện hành (FastAPI):** `{ "detail": string | { "code": string, "message": string } | ValidationError[] }`.
 - **Các thực thể / endpoint hiện có đề xuất rà soát & tái sử dụng trước khi tạo mới:**
-  1. **User / Auth (`BEUser`):** Tái sử dụng `id`, `email`, `display_name`, `role` (`student | teacher | admin`), `state` (`active | inactive | ...`) làm nguồn định danh tài khoản đăng nhập.
+  1. **User / Auth (`BEUser`):** Tái sử dụng `id`, `email`, `display_name`, `role` (`student | teacher | admin`), `state` (`active | disable`) làm nguồn định danh tài khoản đăng nhập.
   2. **Student Academic Profile (`/api/admin/academic/students`):** Đã có `student_code`, `email`, `display_name`, `faculty`, `major_code`, `cohort`. Đề xuất bổ sung/liên kết trường `class_id` (từ API SIS nhà trường hoặc bảng đồng bộ lớp học) thay vì nhân bản hồ sơ sinh viên.
   3. **Conversations (`/api/chats/{id}`, `/api/admin/chats`):** Đã lưu trữ cuộc hội thoại kèm `user_id` sở hữu và danh sách tin nhắn (`BEMessage`). Đề xuất **tái sử dụng nguồn dữ liệu hội thoại hiện có** nhưng tạo router phân quyền riêng theo lớp (`/api/teacher/...`) để không mở quyền `/api/admin/chats` toàn hệ thống cho giảng viên thường.
 

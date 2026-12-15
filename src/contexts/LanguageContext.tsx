@@ -23,6 +23,7 @@ const translations: Record<Language, Translations> = {
     navContributors: "Người đóng góp",
     navAcademicAnalytics: "Phân tích đào tạo",
     navAcademicSection: "Học vụ",
+    navTeacherStudents: "Quản lý Sinh viên",
     navAdmin: "Quản trị",
     navAdminSection: "Quản trị",
     navCareerUniverse: "Cây Nghề Nghiệp",
@@ -100,7 +101,6 @@ const translations: Record<Language, Translations> = {
     // Public Layout
     home: "Trang chủ",
     donate: "Đóng góp",
-    approveAccount: "Cấp phép tài khoản",
     enterChat: "Vào phòng chat",
     login: "Đăng nhập",
     openMenu: "Mở menu",
@@ -158,6 +158,7 @@ const translations: Record<Language, Translations> = {
     navContributors: "Contributors",
     navAcademicAnalytics: "Academic Analytics",
     navAcademicSection: "Academic",
+    navTeacherStudents: "Student Management",
     navAdmin: "Admin",
     navAdminSection: "Administration",
     navCareerUniverse: "Career Tree",
@@ -234,7 +235,6 @@ const translations: Record<Language, Translations> = {
     // Public Layout
     home: "Home",
     donate: "Contribute",
-    approveAccount: "Account Approval",
     enterChat: "Go to Chat",
     login: "Sign in",
     openMenu: "Open menu",

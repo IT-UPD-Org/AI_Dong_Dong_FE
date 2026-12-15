@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useSearchParams } from "react-router-dom";
 import { PublicLayout } from "../components/layout/PublicLayout";
 import { ProtectedRoute } from "../components/auth/ProtectedRoute";
 import { AdminRoute } from "../components/auth/AdminRoute";
+import { TeacherRoute } from "../components/auth/TeacherRoute";
 import { PublicRoute } from "../components/auth/PublicRoute";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -20,6 +21,12 @@ const AdminAcademicPage = lazy(() =>
 const AcademicDashboardPage = lazy(() =>
   import("../pages/AcademicDashboardPage").then((m) => ({
     default: m.AcademicDashboardPage,
+  })),
+);
+
+const TeacherStudentsPage = lazy(() =>
+  import("../pages/TeacherStudentsPage").then((m) => ({
+    default: m.TeacherStudentsPage,
   })),
 );
 
@@ -142,6 +149,13 @@ const TimetableSyncPage = lazy(() =>
   })),
 );
 
+/** Old `/approve` links go to the increase-request page and keep their `?type=`. */
+function ApproveRedirect() {
+  const [params] = useSearchParams();
+  const query = params.toString();
+  return <Navigate to={query ? `/request?${query}` : "/request"} replace />;
+}
+
 function MapShellSwitch() {
   const { isAuthenticated } = useAuth();
   return isAuthenticated ? <AppShell /> : <PublicLayout />;
@@ -198,9 +212,10 @@ export function AppRouter() {
           }
         />
         <Route path="/donate" element={<ProjectTeamPage />} />
+        {/* Token and storage increase requests only; account access requests were retired. */}
         <Route path="/request" element={<ApprovePage />} />
         {/* Old path, kept so existing /approve links and bookmarks keep working. */}
-        <Route path="/approve" element={<ApprovePage />} />
+        <Route path="/approve" element={<ApproveRedirect />} />
         <Route path="/contributors" element={<ContributorsPage />} />
 
         {/* MICROSOFT OAUTH REDIRECT: {origin}/callback is the default redirect URI.
@@ -252,6 +267,9 @@ export function AppRouter() {
           />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route element={<TeacherRoute />}>
+            <Route path="/teacher/students" element={<TeacherStudentsPage />} />
+          </Route>
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/admin/academic" element={<AdminAcademicPage />} />

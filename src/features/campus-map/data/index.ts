@@ -45,6 +45,35 @@ export function getRoomRef(roomIdOrCode: string): RoomRef | undefined {
   return roomIndex.get(roomIdOrCode) ?? roomCodeIndex.get(roomIdOrCode.toUpperCase());
 }
 
+/** Bí danh (vd. "HT1", "201") → phòng. `null` nếu nhiều phòng dùng chung (mơ hồ, như "X01"). */
+const roomAliasIndex = new Map<string, RoomRef | null>();
+for (const ref of roomIndex.values()) {
+  for (const alias of ref.room.aliases) {
+    const key = alias.trim().toUpperCase();
+    if (!key) continue;
+    const existing = roomAliasIndex.get(key);
+    if (existing === undefined) roomAliasIndex.set(key, ref);
+    else if (existing !== null && existing.room.room_id !== ref.room.room_id) {
+      roomAliasIndex.set(key, null);
+    }
+  }
+}
+
+/**
+ * Tìm phòng theo `room_id` chính xác, rồi mã phòng (A101), rồi bí danh duy nhất (HT1).
+ * Không đoán: bí danh mơ hồ hoặc không có trong dữ liệu → undefined.
+ */
+export function resolveRoomToken(token: string): RoomRef | undefined {
+  const value = token.trim();
+  if (!value) return undefined;
+  const byId = roomIndex.get(value);
+  if (byId) return byId;
+  const upper = value.toUpperCase();
+  const byCode = roomCodeIndex.get(upper);
+  if (byCode) return byCode;
+  return roomAliasIndex.get(upper) ?? undefined;
+}
+
 export function allRooms(): RoomRef[] {
   return [...roomIndex.values()];
 }

@@ -147,18 +147,6 @@ export function LoginPage() {
           </div>
         )}
 
-        {/* Links below form */}
-        <div className="mt-6 flex flex-col gap-2.5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between border-t border-border pt-4">
-          <span>
-            Chưa có tài khoản?{" "}
-            <Link
-              to="/request"
-              className="font-semibold text-brand-text hover:underline"
-            >
-              Cấp phép tài khoản
-            </Link>
-          </span>
-        </div>
       </div>
     </main>
   );

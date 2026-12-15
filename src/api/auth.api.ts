@@ -20,7 +20,8 @@ export function toUser(user: BEUser): User {
     storage_used: user.storage_used,
     storage_limit: user.storage_limit,
     first_use: user.first_use,
-    state: user.state,
+    // Only `disable` locks an account; legacy `inactive` / `pending` count as active.
+    state: user.state === 'disable' ? 'disable' : 'active',
   };
 }
 

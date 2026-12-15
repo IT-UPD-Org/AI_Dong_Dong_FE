@@ -105,7 +105,7 @@ export function AdminLoginPage() {
           setError("Email hoặc mật khẩu không chính xác.");
         } else if (err.status === 403) {
           setError(
-            "Tài khoản đã bị vô hiệu hóa hoặc chưa được kích hoạt. Vui lòng liên hệ quản trị viên."
+            "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên."
           );
         } else if (err.status === 404) {
           setError(
