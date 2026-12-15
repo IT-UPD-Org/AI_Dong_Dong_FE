@@ -6,6 +6,7 @@ import type {
   SpatialZoneId,
 } from '../../core/types/spatial';
 import type { ThemeMode } from '../../keangnam-ui/types';
+import type { ViewportSafeInsets } from './geometryUtils';
 
 /**
  * Exact 11 ordered SVG layers rendered by Keangnam2DRenderer from bottom to top.
@@ -65,6 +66,16 @@ export interface SemanticLabelLayoutOptions {
   readonly highZoomMin?: number;
 }
 
+/** Optional camera focus framing options preserving backward compatibility on imperative handle methods. */
+export interface FocusCameraOptions {
+  /** Fractional safe insets (`0..0.45` per side) reserved for floating HUD/side panels. */
+  readonly safeInsets?: ViewportSafeInsets;
+  /** CSS pixel safe insets reserved for floating HUD/side panels (projected against live SVG rect). */
+  readonly safeInsetsPx?: ViewportSafeInsets;
+  /** Optional maximum zoom clamp override for the focus transition. */
+  readonly maxZoom?: number;
+}
+
 /**
  * Imperative camera & viewport control handle exposed via ref on Keangnam2DRenderer.
  */
@@ -74,9 +85,22 @@ export interface Keangnam2DRendererHandle {
   zoomBy: (factor: number, animate?: boolean) => void;
   fitToFloor: (animate?: boolean) => void;
   resetView: (animate?: boolean) => void;
-  focusRoom: (roomId: string, animate?: boolean) => void;
-  focusPoi: (poiId: string, animate?: boolean) => void;
-  focusBounds: (bbox: BoundingBox2D, paddingRatio?: number, animate?: boolean) => void;
+  focusRoom: (
+    roomId: string,
+    animate?: boolean,
+    options?: FocusCameraOptions,
+  ) => void;
+  focusPoi: (
+    poiId: string,
+    animate?: boolean,
+    options?: FocusCameraOptions,
+  ) => void;
+  focusBounds: (
+    bbox: BoundingBox2D,
+    paddingRatio?: number,
+    animate?: boolean,
+    options?: FocusCameraOptions,
+  ) => void;
   focusPoint: (point: Point2D, targetZoom?: number, animate?: boolean) => void;
   getViewportState: () => ViewportState;
 }
@@ -106,6 +130,10 @@ export interface Keangnam2DRendererProps {
   readonly initialViewport?: ViewportState | null;
   /** Optional initial zoom scale when no initialViewport is provided (defaults to 1.0). */
   readonly initialZoom?: number;
+  /** Optional fractional safe insets (`0..0.45`) applied when focusing rooms or route bounds. */
+  readonly safeInsets?: ViewportSafeInsets;
+  /** Optional CSS pixel safe insets applied when focusing rooms or route bounds. */
+  readonly safeInsetsPx?: ViewportSafeInsets;
   /** Fired whenever pan or zoom updates the canonical camera state. */
   readonly onViewportChange?: (state: ViewportState) => void;
   /** Fired when user selects a room/space, or clears selection via background click / Escape. */

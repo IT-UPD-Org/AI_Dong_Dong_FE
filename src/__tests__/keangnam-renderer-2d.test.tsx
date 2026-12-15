@@ -10,9 +10,15 @@ import {
 import type { RouteResult } from '../features/campus-map/core/types/spatial';
 import { getKeangnamThemeTokens } from '../features/campus-map/keangnam-ui/tokens';
 import {
+  computeFitBoundsTransform,
+  computeFloorViewBox,
+  computePixelSafeViewBox,
+  computePoiMarkerCollisionBoxes,
   computeSemanticLabelLayout,
+  DEFAULT_FLOOR_VIEWBOX_PADDING,
   Keangnam2DRenderer,
   LAYER_ORDER,
+  POI_MARKER_COLLISION_RADIUS,
   type Keangnam2DRendererHandle,
   type ViewportState,
 } from '../features/campus-map/renderers/map-2d';
@@ -132,6 +138,26 @@ describe('computeSemanticLabelLayout — semantic zoom & collision-freedom', () 
     }
   }
 
+  function assertZeroPoiDiscCollisions(
+    labels: ReturnType<typeof computeSemanticLabelLayout>,
+    eventOverlayActive = false,
+  ) {
+    const poiBoxes = computePoiMarkerCollisionBoxes(
+      KEANGNAM_FLOOR_04_DATASET,
+      eventOverlayActive,
+      POI_MARKER_COLLISION_RADIUS,
+    );
+    for (const label of labels) {
+      for (const poiBox of poiBoxes) {
+        const overlaps = boundingBoxesOverlap(label.bbox, poiBox, -1e-3);
+        expect(
+          overlaps,
+          `Label "${label.primaryText}" (${label.id}) overlapped a visible Layer 8 POI marker disc box`,
+        ).toBe(false);
+      }
+    }
+  }
+
   it('low zoom (< 0.75): displays Zone headers (Khu A..E) and major landmarks, suppresses small rooms, zero collisions', () => {
     const labels = computeSemanticLabelLayout(KEANGNAM_FLOOR_04_DATASET, {
       zoom: 0.55,
@@ -155,9 +181,10 @@ describe('computeSemanticLabelLayout — semantic zoom & collision-freedom', () 
     expect(labels.every((l) => l.tier === 'low')).toBe(true);
 
     assertZeroLabelCollisions(labels);
+    assertZeroPoiDiscCollisions(labels, false);
   });
 
-  it('medium zoom (0.75 <= zoom < 1.55): displays all 59 coded rooms strictly inside polygons with zero collisions', () => {
+  it('medium zoom (0.75 <= zoom < 1.55): displays all 59 coded rooms strictly inside polygons, shifts Căn tin clear of POI disc, suppresses redundant WC text, zero collisions', () => {
     const labels = computeSemanticLabelLayout(KEANGNAM_FLOOR_04_DATASET, {
       zoom: 1.0,
     });
@@ -176,8 +203,21 @@ describe('computeSemanticLabelLayout — semantic zoom & collision-freedom', () 
     expect(codes.has('E01')).toBe(true);
     expect(roomLabels.every((l) => l.secondaryText === undefined)).toBe(true);
 
-    // Verify zero pairwise label overlaps
+    // Key functional space labels remain visible and shifted cleanly clear of Layer 8 POI discs
+    const functionalLabels = labels.filter((l) => l.kind === 'functional');
+    const funcTexts = new Set(functionalLabels.map((l) => l.primaryText));
+    expect(funcTexts.has('Căn tin')).toBe(true);
+    expect(funcTexts.has('Multimedia Lab')).toBe(true);
+    expect(funcTexts.has('Thang máy')).toBe(true);
+    expect(funcTexts.has('Không gian mở')).toBe(true);
+    expect(funcTexts.has('Lối vào 4MF')).toBe(true);
+
+    // Redundant "WC" text is suppressed at medium zoom (< 1.55) where restroom glyph discs mark compact WC bays
+    expect(funcTexts.has('WC')).toBe(false);
+
+    // Verify zero pairwise label overlaps AND zero AABB overlap with active POI marker discs
     assertZeroLabelCollisions(labels);
+    assertZeroPoiDiscCollisions(labels, false);
 
     // Verify every coded room label center & corners remain inside its room polygon (no wall bleeding)
     const roomMap = new Map(KEANGNAM_FLOOR_04_DATASET.rooms.map((r) => [r.id, r]));
@@ -221,6 +261,7 @@ describe('computeSemanticLabelLayout — semantic zoom & collision-freedom', () 
     expect(withSubtitles.length).toBeGreaterThan(20);
 
     assertZeroLabelCollisions(labels);
+    assertZeroPoiDiscCollisions(labels, false);
 
     // Verify high-zoom 2-line room labels also stay cleanly inside their room polygons
     const roomMap = new Map(KEANGNAM_FLOOR_04_DATASET.rooms.map((r) => [r.id, r]));
@@ -241,20 +282,27 @@ describe('computeSemanticLabelLayout — semantic zoom & collision-freedom', () 
     }
   });
 
-  it('maintains zero label collisions across the full zoom range [0.45, 6.0] including exact tier boundaries 0.75 and 1.55', () => {
+  it('maintains zero label collisions and zero POI disc overlaps across the full zoom range [0.45, 6.0] (both permanent and event overlay)', () => {
     const zoomSamples = [0.45, 0.6, 0.74, 0.75, 1.0, 1.35, 1.54, 1.55, 2.2, 4.0, 6.0];
-    for (const zoom of zoomSamples) {
-      const labels = computeSemanticLabelLayout(KEANGNAM_FLOOR_04_DATASET, { zoom });
-      expect(labels.length).toBeGreaterThan(0);
-      assertZeroLabelCollisions(labels);
-      if (zoom < 0.75) {
-        expect(labels.every((l) => l.tier === 'low')).toBe(true);
-      } else if (zoom < 1.55) {
-        expect(labels.every((l) => l.tier === 'medium')).toBe(true);
-        expect(labels.filter((l) => l.kind === 'room')).toHaveLength(59);
-      } else {
-        expect(labels.every((l) => l.tier === 'high')).toBe(true);
-        expect(labels.filter((l) => l.kind === 'room')).toHaveLength(59);
+    for (const eventOverlayActive of [false, true]) {
+      for (const zoom of zoomSamples) {
+        const labels = computeSemanticLabelLayout(KEANGNAM_FLOOR_04_DATASET, {
+          zoom,
+          eventOverlayActive,
+        });
+        expect(labels.length).toBeGreaterThan(0);
+        assertZeroLabelCollisions(labels);
+        assertZeroPoiDiscCollisions(labels, eventOverlayActive);
+        if (zoom < 0.75) {
+          expect(labels.every((l) => l.tier === 'low')).toBe(true);
+        } else if (zoom < 1.55) {
+          expect(labels.every((l) => l.tier === 'medium')).toBe(true);
+          expect(labels.filter((l) => l.kind === 'room')).toHaveLength(59);
+          expect(labels.some((l) => l.primaryText === 'WC')).toBe(false);
+        } else {
+          expect(labels.every((l) => l.tier === 'high')).toBe(true);
+          expect(labels.filter((l) => l.kind === 'room')).toHaveLength(59);
+        }
       }
     }
   });
@@ -689,5 +737,78 @@ describe('Keangnam2DRenderer — keyboard navigation, imperative camera handle &
     expect(Math.abs(afterSync.center.x - 7122)).toBeLessThan(20);
     expect(Math.abs(afterSync.center.y - 3052)).toBeLessThan(20);
     expect(afterSync.zoom).toBeGreaterThanOrEqual(1.65);
+  });
+
+  it('computes asymmetric HUD-safe floor viewBox and honors safe insets on focusBounds so RoutePanel never clips Thang máy', () => {
+    const bounds = KEANGNAM_FLOOR_04_DATASET.floor.bounds;
+    const vb = computeFloorViewBox(bounds);
+
+    // Asymmetric HUD-safe margins: top > bottom > left/right
+    const topPad = bounds.minY - vb.minY;
+    const bottomPad = vb.minY + vb.height - bounds.maxY;
+    const leftPad = bounds.minX - vb.minX;
+    const rightPad = vb.minX + vb.width - bounds.maxX;
+    expect(topPad).toBeGreaterThan(bottomPad);
+    expect(topPad / (bounds.maxY - bounds.minY)).toBeCloseTo(
+      DEFAULT_FLOOR_VIEWBOX_PADDING.top,
+      2,
+    );
+    expect(bottomPad / (bounds.maxY - bounds.minY)).toBeCloseTo(
+      DEFAULT_FLOOR_VIEWBOX_PADDING.bottom,
+      2,
+    );
+    expect(leftPad).toBe(rightPad);
+
+    // Backward-compatible numeric uniform padding still works
+    const symVb = computeFloorViewBox(bounds, 0.055);
+    expect(bounds.minY - symVb.minY).toBe(symVb.minY + symVb.height - bounds.maxY);
+
+    // Verify top/bottom pixel clearances for A01, B02, B12, B12A, A10 across all 6 target viewports
+    const viewports: Array<[number, number, number, number]> = [
+      [1920, 1016, 100, 75],
+      [1440, 836, 95, 70],
+      [1024, 704, 82, 64],
+      [768, 960, 180, 160],
+      [390, 788, 220, 200],
+      [360, 744, 210, 190],
+    ];
+    for (const [mw, mh, minTopPx, minBottomPx] of viewports) {
+      const scale = Math.min(mw / vb.width, mh / vb.height);
+      const oy = (mh - vb.height * scale) * 0.5;
+      const a01TopPx = oy + (bounds.minY - vb.minY) * scale;
+      const b12BottomClearPx = mh - (oy + (bounds.maxY - vb.minY) * scale);
+      expect(a01TopPx).toBeGreaterThanOrEqual(minTopPx);
+      expect(b12BottomClearPx).toBeGreaterThanOrEqual(minBottomPx);
+    }
+
+    // Route Elevator C -> E01 framed with left RoutePanel pixel safe inset (384px on 1440x836)
+    const routeBbox = { minX: 2550, minY: 3210, maxX: 5005, maxY: 5105 };
+    const safeVb = computePixelSafeViewBox(vb, 1440, 836, {
+      left: 384,
+      right: 24,
+      top: 108,
+      bottom: 76,
+    });
+    const fit = computeFitBoundsTransform(routeBbox, safeVb, 0.2);
+    const svgScale = Math.min(1440 / vb.width, 836 / vb.height);
+    const visMinX = vb.centerX - (1440 / svgScale) * 0.5;
+    const elevatorLeftWallPx = (2275 * fit.k + fit.tx - visMinX) * svgScale;
+    expect(elevatorLeftWallPx).toBeGreaterThan(368);
+
+    // Imperative focusBounds honors optional fractional safeInsets cleanly
+    const ref = createRef<Keangnam2DRendererHandle>();
+    render(<Keangnam2DRenderer ref={ref} dataset={KEANGNAM_FLOOR_04_DATASET} />);
+    act(() => {
+      ref.current?.focusBounds(routeBbox, 0.2, false);
+    });
+    const centeredState = ref.current!.getViewportState();
+    act(() => {
+      ref.current?.focusBounds(routeBbox, 0.2, false, {
+        safeInsets: { left: 0.28 },
+      });
+    });
+    const shiftedState = ref.current!.getViewportState();
+    // Shifting safe area right moves viewport center left in canonical coords so the route moves right on screen
+    expect(shiftedState.center.x).toBeLessThan(centeredState.center.x - 300);
   });
 });
