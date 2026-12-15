@@ -17,8 +17,21 @@ import {
   X,
 } from 'lucide-react';
 import type { MapView } from '../../types/campus';
+import { KEANGNAM_FLOOR_04_DATASET } from '../../campuses/keangnam';
 import { campus, getBuilding, getRoomRef } from '../../data';
-import { CAMPUS_REGISTRY, DEFAULT_CAMPUS_ID, type CampusId } from '../../config/campusCapabilities';
+import {
+  CAMPUS_REGISTRY,
+  DEFAULT_CAMPUS_ID,
+  normalizeCampusId as normalizeCapabilityCampusId,
+  type CampusId,
+} from '../../config/campusCapabilities';
+import { toRoomDetailViewModel } from '../../core';
+import { buildKeangnamMapHref } from '../../integrations/uai';
+import {
+  KeangnamCampusExperience,
+  resolveKeangnamSelectionState,
+  type RendererMode,
+} from '../../keangnam-ui';
 import { MapCanvas, type MapCanvasHandle } from '../MapCanvas';
 import { Campus } from '../Campus';
 import {
@@ -44,7 +57,7 @@ import {
 import '../../campus-map.css';
 
 export interface ChatMapModalInitialState {
-  campusId: CampusId;
+  campusId: CampusId | string;
   view: MapView;
   buildingId: string | null;
   mode?: FloorMode;
@@ -52,6 +65,10 @@ export interface ChatMapModalInitialState {
   selectedRoomId: string | null;
   projection: ProjectionMode;
   showRoute: boolean;
+  keangnamOriginId?: string | null;
+  keangnamDestinationId?: string | null;
+  keangnamRendererMode?: RendererMode;
+  keangnamEventOverlayActive?: boolean;
 }
 
 interface ChatMapFullscreenModalProps {
@@ -288,7 +305,113 @@ export function ChatMapFullscreenModal({
 
   if (!open) return null;
 
-  const campusMeta = CAMPUS_REGISTRY[initialState.campusId] ?? CAMPUS_REGISTRY[DEFAULT_CAMPUS_ID];
+  const normalizedCampus =
+    normalizeCapabilityCampusId(initialState.campusId) ?? DEFAULT_CAMPUS_ID;
+
+  if (normalizedCampus === 'KEANGNAM') {
+    const kgnMeta = CAMPUS_REGISTRY.KEANGNAM;
+    const kgnDataset = KEANGNAM_FLOOR_04_DATASET;
+    const kgnSelection = resolveKeangnamSelectionState(
+      kgnDataset,
+      initialState.selectedRoomId,
+      {
+        eventOverlayActive: initialState.keangnamEventOverlayActive ?? false,
+        activeEventOverlayId: null,
+      },
+    );
+    const kgnDetail = kgnSelection.selectedEntityId
+      ? toRoomDetailViewModel(kgnDataset, kgnSelection.selectedEntityId, {
+          eventOverlayActive: initialState.keangnamEventOverlayActive ?? false,
+        })
+      : null;
+    const kgnBreadcrumb = kgnDetail
+      ? `${kgnDataset.building.nameVi} · ${kgnDataset.floor.labelVi} · ${
+          kgnDetail.code
+            ? `${kgnDetail.code} (${kgnDetail.titleVi})`
+            : kgnDetail.titleVi
+        }`
+      : `${kgnDataset.building.nameVi} · ${kgnDataset.floor.labelVi}`;
+    const kgnFullHref = buildKeangnamMapHref({
+      campus: 'keangnam',
+      floor: kgnDataset.floor.id,
+      ...(kgnSelection.selectedEntityId
+        ? { room: kgnSelection.selectedEntityId }
+        : {}),
+      ...(initialState.keangnamOriginId
+        ? { from: initialState.keangnamOriginId }
+        : {}),
+      ...(initialState.keangnamDestinationId
+        ? { to: initialState.keangnamDestinationId }
+        : {}),
+      ...(initialState.keangnamRendererMode === '2.5d'
+        ? { mode: '2.5d' }
+        : {}),
+    });
+
+    return createPortal(
+      <div
+        className="fixed inset-0 z-50 flex flex-col bg-slate-950/60 p-0 backdrop-blur-xs sm:p-3 md:p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Bản đồ ${kgnMeta.shortName}`}
+        onClick={onClose}
+      >
+        <div
+          className="flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl sm:rounded-2xl sm:border sm:border-slate-200/90 dark:border-slate-800 dark:bg-slate-950"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <header className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-slate-200/75 bg-white/95 px-3 sm:px-4 dark:border-slate-800 dark:bg-slate-900/95">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="inline-flex shrink-0 items-center rounded-md bg-[#04714a]/10 px-2 py-0.5 text-xs font-semibold text-[#04714a] dark:bg-emerald-500/15 dark:text-emerald-300">
+                {kgnMeta.shortName}
+              </span>
+              <span className="truncate text-xs font-medium text-slate-700 sm:text-sm dark:text-slate-200">
+                {kgnBreadcrumb}
+              </span>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              <a
+                href={kgnFullHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white px-2.5 text-xs font-medium text-slate-700 transition hover:border-[#04714a]/40 hover:text-[#04714a] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                title="Mở trang bản đồ đầy đủ"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Mở trang bản đồ</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                aria-label="Đóng bản đồ toàn màn hình"
+                title="Đóng (Esc)"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </header>
+
+          <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+            <KeangnamCampusExperience
+              embedded={true}
+              syncUrlParams={false}
+              initialSelectedId={kgnSelection.selectedEntityId}
+              initialOriginId={initialState.keangnamOriginId}
+              initialDestinationId={initialState.keangnamDestinationId}
+              initialRendererMode={initialState.keangnamRendererMode}
+              initialEventOverlayActive={initialState.keangnamEventOverlayActive}
+            />
+          </div>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
+
+  const campusMeta = CAMPUS_REGISTRY[normalizedCampus] ?? CAMPUS_REGISTRY[DEFAULT_CAMPUS_ID];
   const activeFloor = detailBuilding?.floors.find((f) => f.level === level);
   const activeRouteLevels = routeLevels(activeRoute);
   const routeTrail = routeLevels(route);

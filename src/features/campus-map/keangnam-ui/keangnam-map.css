@@ -3,7 +3,8 @@
  * Architectural clarity, quiet floating chrome, light & dark modes (.dark / next-themes compatible).
  */
 
-.keangnam-map-shell {
+.keangnam-map-shell,
+.kgn-theme-scope {
   --kgn-jade: #087f5b;
   --kgn-jade-deep: #064e3b;
   --kgn-jade-soft: #d1fae5;
@@ -73,6 +74,9 @@
   --kgn-scrollbar-track: transparent;
 
   color-scheme: light;
+}
+
+.keangnam-map-shell {
   background-color: var(--kgn-bg);
   color: var(--kgn-text);
   position: relative;
@@ -94,7 +98,9 @@
 }
 
 .dark .keangnam-map-shell,
-.keangnam-map-shell[data-theme='dark'] {
+.dark .kgn-theme-scope,
+.keangnam-map-shell[data-theme='dark'],
+.kgn-theme-scope[data-theme='dark'] {
   --kgn-jade: #087f5b;
   --kgn-jade-deep: #064e3b;
   --kgn-jade-soft: #0d3329;

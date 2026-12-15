@@ -253,3 +253,5 @@ export function buildKeangnamMapHref(
   const qs = params.toString();
   return qs ? `${basePath}?${qs}` : basePath;
 }
+
+export { parseKeangnamMapSearchParams as parseKeangnamMapDeepLink };

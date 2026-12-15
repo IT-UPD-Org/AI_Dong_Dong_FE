@@ -641,3 +641,5 @@ export function buildRoomDetailViewModel(
     routable: isRoutable,
   };
 }
+
+export { buildRoomDetailViewModel as toRoomDetailViewModel };

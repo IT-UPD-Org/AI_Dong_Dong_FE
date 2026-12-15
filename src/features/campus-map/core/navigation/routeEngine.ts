@@ -1193,3 +1193,5 @@ export function toRouteViewModel(
     verifiedDistanceMeters,
   };
 }
+
+export { computeIndoorRoute as findOptimalRoute };

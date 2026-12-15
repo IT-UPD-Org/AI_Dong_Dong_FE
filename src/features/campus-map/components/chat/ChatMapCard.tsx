@@ -19,8 +19,32 @@ import {
   DEFAULT_CAMPUS_ID,
   getCampusMeta,
   isCampusMapAvailable,
+  normalizeCampusId as normalizeCapabilityCampusId,
   type CampusId,
 } from '../../config/campusCapabilities';
+import { KEANGNAM_FLOOR_04_DATASET } from '../../campuses/keangnam';
+import {
+  computeBoundingBox,
+  findOptimalRoute,
+  toRoomDetailViewModel,
+} from '../../core';
+import { buildKeangnamMapHref } from '../../integrations/uai';
+import {
+  resolveKeangnamSelectionState,
+  useUaiThemeMode,
+  type CanonicalSelectionState,
+  type RendererMode,
+} from '../../keangnam-ui';
+import {
+  detectWebGLSupport,
+  Keangnam25DRenderer,
+  type Keangnam25DRendererHandle,
+} from '../../renderers/map-2-5d';
+import {
+  Keangnam2DRenderer,
+  type Keangnam2DRendererHandle,
+  type ViewportState,
+} from '../../renderers/map-2d';
 import type { MapView } from '../../types/campus';
 import type { ChatMapBlock } from '../../types/chatMap';
 import { campus, getBuilding, getRoomRef } from '../../data';
@@ -53,6 +77,498 @@ interface ChatMapCardProps {
   data: ChatMapBlock;
   /** Hiển thị nhãn nhỏ "Preview FE" khi block đến từ bộ mock preview tạm ở FE. */
   isPreview?: boolean;
+}
+
+function KeangnamChatMapCard({
+  data,
+  isPreview = false,
+}: ChatMapCardProps) {
+  const dataset = KEANGNAM_FLOOR_04_DATASET;
+  const themeMode = useUaiThemeMode();
+  const campusMeta = CAMPUS_REGISTRY.KEANGNAM;
+
+  const probedWebgl = useMemo(() => detectWebGLSupport(), []);
+  const [runtimeWebglLost, setRuntimeWebglLost] = useState(false);
+  const webglAvailable = probedWebgl.supported && !runtimeWebglLost;
+
+  const initialRequestedMode: RendererMode =
+    data.projection === 'top' ? '2d' : '2.5d';
+  const [requestedMode, setRequestedMode] =
+    useState<RendererMode>(initialRequestedMode);
+  const activeMode: RendererMode = webglAvailable ? requestedMode : '2d';
+
+  const eventOverlayActive = useMemo(() => {
+    if (!data.room_id) return false;
+    const maybePoi = dataset.pois.find((p) => p.id === data.room_id);
+    return Boolean(maybePoi && !maybePoi.isPermanent);
+  }, [data.room_id, dataset.pois]);
+
+  const [selection, setSelection] = useState<CanonicalSelectionState>(() =>
+    resolveKeangnamSelectionState(dataset, data.room_id ?? null, {
+      eventOverlayActive,
+      activeEventOverlayId: null,
+    }),
+  );
+  const [showRoute, setShowRoute] = useState<boolean>(data.show_route ?? false);
+  const [mobileInteractive, setMobileInteractive] = useState(false);
+  const [fullscreenOpen, setFullscreenOpen] = useState(false);
+  const [sharedViewport, setSharedViewport] = useState<ViewportState | null>(
+    null,
+  );
+  const latestViewportRef = useRef<ViewportState | null>(null);
+  const renderer2dRef = useRef<Keangnam2DRendererHandle | null>(null);
+  const renderer25dRef = useRef<Keangnam25DRendererHandle | null>(null);
+  const lastPoiClickRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    setRequestedMode(data.projection === 'top' ? '2d' : '2.5d');
+    setShowRoute(data.show_route ?? false);
+    setSelection(
+      resolveKeangnamSelectionState(dataset, data.room_id ?? null, {
+        eventOverlayActive,
+        activeEventOverlayId: null,
+      }),
+    );
+  }, [data, dataset, eventOverlayActive]);
+
+  const selectedDetail = useMemo(() => {
+    if (!selection.selectedEntityId) return null;
+    return toRoomDetailViewModel(dataset, selection.selectedEntityId, {
+      eventOverlayActive,
+    });
+  }, [dataset, eventOverlayActive, selection.selectedEntityId]);
+
+  const defaultIngressId =
+    dataset.floor.defaultIngressPoiIds[0] ?? 'keangnam-f04-poi-elevator-c';
+
+  const routeComputation = useMemo(() => {
+    if (!selection.selectedEntityId) return null;
+    if (selection.selectedEntityId === defaultIngressId) return null;
+    return findOptimalRoute(
+      dataset,
+      defaultIngressId,
+      selection.selectedEntityId,
+      { eventOverlayActive },
+    );
+  }, [dataset, defaultIngressId, eventOverlayActive, selection.selectedEntityId]);
+
+  const availableRoute = routeComputation?.ok ? routeComputation.route : null;
+  const activeRoute = showRoute ? availableRoute : null;
+
+  // Auto-frame selected room/group or active route inside inline stage
+  useEffect(() => {
+    if (activeRoute && activeRoute.points.length >= 2) {
+      const bbox = computeBoundingBox(activeRoute.points);
+      if (activeMode === '2d') renderer2dRef.current?.focusBounds(bbox);
+      else renderer25dRef.current?.focusBounds(bbox);
+      return;
+    }
+
+    if (selection.highlightedRoomIds.length > 1) {
+      const pts = selection.highlightedRoomIds
+        .map((rid) => dataset.rooms.find((r) => r.id === rid))
+        .filter((r): r is NonNullable<typeof r> => Boolean(r))
+        .flatMap((r) => r.polygon);
+      if (pts.length > 0) {
+        const bbox = computeBoundingBox(pts);
+        if (activeMode === '2d') renderer2dRef.current?.focusBounds(bbox);
+        else renderer25dRef.current?.focusBounds(bbox);
+        return;
+      }
+    }
+
+    if (selection.selectedRoomId) {
+      if (activeMode === '2d') {
+        renderer2dRef.current?.focusRoom(selection.selectedRoomId);
+      } else {
+        renderer25dRef.current?.focusRoom(selection.selectedRoomId);
+      }
+      return;
+    }
+
+    if (selection.selectedPoiId) {
+      if (activeMode === '2d') {
+        renderer2dRef.current?.focusPoi(selection.selectedPoiId);
+      } else {
+        renderer25dRef.current?.focusPoi(selection.selectedPoiId);
+      }
+    }
+  }, [
+    activeMode,
+    activeRoute,
+    dataset.rooms,
+    selection.highlightedRoomIds,
+    selection.selectedPoiId,
+    selection.selectedRoomId,
+  ]);
+
+  const handleToggleMode = useCallback(() => {
+    if (!webglAvailable) return;
+    const nextMode: RendererMode = activeMode === '2.5d' ? '2d' : '2.5d';
+    const currentSnap =
+      activeMode === '2d'
+        ? renderer2dRef.current?.getViewportState()
+        : renderer25dRef.current?.getCameraState();
+    if (currentSnap) {
+      const snap: ViewportState = {
+        center: { x: currentSnap.center.x, y: currentSnap.center.y },
+        zoom: currentSnap.zoom,
+      };
+      latestViewportRef.current = snap;
+      setSharedViewport(snap);
+    }
+    setRequestedMode(nextMode);
+  }, [activeMode, webglAvailable]);
+
+  const handleSelectPoi = useCallback(
+    (poiId: string | null) => {
+      if (!poiId) {
+        setSelection(
+          resolveKeangnamSelectionState(dataset, null, {
+            eventOverlayActive,
+            activeEventOverlayId: null,
+          }),
+        );
+        return;
+      }
+      lastPoiClickRef.current = poiId;
+      Promise.resolve().then(() => {
+        lastPoiClickRef.current = null;
+      });
+      setSelection(
+        resolveKeangnamSelectionState(dataset, poiId, {
+          eventOverlayActive,
+          activeEventOverlayId: null,
+        }),
+      );
+    },
+    [dataset, eventOverlayActive],
+  );
+
+  const handleSelectRoom = useCallback(
+    (roomId: string | null) => {
+      if (!roomId) {
+        setSelection(
+          resolveKeangnamSelectionState(dataset, null, {
+            eventOverlayActive,
+            activeEventOverlayId: null,
+          }),
+        );
+        return;
+      }
+      if (lastPoiClickRef.current) return;
+      setSelection(
+        resolveKeangnamSelectionState(dataset, roomId, {
+          eventOverlayActive,
+          activeEventOverlayId: null,
+        }),
+      );
+    },
+    [dataset, eventOverlayActive],
+  );
+
+  const breadcrumb = selectedDetail
+    ? `${dataset.building.nameVi} · ${dataset.floor.labelVi} · ${
+        selectedDetail.code
+          ? `${selectedDetail.code} (${selectedDetail.titleVi})`
+          : selectedDetail.titleVi
+      }`
+    : data.label ?? `${dataset.building.nameVi} · ${dataset.floor.labelVi}`;
+
+  const fullMapHref = buildKeangnamMapHref({
+    campus: 'keangnam',
+    floor: dataset.floor.id,
+    ...(selection.selectedEntityId ? { room: selection.selectedEntityId } : {}),
+    ...(activeRoute && selection.selectedEntityId
+      ? { from: defaultIngressId, to: selection.selectedEntityId }
+      : {}),
+    ...(activeMode === '2.5d' ? { mode: '2.5d' } : {}),
+    ...(eventOverlayActive && dataset.eventOverlays[0]
+      ? { event: dataset.eventOverlays[0].id }
+      : {}),
+  });
+
+  const selectedPillTitle = selectedDetail
+    ? selectedDetail.code
+      ? `${selectedDetail.code} · ${selectedDetail.titleVi}`
+      : selectedDetail.titleVi
+    : null;
+
+  return (
+    <>
+      <div
+        className="mt-2 flex w-full max-w-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs md:max-w-[780px] dark:border-slate-800 dark:bg-slate-900"
+        data-testid="chat-map-card"
+      >
+        <header className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-slate-200/75 bg-white/95 px-2.5 sm:px-3 dark:border-slate-800 dark:bg-slate-900/95">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="inline-flex shrink-0 items-center rounded-md bg-[#04714a]/10 px-1.5 py-0.5 text-[11px] font-semibold text-[#04714a] dark:bg-emerald-500/15 dark:text-emerald-300">
+              {campusMeta.shortName}
+            </span>
+            <span
+              className="truncate text-xs font-medium text-slate-700 dark:text-slate-200"
+              title={breadcrumb}
+            >
+              {breadcrumb}
+            </span>
+            {isPreview && (
+              <span
+                className="hidden shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 sm:inline-flex"
+                title="Dữ liệu bản đồ đang được ghép thử ở FE (ENABLE_FE_MOCK_CHAT_MAP)"
+              >
+                Preview FE
+              </span>
+            )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={handleToggleMode}
+              disabled={!webglAvailable}
+              aria-disabled={!webglAvailable ? 'true' : undefined}
+              className={`inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200/80 bg-slate-50/80 px-2 text-[11px] font-semibold text-slate-700 transition dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 ${
+                webglAvailable
+                  ? 'hover:border-[#04714a]/40 hover:text-[#04714a] cursor-pointer'
+                  : 'cursor-not-allowed opacity-55'
+              }`}
+              title={
+                !webglAvailable
+                  ? 'WebGL không khả dụng — đang hiển thị chế độ 2D'
+                  : activeMode === '2.5d'
+                    ? 'Chuyển sang Sơ đồ 2D'
+                    : 'Chuyển sang Phối cảnh 2.5D'
+              }
+              aria-label={
+                activeMode === '2.5d'
+                  ? 'Chuyển sang Sơ đồ 2D'
+                  : 'Chuyển sang Phối cảnh 2.5D'
+              }
+            >
+              {activeMode === '2.5d' ? (
+                <MapIcon className="h-3.5 w-3.5" />
+              ) : (
+                <Box className="h-3.5 w-3.5" />
+              )}
+              <span className="hidden sm:inline">
+                {activeMode === '2.5d' ? '2D' : '2.5D'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setFullscreenOpen(true)}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-slate-600 transition hover:border-[#04714a]/40 hover:text-[#04714a] cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              title="Phóng to toàn màn hình"
+              aria-label="Phóng to toàn màn hình"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+            </button>
+
+            <a
+              href={fullMapHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-slate-600 transition hover:border-[#04714a]/40 hover:text-[#04714a] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              title="Mở trang bản đồ đầy đủ"
+              aria-label="Mở trang bản đồ đầy đủ"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </header>
+
+        <div className="campus-map-stage relative h-[280px] w-full overflow-hidden sm:h-[330px] md:h-[390px] lg:h-[430px]">
+          {activeMode === '2.5d' && webglAvailable ? (
+            <Keangnam25DRenderer
+              ref={renderer25dRef}
+              dataset={dataset}
+              themeMode={themeMode}
+              selectedRoomId={selection.selectedRoomId}
+              selectedPoiId={selection.selectedPoiId}
+              highlightedRoomIds={selection.highlightedRoomIds}
+              activeRoute={activeRoute}
+              eventOverlayActive={eventOverlayActive}
+              initialViewport={sharedViewport}
+              onViewportChange={(st) => {
+                latestViewportRef.current = {
+                  center: st.center,
+                  zoom: st.zoom,
+                };
+              }}
+              onSelectRoom={handleSelectRoom}
+              onSelectPoi={handleSelectPoi}
+              onWebGLUnavailable={() => {
+                setRuntimeWebglLost(true);
+                setRequestedMode('2d');
+              }}
+            />
+          ) : (
+            <Keangnam2DRenderer
+              ref={renderer2dRef}
+              dataset={dataset}
+              themeMode={themeMode}
+              selectedRoomId={selection.selectedRoomId}
+              selectedPoiId={selection.selectedPoiId}
+              highlightedRoomIds={selection.highlightedRoomIds}
+              activeRoute={activeRoute}
+              eventOverlayActive={eventOverlayActive}
+              initialViewport={sharedViewport}
+              onViewportChange={(st) => {
+                latestViewportRef.current = {
+                  center: st.center,
+                  zoom: st.zoom,
+                };
+              }}
+              onSelectRoom={handleSelectRoom}
+              onSelectPoi={(poiId) => handleSelectPoi(poiId)}
+            />
+          )}
+
+          {/* Floor scope badge (top-left) */}
+          <div className="map-float pointer-events-none absolute top-2 left-2 z-10 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-700">
+            <span>Tầng 4 (Level 04)</span>
+            <span className="text-slate-300">·</span>
+            <span className="font-normal text-slate-500">Landmark 72</span>
+          </div>
+
+          {/* Selected Room / Group / POI Compact Pill */}
+          {selectedDetail && selectedPillTitle && (
+            <div className="map-float pointer-events-auto absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-3.5rem)] items-center gap-1.5 rounded-full py-1 pr-1.5 pl-2.5 text-[11px]">
+              <span
+                className="truncate font-semibold text-slate-900"
+                title={selectedPillTitle}
+              >
+                {selectedPillTitle}
+              </span>
+              <span className="hidden shrink-0 text-slate-300 sm:inline">·</span>
+              <span className="hidden shrink-0 text-slate-500 sm:inline">
+                {selectedDetail.zoneLabel}
+              </span>
+              {availableRoute && (
+                <button
+                  type="button"
+                  onClick={() => setShowRoute((prev) => !prev)}
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold transition cursor-pointer ${
+                    showRoute
+                      ? 'bg-[#04714a] text-white'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                  title={showRoute ? 'Ẩn đường đi' : 'Hiện đường đi'}
+                >
+                  <Navigation className="h-2.5 w-2.5" />
+                  <span>{showRoute ? 'Đường đi' : 'Chỉ đường'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => handleSelectRoom(null)}
+                className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                aria-label="Bỏ chọn phòng"
+              >
+                <X className="h-2.5 w-2.5" />
+              </button>
+            </div>
+          )}
+
+          {/* Floating minimal controls (bottom-right) */}
+          <div className="map-float pointer-events-auto absolute right-2 bottom-2 z-10 flex flex-col gap-0.5 rounded-full p-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                if (activeMode === '2d') renderer2dRef.current?.zoomIn();
+                else renderer25dRef.current?.zoomIn();
+              }}
+              className="flex h-7 w-7 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+              title="Phóng to"
+              aria-label="Phóng to"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (activeMode === '2d') renderer2dRef.current?.zoomOut();
+                else renderer25dRef.current?.zoomOut();
+              }}
+              className="flex h-7 w-7 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+              title="Thu nhỏ"
+              aria-label="Thu nhỏ"
+            >
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (activeMode === '2d') renderer2dRef.current?.resetView();
+                else renderer25dRef.current?.resetView();
+              }}
+              className="flex h-7 w-7 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+              title="Đặt lại khung nhìn"
+              aria-label="Đặt lại khung nhìn"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          {/* Mobile Touch Guard */}
+          {!mobileInteractive ? (
+            <div
+              className="absolute inset-0 z-20 flex items-end justify-center bg-slate-900/5 pb-3 md:hidden"
+              style={{ touchAction: 'pan-y' }}
+            >
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setMobileInteractive(true)}
+                  className="map-float inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-800 active:scale-95 cursor-pointer"
+                >
+                  <Hand className="h-3.5 w-3.5 text-[#04714a]" />
+                  <span>Chạm để tương tác</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFullscreenOpen(true)}
+                  className="inline-flex items-center gap-1 rounded-full bg-[#04714a] px-3 py-1.5 text-xs font-semibold text-white shadow-md active:scale-95 cursor-pointer"
+                >
+                  <Maximize2 className="h-3 w-3" />
+                  <span>Phóng to</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setMobileInteractive(false)}
+              className="absolute top-2 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-slate-900/90 px-2.5 py-1 text-[11px] font-semibold text-white shadow-md md:hidden cursor-pointer"
+            >
+              <span>Xong</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      <ChatMapFullscreenModal
+        open={fullscreenOpen}
+        onClose={() => setFullscreenOpen(false)}
+        initialState={{
+          campusId: 'KEANGNAM',
+          view: 'building',
+          buildingId: dataset.building.id,
+          level: dataset.floor.level,
+          selectedRoomId: selection.selectedEntityId,
+          projection: activeMode === '2d' ? 'top' : 'iso',
+          showRoute,
+          keangnamOriginId: activeRoute ? defaultIngressId : null,
+          keangnamDestinationId: activeRoute
+            ? selection.selectedEntityId
+            : null,
+          keangnamRendererMode: activeMode,
+          keangnamEventOverlayActive: eventOverlayActive,
+        }}
+      />
+    </>
+  );
 }
 
 function resolveInitialState(data: ChatMapBlock) {
@@ -101,7 +617,10 @@ function resolveInitialState(data: ChatMapBlock) {
 }
 
 export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
-  const [activeCampusId, setActiveCampusId] = useState<string>(data.campus_id);
+  const incomingNormalizedCampus = normalizeCapabilityCampusId(data.campus_id);
+  const [activeCampusId, setActiveCampusId] = useState<string>(
+    incomingNormalizedCampus ?? data.campus_id,
+  );
   const initial = useMemo(() => resolveInitialState(data), [data]);
 
   const [view, setView] = useState<MapView>(initial.view);
@@ -120,7 +639,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
 
   // Sync if incoming block props change
   useEffect(() => {
-    setActiveCampusId(data.campus_id);
+    setActiveCampusId(normalizeCapabilityCampusId(data.campus_id) ?? data.campus_id);
     const next = resolveInitialState(data);
     setView(next.view);
     setBuildingId(next.buildingId);
@@ -263,6 +782,11 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
       canvasRef.current?.reset(true);
     }
   }, [mode, projection]);
+
+  const normalizedActiveCampus = normalizeCapabilityCampusId(activeCampusId);
+  if (normalizedActiveCampus === 'KEANGNAM') {
+    return <KeangnamChatMapCard data={data} isPreview={isPreview} />;
+  }
 
   // Fallback card when campus map is not yet available (e.g. TRUNG_KINH)
   if (!campusAvailable) {
