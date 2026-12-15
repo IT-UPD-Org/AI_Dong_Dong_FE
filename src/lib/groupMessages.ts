@@ -1,10 +1,12 @@
 import type { BEToolCall, ChatMessage } from "../api/types";
+import type { ChatUIBlock } from "../features/campus-map/types/chatMap";
 
-/** One step of an assistant reply: what it said, then the tools it called. */
+/** One step of an assistant reply: what it said, then the tools & UI blocks it emitted. */
 export interface ReplyStep {
   id: string;
   content: string;
   toolCalls: BEToolCall[];
+  ui_blocks?: ChatUIBlock[];
 }
 
 /**
@@ -33,11 +35,23 @@ export function groupMessages(msgs: ChatMessage[]): ChatItem[] {
       return;
     }
     // A live reply carries its own steps; a saved one is one step per message.
-    const own: ReplyStep[] = message.steps ?? [{ id: message.id, content: message.content, toolCalls: message.toolCalls ?? [] }];
+    const own: ReplyStep[] = message.steps ?? [
+      {
+        id: message.id,
+        content: message.content,
+        toolCalls: message.toolCalls ?? [],
+        ui_blocks: message.ui_blocks,
+      },
+    ];
     const last = items[items.length - 1];
     if (last?.kind === "reply" && !last.message.hidden && !message.hidden) {
       last.steps.push(...own);
-      last.message = message;
+      const mergedUiBlocks = [
+        ...(last.message.ui_blocks ?? []),
+        ...(message.ui_blocks ?? []),
+      ];
+      last.message =
+        mergedUiBlocks.length > 0 ? { ...message, ui_blocks: mergedUiBlocks } : message;
       last.index = index;
       return;
     }

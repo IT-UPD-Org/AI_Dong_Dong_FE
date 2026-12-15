@@ -2,10 +2,12 @@ import {
   BarChart3,
   Bell,
   BookOpen,
+  CalendarDays,
   Download,
   GraduationCap,
   Users,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { AcademicAnalyticsTab, AnalyticsFilterState } from "./types";
 
 interface AcademicAnalyticsHeaderProps {
@@ -110,6 +112,13 @@ export function AcademicAnalyticsHeader({
               {label}
             </button>
           ))}
+          <Link
+            to="/admin/timetable"
+            className="-mb-px ml-auto flex items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-3 py-2 text-xs font-medium text-brand-text transition-colors hover:border-brand/50"
+          >
+            <CalendarDays size={14} className="shrink-0" aria-hidden="true" />
+            <span>Quản lý Thời khóa biểu</span>
+          </Link>
         </div>
       </div>
     </header>

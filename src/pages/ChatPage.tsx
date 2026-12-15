@@ -24,9 +24,31 @@ import { wayfindingApi } from "../api/wayfinding.api";
 import type { ChatMessage, ChatStreamChunk, Document, WayfindingCandidate } from "../api/types";
 import { useLanguage } from "../contexts/LanguageContext";
 import { useAuth } from "../contexts/AuthContext";
+import { ChatQuickActions } from "../components/chat/quick-actions/ChatQuickActions";
+import { resolveQuickActionIntent } from "../services/timetable/chatIntentAdapter";
+import type { QuickActionIntent } from "../services/timetable/timetableTypes";
+import { useOptionalWorkspaceLayout, type RightPanelType } from "../contexts/WorkspaceLayoutContext";
+import { ChatLayoutControls } from "../features/timetable/chat/ChatLayoutControls";
+import {
+  TimetableChatProvider,
+  extractContextFromTimetableBlocks,
+} from "../features/timetable/chat/TimetableChatProvider";
+import type { TimetableEntry } from "../features/timetable/types/timetable.types";
 
 const FilePreviewPanel = lazy(() =>
   import("../components/chat/FilePreviewPanel").then((m) => ({ default: m.FilePreviewPanel })),
+);
+
+const TimetableContextPanel = lazy(() =>
+  import("../features/timetable/chat/TimetableContextPanel").then((m) => ({
+    default: m.TimetableContextPanel,
+  })),
+);
+
+const TimetableDetailPanel = lazy(() =>
+  import("../features/timetable/components/schedule/TimetableDetailPanel").then((m) => ({
+    default: m.TimetableDetailPanel,
+  })),
 );
 
 function mergeStreamChunk(msg: ChatMessage, chunk: ChatStreamChunk): ChatMessage {
@@ -80,6 +102,7 @@ interface MessageRowProps {
   onReport: (id: string) => void;
   onPreviewFile: (file: PreviewFile) => void;
   onSelectWayfindingCandidate: (candidate: WayfindingCandidate) => void;
+  onSelectTimetableEntry: (entry: TimetableEntry) => void;
 }
 
 const MemoizedMessageRow = memo(function MemoizedMessageRow({
@@ -97,6 +120,7 @@ const MemoizedMessageRow = memo(function MemoizedMessageRow({
   onReport,
   onPreviewFile,
   onSelectWayfindingCandidate,
+  onSelectTimetableEntry,
 }: MessageRowProps) {
   const isUser = message.role === "user";
   const handleLike = useCallback(() => onReact(message.id, "like"), [onReact, message.id]);
@@ -125,6 +149,7 @@ const MemoizedMessageRow = memo(function MemoizedMessageRow({
       onPreviewFile={onPreviewFile}
       attachedFiles={attachedFiles}
       onSelectWayfindingCandidate={onSelectWayfindingCandidate}
+      onSelectTimetableEntry={onSelectTimetableEntry}
     />
   );
 });
@@ -186,9 +211,85 @@ export function ChatPage() {
   const [attachmentIds, setAttachmentIds] = useState<string[]>([]);
   const [mentionedDocumentIds, setMentionedDocumentIds] = useState<string[]>([]);
 
-  // File Preview Workspace state
-  const [previewFile, setPreviewFile] = useState<PreviewFile | null>(null);
-  const [isPreviewExpanded, setIsPreviewExpanded] = useState(false);
+  // Shared Three-Panel Workspace coordination (graceful local fallback when tested standalone)
+  const workspaceLayout = useOptionalWorkspaceLayout();
+  const [localRightPanel, setLocalRightPanel] = useState<RightPanelType>("none");
+  const [localPreviewFile, setLocalPreviewFile] = useState<PreviewFile | null>(null);
+  const [localPreviewExpanded, setLocalPreviewExpanded] = useState(false);
+  const [selectedTimetableEntry, setSelectedTimetableEntry] =
+    useState<TimetableEntry | null>(null);
+
+  const rightPanel: RightPanelType = workspaceLayout
+    ? workspaceLayout.rightPanel
+    : localRightPanel;
+  const previewFile: PreviewFile | null = workspaceLayout
+    ? workspaceLayout.previewFile
+    : localPreviewFile;
+  const isPreviewExpanded = workspaceLayout
+    ? workspaceLayout.isFilePreviewExpanded
+    : localPreviewExpanded;
+
+  // Derive minimalist Context Panel data strictly from real `timetable_*` UI blocks in this conversation.
+  const conversationTimetableContext = useMemo(
+    () =>
+      extractContextFromTimetableBlocks(
+        msgs.flatMap((m) => (m.role === "assistant" && !m.hidden ? (m.ui_blocks ?? []) : [])),
+      ),
+    [msgs],
+  );
+  const contextItemCount =
+    conversationTimetableContext.subjects.length + conversationTimetableContext.rooms.length;
+
+  const openFilePreview = useCallback(
+    (file: PreviewFile) => {
+      if (workspaceLayout) {
+        workspaceLayout.openFilePreview(file);
+      } else {
+        setLocalPreviewFile(file);
+        setLocalRightPanel("file-preview");
+      }
+    },
+    [workspaceLayout],
+  );
+
+  const closeFilePreview = useCallback(() => {
+    if (workspaceLayout) {
+      workspaceLayout.closeFilePreview();
+    } else {
+      setLocalPreviewFile(null);
+      setLocalPreviewExpanded(false);
+      setLocalRightPanel((prev) => (prev === "file-preview" ? "none" : prev));
+    }
+  }, [workspaceLayout]);
+
+  const toggleFilePreviewExpanded = useCallback(() => {
+    if (workspaceLayout) {
+      workspaceLayout.setFilePreviewExpanded(!workspaceLayout.isFilePreviewExpanded);
+    } else {
+      setLocalPreviewExpanded((v) => !v);
+    }
+  }, [workspaceLayout]);
+
+  const closeTimetableContext = useCallback(() => {
+    if (workspaceLayout) {
+      workspaceLayout.setRightPanel("none");
+    } else {
+      setLocalRightPanel((prev) => (prev === "timetable" ? "none" : prev));
+    }
+  }, [workspaceLayout]);
+
+  const handleToggleTimetablePanel = useCallback(() => {
+    if (rightPanel === "timetable") {
+      closeTimetableContext();
+      return;
+    }
+    if (workspaceLayout) {
+      workspaceLayout.setRightPanel("timetable");
+    } else {
+      setLocalRightPanel("timetable");
+    }
+  }, [rightPanel, closeTimetableContext, workspaceLayout]);
+
   const [docsMap, setDocsMap] = useState<Record<string, Document>>({});
   const fetchedDocIdsRef = useRef<Set<string>>(new Set());
 
@@ -535,6 +636,7 @@ export function ChatPage() {
     assistantMsgId: string,
   ) {
     const hasFiles = Boolean(payload.attachmentIds?.length || payload.mentionedDocumentIds?.length);
+
     if (!hasFiles && payload.message.trim()) {
       setLoading(true);
       setError("");
@@ -613,6 +715,44 @@ export function ChatPage() {
     );
   }
 
+  function handleQuickActionIntent(intent: QuickActionIntent) {
+    if (loading || streamControllerRef.current) return;
+    const resolved = resolveQuickActionIntent(intent);
+    if (resolved.mode === "noop" || !resolved.prompt) return;
+
+    if (resolved.mode === "prefill") {
+      setInput(resolved.prompt);
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLTextAreaElement>(".chat-composer-textarea")?.focus();
+      });
+      return;
+    }
+
+    setInput("");
+    setAttachmentIds([]);
+    setMentionedDocumentIds([]);
+
+    const assistantMsgId = crypto.randomUUID();
+    const userMsgId = crypto.randomUUID();
+
+    setMsgs((m) => [
+      ...m,
+      { id: userMsgId, role: "user", content: resolved.prompt, files: [] },
+      { id: assistantMsgId, role: "assistant", content: "", status: "idle" },
+    ]);
+
+    void runUserQuery(
+      {
+        message: resolved.prompt,
+        conversationId: conversationIdRef.current,
+        attachmentIds: [],
+        mentionedDocumentIds: [],
+        userMsgId,
+      },
+      assistantMsgId,
+    );
+  }
+
   async function handleSelectWayfindingCandidate(candidate: WayfindingCandidate) {
     if (loading || streamControllerRef.current) return;
     const label = candidate.code || candidate.name;
@@ -636,7 +776,7 @@ export function ChatPage() {
     );
   }
 
-  // Handle incoming initial prompt or attachments (e.g. from Career Universe transcript analysis)
+  // Handle incoming initial prompt and attachments
   useEffect(() => {
     const navState = location.state as {
       initialPrompt?: string;
@@ -822,22 +962,53 @@ export function ChatPage() {
   const stableSelectWayfinding = useCallback((candidate: WayfindingCandidate) => {
     void handlersRef.current.handleSelectWayfindingCandidate(candidate);
   }, []);
-  const stablePreviewFile = useCallback((file: PreviewFile) => {
-    setPreviewFile(file);
+  const stablePreviewFile = useCallback(
+    (file: PreviewFile) => {
+      openFilePreview(file);
+    },
+    [openFilePreview],
+  );
+  const stableSelectTimetableEntry = useCallback((entry: TimetableEntry) => {
+    setSelectedTimetableEntry(entry);
   }, []);
 
+  const isFileRightPanelOpen = rightPanel === "file-preview" && Boolean(previewFile);
+  const isTimetableRightPanelOpen = rightPanel === "timetable";
+
   return (
+    <TimetableChatProvider
+      onSelectEntry={stableSelectTimetableEntry}
+      activeContext={conversationTimetableContext}
+    >
     <div className="chat-workspace relative flex h-full min-h-0 w-full min-w-0 flex-row overflow-hidden bg-background text-foreground transition-colors">
       {/* Chat Column */}
       <div
         className={`relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden transition-all duration-200 ${
-          previewFile
+          isFileRightPanelOpen
             ? isPreviewExpanded
               ? "w-full lg:w-[35%] lg:shrink-0 lg:border-r lg:border-border"
               : "w-full lg:w-[58%] xl:w-[60%] lg:shrink-0 lg:border-r lg:border-border"
-            : "w-full"
+            : isTimetableRightPanelOpen
+              ? "w-full xl:min-w-0 xl:flex-1 xl:border-r xl:border-border"
+              : "w-full"
         }`}
       >
+        <ChatLayoutControls
+          canToggleLeft={Boolean(workspaceLayout)}
+          isLeftCollapsed={workspaceLayout?.isLeftSidebarCollapsed ?? false}
+          onToggleLeft={workspaceLayout?.toggleLeftSidebar}
+          isRightOpen={isTimetableRightPanelOpen}
+          onToggleRight={handleToggleTimetablePanel}
+          contextItemCount={contextItemCount}
+          isFullscreen={workspaceLayout?.isFullscreenChat}
+          onToggleFullscreen={workspaceLayout?.toggleFullscreenChat}
+          onResetLayout={workspaceLayout?.resetWorkspaceLayout}
+          showReset={Boolean(
+            workspaceLayout &&
+              (workspaceLayout.isLeftSidebarCollapsed || workspaceLayout.rightPanel !== "none"),
+          )}
+        />
+
         {/* Scrollable message area — flex-1 above the shrink-0 bottom prompt dock */}
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <div
@@ -847,7 +1018,9 @@ export function ChatPage() {
           >
             <div
               className={`mx-auto w-full min-w-0 px-3 sm:px-4 md:px-6 md:pr-10 transition-all ${
-                previewFile ? "max-w-2xl" : "max-w-3xl lg:max-w-4xl"
+                isFileRightPanelOpen || isTimetableRightPanelOpen
+                  ? "max-w-2xl"
+                  : "max-w-3xl lg:max-w-4xl"
               }`}
             >
               <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
@@ -855,27 +1028,31 @@ export function ChatPage() {
                   <ConversationMessagesSkeleton />
                 )}
 
-                {/* Hero Greeting when conversation is empty */}
+                {/* Hero Greeting & Smart Chat Options when conversation is empty */}
                 {isEmpty && !loading && (
-                  <div className="chat-welcome flex min-h-[36dvh] sm:min-h-[42dvh] flex-col items-center justify-center px-3 sm:px-4 py-8 text-center select-none animate-in fade-in duration-500">
-                    <img
-                      src="/assets/brand/upd-mark-3d.png"
-                      alt=""
-                      width={64}
-                      height={64}
-                      className="mb-5 size-16 object-contain"
-                    />
-                    {displayName && (
-                      <p className="mb-2 max-w-full text-sm text-fg-secondary [overflow-wrap:anywhere]">
-                        {language === "vi" ? `Chào ${displayName}` : `Hello, ${displayName}`}
+                  <div className="flex flex-col items-center gap-5 py-4 sm:py-6 animate-in fade-in duration-500">
+                    <div className="chat-welcome flex min-h-[24dvh] sm:min-h-[28dvh] flex-col items-center justify-center px-3 sm:px-4 pt-4 pb-1 text-center select-none">
+                      <img
+                        src="/assets/brand/upd-mark-3d.png"
+                        alt=""
+                        width={64}
+                        height={64}
+                        className="mb-5 size-16 object-contain"
+                      />
+                      {displayName && (
+                        <p className="mb-2 max-w-full text-sm text-fg-secondary [overflow-wrap:anywhere]">
+                          {language === "vi" ? `Chào ${displayName}` : `Hello, ${displayName}`}
+                        </p>
+                      )}
+                      <h2 className="font-display text-[40px] sm:text-[52px] font-normal leading-[1.1] text-foreground">
+                        {t("askAnythingTitle")}
+                      </h2>
+                      <p className="mt-2 text-xs sm:text-sm text-muted-foreground max-w-md leading-relaxed">
+                        {t("askAnythingSubtitle")}
                       </p>
-                    )}
-                    <h2 className="font-display text-[40px] sm:text-[52px] font-normal leading-[1.1] text-foreground">
-                      {t("askAnythingTitle")}
-                    </h2>
-                    <p className="mt-2 text-xs sm:text-sm text-muted-foreground max-w-md leading-relaxed">
-                      {t("askAnythingSubtitle")}
-                    </p>
+                    </div>
+
+                    <ChatQuickActions onIntent={handleQuickActionIntent} />
                   </div>
                 )}
 
@@ -900,6 +1077,7 @@ export function ChatPage() {
                       onReport={stableReport}
                       onPreviewFile={stablePreviewFile}
                       onSelectWayfindingCandidate={stableSelectWayfinding}
+                      onSelectTimetableEntry={stableSelectTimetableEntry}
                     />
 
                     {/* Feedback panel: opens under a reply after like/dislike or report */}
@@ -984,8 +1162,8 @@ export function ChatPage() {
         </div>
       </div>
 
-      {/* File Preview Workspace — full-viewport overlay sheet on < lg, split-pane on lg+ */}
-      {previewFile && (
+      {/* Shared Right Workspace Slot — strictly one active panel at a time (File Preview OR Chat Context) */}
+      {isFileRightPanelOpen && previewFile && (
         <div
           className={`fixed inset-0 z-50 flex h-[100dvh] w-full flex-col bg-surface lg:static lg:z-auto lg:h-full lg:min-w-0 transition-all duration-200 ${
             isPreviewExpanded ? "lg:w-[65%]" : "lg:flex-1"
@@ -994,13 +1172,46 @@ export function ChatPage() {
           <Suspense fallback={null}>
             <FilePreviewPanel
               file={previewFile}
-              onClose={() => setPreviewFile(null)}
+              onClose={closeFilePreview}
               isExpanded={isPreviewExpanded}
-              onToggleExpand={() => setIsPreviewExpanded((v) => !v)}
+              onToggleExpand={toggleFilePreviewExpanded}
             />
           </Suspense>
         </div>
       )}
+
+      {isTimetableRightPanelOpen && (
+        <>
+          {/* Responsive backdrop for tablet/mobile sheet (< xl) */}
+          <div
+            className="fixed inset-0 z-40 bg-overlay backdrop-blur-[2px] xl:hidden"
+            onClick={closeTimetableContext}
+            aria-hidden="true"
+          />
+          <div className="fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-full max-w-[340px] flex-col border-l border-border bg-card shadow-2xl xl:static xl:z-auto xl:h-full xl:w-[300px] xl:shrink-0 xl:shadow-none">
+            <Suspense fallback={null}>
+              <TimetableContextPanel
+                context={conversationTimetableContext}
+                onClose={closeTimetableContext}
+                onSelectEntry={stableSelectTimetableEntry}
+              />
+            </Suspense>
+          </div>
+        </>
+      )}
+
+      {/* Reusable Timetable Session Detail Panel */}
+      {selectedTimetableEntry && (
+        <Suspense fallback={null}>
+          <TimetableDetailPanel
+            entry={selectedTimetableEntry}
+            open={Boolean(selectedTimetableEntry)}
+            onClose={() => setSelectedTimetableEntry(null)}
+            allowAdminLinks={false}
+          />
+        </Suspense>
+      )}
     </div>
+    </TimetableChatProvider>
   );
 }

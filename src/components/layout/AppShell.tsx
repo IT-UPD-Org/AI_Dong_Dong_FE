@@ -2,6 +2,7 @@ import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { NavLink, Outlet, useLocation, useMatch, useNavigate } from "react-router-dom";
 import {
   BarChart3 as BarChart3Icon,
+  CalendarDays as CalendarDaysIcon,
   ChevronDown as ChevronDownIcon,
   ChevronUp as ChevronUpIcon,
   Compass as CompassIcon,
@@ -36,8 +37,11 @@ import {
 import { useDeleteChat } from "../../lib/deleteChat";
 import { DocumentProcessingNotifications } from "./DocumentProcessingNotifications";
 import { useLanguage } from "../../contexts/LanguageContext";
+import {
+  WorkspaceLayoutProvider,
+  useOptionalWorkspaceLayout,
+} from "../../contexts/WorkspaceLayoutContext";
 
-const SIDEBAR_COLLAPSED_KEY = "app_sidebar_collapsed";
 const SIDEBAR_MORE_OPEN_KEY = "uai_sidebar_more_open";
 
 const SECONDARY_NAV_PATHS = [
@@ -141,8 +145,17 @@ const RecentChatsList = memo(function RecentChatsList({
 });
 
 export function AppShell() {
+  return (
+    <WorkspaceLayoutProvider>
+      <AppShellInner />
+    </WorkspaceLayoutProvider>
+  );
+}
+
+function AppShellInner() {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const workspaceLayout = useOptionalWorkspaceLayout();
   // The shell sits above the routes, so it reads the chat ID from the path itself.
   const currentChatId = useMatch("/c/:id")?.params.id ?? null;
   const { user, isAdmin, logout } = useAuth();
@@ -154,26 +167,12 @@ export function AppShell() {
     {},
   );
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
+  const sidebarCollapsed = workspaceLayout?.isLeftSidebarCollapsed ?? false;
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const loadGenRef = useRef(0);
 
   const toggleSidebarCollapsed = () => {
-    setSidebarCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? "1" : "0");
-      } catch {
-        // ignore storage errors
-      }
-      return next;
-    });
+    workspaceLayout?.toggleLeftSidebar();
   };
 
   const loadRecentChats = useCallback(async () => {
@@ -360,6 +359,7 @@ export function AppShell() {
     if (location.pathname === "/development" || location.pathname === "/visionary") return t("navVisionary");
     if (location.pathname === "/academic") return t("navAcademicAnalytics");
     if (location.pathname.startsWith("/admin/academic")) return t("navAcademicAnalytics");
+    if (location.pathname.startsWith("/admin/timetable")) return t("navTimetableAdmin");
     if (location.pathname.startsWith("/admin")) return t("navAdmin");
     if (location.pathname === "/profile") return t("profile");
     if (location.pathname === "/settings") return t("settings");
@@ -654,6 +654,19 @@ export function AppShell() {
                   <BarChart3Icon size={15} strokeWidth={1.75} className="shrink-0" />
                   <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
                     {t("navAcademicAnalytics")}
+                  </span>
+                </NavLink>
+              )}
+              {isAdmin && (
+                <NavLink
+                  to="/admin/timetable"
+                  title={t("navTimetableAdmin")}
+                  onClick={closeMobileDrawer}
+                  className={sideNavClass}
+                >
+                  <CalendarDaysIcon size={15} strokeWidth={1.75} className="shrink-0" />
+                  <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
+                    {t("navTimetableAdmin")}
                   </span>
                 </NavLink>
               )}

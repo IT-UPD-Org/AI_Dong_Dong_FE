@@ -1,5 +1,5 @@
-import { BookOpen, Bot, FolderOpen, Inbox, MailCheck, MessagesSquare, Server, Sparkles, Users } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { BarChart3, BookOpen, Bot, CalendarDays, FolderOpen, Inbox, MailCheck, MessagesSquare, Server, Sparkles, Users } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
 import { AutoApproveTab } from "./AutoApproveTab";
 import { ChatsTab } from "./ChatsTab";
 import { FilesTab } from "./FilesTab";
@@ -31,7 +31,28 @@ export function AdminPage() {
   return (
     <main className="w-full min-w-0 px-4 py-6 sm:px-6 sm:py-8">
       <p className="font-mono text-xs uppercase tracking-[.18em] text-brand-text">Quản trị</p>
-      <h1 className="mt-2 sm:mt-3 mb-5 sm:mb-6 text-3xl sm:text-5xl font-bold tracking-[-.07em] text-foreground">Dashboard</h1>
+      <div className="mt-2 sm:mt-3 mb-5 sm:mb-6 flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-3xl sm:text-5xl font-bold tracking-[-.07em] text-foreground">Dashboard</h1>
+        <div
+          aria-label="Quản lý đào tạo"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <Link
+            to="/admin/academic"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-fg-secondary transition-colors hover:border-brand/40 hover:text-brand-text"
+          >
+            <BarChart3 size={14} aria-hidden="true" />
+            <span>Quản lý đào tạo</span>
+          </Link>
+          <Link
+            to="/admin/timetable"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-brand/30 bg-brand-soft/60 px-3 py-1.5 text-xs font-semibold text-brand-text transition-colors hover:bg-brand hover:text-brand-foreground"
+          >
+            <CalendarDays size={14} aria-hidden="true" />
+            <span>Quản lý Thời khóa biểu</span>
+          </Link>
+        </div>
+      </div>
 
       <div className="mb-6 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto border-b border-border">
         <div className="flex w-max min-w-full gap-1">

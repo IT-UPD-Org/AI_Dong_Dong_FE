@@ -1,6 +1,7 @@
 import type { CampusId } from '../config/campusCapabilities';
 import type { ProjectionMode } from '../maps/projection';
 import type { MapView } from './campus';
+import type { TimetableChatBlock } from '../../timetable/types/timetable-chat.types';
 
 export interface ChatMapBlock {
   type: 'campus_map';
@@ -15,4 +16,4 @@ export interface ChatMapBlock {
 }
 
 /** Extensible union for structured UI blocks attached to AI chat messages. */
-export type ChatUIBlock = ChatMapBlock;
+export type ChatUIBlock = ChatMapBlock | TimetableChatBlock;

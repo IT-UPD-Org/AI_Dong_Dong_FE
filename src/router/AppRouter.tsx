@@ -96,6 +96,52 @@ const VisionaryPage = lazy(() =>
   import("../pages/VisionaryPage").then((m) => ({ default: m.VisionaryPage })),
 );
 
+const TimetableLayout = lazy(() =>
+  import("../features/timetable/components/layout/TimetableLayout").then((m) => ({
+    default: m.TimetableLayout,
+  })),
+);
+const TimetableOverviewPage = lazy(() =>
+  import("../features/timetable/pages/TimetableOverviewPage").then((m) => ({
+    default: m.TimetableOverviewPage,
+  })),
+);
+const TimetableClassesPage = lazy(() =>
+  import("../features/timetable/pages/TimetableClassesPage").then((m) => ({
+    default: m.TimetableClassesPage,
+  })),
+);
+const TimetableLecturersPage = lazy(() =>
+  import("../features/timetable/pages/TimetableLecturersPage").then((m) => ({
+    default: m.TimetableLecturersPage,
+  })),
+);
+const TimetableRoomsPage = lazy(() =>
+  import("../features/timetable/pages/TimetableRoomsPage").then((m) => ({
+    default: m.TimetableRoomsPage,
+  })),
+);
+const TimetableExamsPage = lazy(() =>
+  import("../features/timetable/pages/TimetableExamsPage").then((m) => ({
+    default: m.TimetableExamsPage,
+  })),
+);
+const TimetableChangesPage = lazy(() =>
+  import("../features/timetable/pages/TimetableChangesPage").then((m) => ({
+    default: m.TimetableChangesPage,
+  })),
+);
+const TimetableSourcesPage = lazy(() =>
+  import("../features/timetable/pages/TimetableSourcesPage").then((m) => ({
+    default: m.TimetableSourcesPage,
+  })),
+);
+const TimetableSyncPage = lazy(() =>
+  import("../features/timetable/pages/TimetableSyncPage").then((m) => ({
+    default: m.TimetableSyncPage,
+  })),
+);
+
 function MapShellSwitch() {
   const { isAuthenticated } = useAuth();
   return isAuthenticated ? <AppShell /> : <PublicLayout />;
@@ -209,6 +255,16 @@ export function AppRouter() {
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/admin/academic" element={<AdminAcademicPage />} />
+            <Route path="/admin/timetable" element={<TimetableLayout />}>
+              <Route index element={<TimetableOverviewPage />} />
+              <Route path="classes" element={<TimetableClassesPage />} />
+              <Route path="lecturers" element={<TimetableLecturersPage />} />
+              <Route path="rooms" element={<TimetableRoomsPage />} />
+              <Route path="exams" element={<TimetableExamsPage />} />
+              <Route path="changes" element={<TimetableChangesPage />} />
+              <Route path="sources" element={<TimetableSourcesPage />} />
+              <Route path="sync" element={<TimetableSyncPage />} />
+            </Route>
           </Route>
         </Route>
       </Route>
