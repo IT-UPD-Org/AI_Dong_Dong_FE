@@ -37,16 +37,21 @@ import {
   computeDoorRenderGeometry,
   computeFitBoundsTransform,
   computeFloorViewBox,
+  computePixelSafeViewBox,
+  computeSafeViewBox,
   DEFAULT_ZOOM_SCALE,
   MAX_ZOOM_SCALE,
   MIN_ZOOM_SCALE,
   pointsToSvgPath,
   pointsToSvgPoints,
   sampleRouteChevrons,
+  type ViewBoxRect,
+  type ViewportSafeInsets,
 } from './geometryUtils';
 import { computeSemanticLabelLayout, estimateTextWidth } from './labelLayout';
 import { PoiVectorGlyph } from './poiGlyphs';
 import type {
+  FocusCameraOptions,
   Keangnam2DRendererHandle,
   Keangnam2DRendererProps,
   ViewportState,
@@ -78,6 +83,70 @@ function prefersReducedMotion(): boolean {
     return false;
   }
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * Measures visible floating HUD overlays (left RoutePanel, right RoomDetailsPanel,
+ * top HUD bar, bottom toolbar) relative to the rendered SVG viewport on desktop/tablet
+ * screens (`>= 768px`) so `focusBounds` / `focusRoom` never tuck focused origins or
+ * rooms behind open side panels. Returns `null` in JSDOM (`0x0` rect) or compact cards.
+ */
+function measureAutoHudSafeInsetsPx(
+  svgEl: SVGSVGElement | null,
+): ViewportSafeInsets | null {
+  if (!svgEl || typeof svgEl.getBoundingClientRect !== 'function') return null;
+  const rect = svgEl.getBoundingClientRect();
+  if (rect.width < 768 || rect.height < 400) return null;
+
+  const shellRoot = svgEl.closest('.keangnam-map-shell') ?? svgEl.closest('main');
+  if (!shellRoot) return null;
+
+  let left = 0;
+  let right = 0;
+  let top = 0;
+  let bottom = 0;
+
+  const asides = shellRoot.querySelectorAll('aside');
+  asides.forEach((aside) => {
+    const ar = aside.getBoundingClientRect();
+    if (ar.width <= 0 || ar.height <= 0) return;
+    // Skip full-width mobile bottom sheets
+    if (ar.width >= rect.width * 0.6) return;
+
+    if (ar.left <= rect.left + rect.width * 0.25 && ar.right < rect.left + rect.width * 0.65) {
+      left = Math.max(left, ar.right - rect.left + 20);
+    } else if (
+      ar.right >= rect.right - rect.width * 0.25 &&
+      ar.left > rect.left + rect.width * 0.35
+    ) {
+      right = Math.max(right, rect.right - ar.left + 20);
+    }
+  });
+
+  const topHud = shellRoot.querySelector('header.kgn-map-shell-top');
+  if (topHud) {
+    const hr = topHud.getBoundingClientRect();
+    if (hr.width > 0 && hr.height > 0 && hr.bottom > rect.top) {
+      top = Math.max(top, Math.min(136, hr.bottom - rect.top + 12));
+    }
+  }
+
+  const toolbar = shellRoot.querySelector('[role="toolbar"]');
+  if (toolbar) {
+    const tr = toolbar.getBoundingClientRect();
+    if (tr.width > 0 && tr.height > 0 && tr.bottom >= rect.bottom - 90) {
+      bottom = Math.max(bottom, Math.min(110, rect.bottom - tr.top + 14));
+    }
+  }
+
+  if (left > 0) right = Math.max(right, 20);
+  if (right > 0) left = Math.max(left, 20);
+
+  if (left === 0 && right === 0 && top === 0 && bottom === 0) {
+    return null;
+  }
+
+  return { top, right, bottom, left };
 }
 
 function buildRoomAriaLabel(
@@ -185,6 +254,8 @@ export const Keangnam2DRenderer = forwardRef<
     focusTargetPoint = null,
     initialViewport = null,
     initialZoom,
+    safeInsets,
+    safeInsetsPx,
     onViewportChange,
     onSelectRoom,
     onSelectPoi,
@@ -562,39 +633,99 @@ export const Keangnam2DRenderer = forwardRef<
     [applyTransform, makeCenterTransform, transformToViewportState],
   );
 
+  const resolveEffectiveFocusViewBox = useCallback(
+    (options?: FocusCameraOptions): ViewBoxRect => {
+      const vb = viewBoxRef.current;
+      const svgEl = svgRef.current;
+      const svgRect =
+        svgEl && typeof svgEl.getBoundingClientRect === 'function'
+          ? svgEl.getBoundingClientRect()
+          : null;
+      const hasDomSize = Boolean(svgRect && svgRect.width > 0 && svgRect.height > 0);
+
+      const explicitPx = options?.safeInsetsPx ?? safeInsetsPx;
+      if (explicitPx && hasDomSize && svgRect) {
+        return computePixelSafeViewBox(vb, svgRect.width, svgRect.height, explicitPx);
+      }
+
+      const explicitFrac = options?.safeInsets ?? safeInsets;
+      if (explicitFrac) {
+        return computeSafeViewBox(vb, explicitFrac);
+      }
+
+      if (hasDomSize && svgRect) {
+        const autoPx = measureAutoHudSafeInsetsPx(svgEl);
+        if (autoPx) {
+          return computePixelSafeViewBox(vb, svgRect.width, svgRect.height, autoPx);
+        }
+      }
+
+      return vb;
+    },
+    [safeInsets, safeInsetsPx],
+  );
+
   const focusBounds = useCallback(
-    (bbox: BoundingBox2D, paddingRatio = 0.2, animate = true) => {
-      const fit = computeFitBoundsTransform(bbox, viewBoxRef.current, paddingRatio);
+    (
+      bbox: BoundingBox2D,
+      paddingRatio = 0.22,
+      animate = true,
+      options?: FocusCameraOptions,
+    ) => {
+      const targetViewBox = resolveEffectiveFocusViewBox(options);
+      const fit = computeFitBoundsTransform(
+        bbox,
+        targetViewBox,
+        paddingRatio,
+        MIN_ZOOM_SCALE,
+        options?.maxZoom ?? MAX_ZOOM_SCALE,
+      );
       const target = zoomIdentity.translate(fit.tx, fit.ty).scale(fit.k);
       applyTransform(target, animate);
     },
-    [applyTransform],
+    [applyTransform, resolveEffectiveFocusViewBox],
   );
 
   const focusRoom = useCallback(
-    (roomId: string, animate = true) => {
+    (roomId: string, animate = true, options?: FocusCameraOptions) => {
       const room = roomById.get(roomId);
       if (!room) return;
       const bbox = computeBoundingBox(room.polygon);
-      const fit = computeFitBoundsTransform(bbox, viewBoxRef.current, 0.28, MIN_ZOOM_SCALE, 3.2);
+      const targetViewBox = resolveEffectiveFocusViewBox(options);
+      const fit = computeFitBoundsTransform(
+        bbox,
+        targetViewBox,
+        0.28,
+        MIN_ZOOM_SCALE,
+        options?.maxZoom ?? 3.2,
+      );
       const target = zoomIdentity.translate(fit.tx, fit.ty).scale(fit.k);
       applyTransform(target, animate);
     },
-    [applyTransform, roomById],
+    [applyTransform, resolveEffectiveFocusViewBox, roomById],
   );
 
   const focusPoi = useCallback(
-    (poiId: string, animate = true) => {
+    (poiId: string, animate = true, options?: FocusCameraOptions) => {
       const poi = poiById.get(poiId);
       if (!poi) return;
       if (poi.linkedRoomId && roomById.has(poi.linkedRoomId)) {
-        focusRoom(poi.linkedRoomId, animate);
+        focusRoom(poi.linkedRoomId, animate, options);
         return;
       }
-      const targetZoom = Math.max(transformRef.current.k, 2.0);
-      applyTransform(makeCenterTransform(poi.position, targetZoom), animate);
+      const targetZoom = clamp(
+        Math.max(transformRef.current.k, 2.0),
+        MIN_ZOOM_SCALE,
+        options?.maxZoom ?? MAX_ZOOM_SCALE,
+      );
+      const targetViewBox = resolveEffectiveFocusViewBox(options);
+      const target = zoomIdentity
+        .translate(targetViewBox.centerX, targetViewBox.centerY)
+        .scale(targetZoom)
+        .translate(-poi.position.x, -poi.position.y);
+      applyTransform(target, animate);
     },
-    [applyTransform, focusRoom, makeCenterTransform, poiById, roomById],
+    [applyTransform, focusRoom, poiById, resolveEffectiveFocusViewBox, roomById],
   );
 
   const focusPoint = useCallback(

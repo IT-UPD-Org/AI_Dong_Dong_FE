@@ -379,7 +379,7 @@ describe('Keangnam 2.5D Renderer — Orthographic Axonometric Camera & Projected
       eventOverlays.pois.some((p) => p.poiId === 'keangnam-f04-event-asiacall2026-checkin'),
     ).toBe(true);
 
-    // Low zoom suppresses non-landmark room codes and displays zone headers
+    // Low zoom (< 0.9) suppresses non-landmark room codes and displays zone headers
     const lowZoomOverlays = computeProjectedOverlays({
       dataset,
       transform,
@@ -395,6 +395,88 @@ describe('Keangnam 2.5D Renderer — Orthographic Axonometric Camera & Projected
     });
     expect(lowZoomOverlays.zones.length).toBeGreaterThan(0);
     expect(lowZoomOverlays.rooms.length).toBeLessThan(permOverlays.rooms.length);
+
+    // Default 1.0x zoom keeps corridors uncluttered (zone pills hidden for zoom >= 0.9)
+    // AND keeps E01 room-code badge simultaneously visible alongside the Library POI pin
+    const defaultZoomOverlays = computeProjectedOverlays({
+      dataset,
+      transform,
+      camera,
+      viewportWidth: 1440,
+      viewportHeight: 900,
+      zoom: 1.0,
+      selectedRoomId: null,
+      selectedPoiId: null,
+      hoveredRoomId: null,
+      highlightedRoomIds: [],
+      eventOverlayActive: false,
+    });
+    expect(defaultZoomOverlays.zones).toHaveLength(0);
+    expect(permOverlays.zones).toHaveLength(0);
+
+    const e01Label = defaultZoomOverlays.rooms.find(
+      (r) => r.roomId === 'keangnam-f04-e01',
+    );
+    const libPoiPin = defaultZoomOverlays.pois.find(
+      (p) => p.poiId === 'keangnam-f04-poi-library',
+    );
+    expect(e01Label).toBeDefined();
+    expect(e01Label?.text).toBe('E01');
+    expect(libPoiPin).toBeDefined();
+    // E01 room-code badge sits cleanly clear above/left of the Library POI pin (no collision/culling)
+    const distE01ToPoi = Math.hypot(
+      e01Label!.screenX - libPoiPin!.screenX,
+      e01Label!.screenY - libPoiPin!.screenY,
+    );
+    expect(distE01ToPoi).toBeGreaterThanOrEqual(24);
+    expect(e01Label!.screenY).toBeLessThan(libPoiPin!.screenY - 20);
+
+    // When E01 is selected, BOTH the highlighted E01 badge and Library POI pin remain visible
+    const selectedE01Overlays = computeProjectedOverlays({
+      dataset,
+      transform,
+      camera,
+      viewportWidth: 1440,
+      viewportHeight: 900,
+      zoom: 1.0,
+      selectedRoomId: 'keangnam-f04-e01',
+      selectedPoiId: null,
+      hoveredRoomId: null,
+      highlightedRoomIds: [],
+      eventOverlayActive: false,
+    });
+    expect(
+      selectedE01Overlays.rooms.some((r) => r.roomId === 'keangnam-f04-e01'),
+    ).toBe(true);
+    expect(
+      selectedE01Overlays.pois.some((p) => p.poiId === 'keangnam-f04-poi-library'),
+    ).toBe(true);
+  });
+
+  it('frames the 2.5D axonometric slab comfortably below the Top HUD and above bottom controls across desktop and mobile', () => {
+    const transform = createCanonicalToWorldTransform(dataset.floor);
+    const pose = computeDefaultFloorPose();
+    const camera = new THREE.OrthographicCamera(-60, 60, 40, -40, -600, 1200);
+
+    const viewports: Array<[number, number, number, number]> = [
+      [1920, 1016, 115, 160],
+      [1440, 836, 98, 130],
+      [1024, 704, 105, 130],
+      [390, 788, 260, 260],
+    ];
+    for (const [mw, mh, minTopClearPx, minBotClearPx] of viewports) {
+      const baseHalfH = computeBaseHalfHeight(transform, mw, mh);
+      applyPoseToOrthographicCamera(camera, pose, baseHalfH, mw, mh);
+      let minY = Infinity;
+      let maxY = -Infinity;
+      for (const pt of dataset.floor.polygon) {
+        const proj = projectCanonicalToScreen(pt, 0.8, transform, camera, mw, mh);
+        if (proj.y < minY) minY = proj.y;
+        if (proj.y > maxY) maxY = proj.y;
+      }
+      expect(minY).toBeGreaterThanOrEqual(minTopClearPx);
+      expect(mh - maxY).toBeGreaterThanOrEqual(minBotClearPx);
+    }
   });
 
   it('guarantees zero screen-space label overlap across zoom levels and orbit azimuths', () => {

@@ -18,6 +18,14 @@ export const MIN_ZOOM_25D = 0.55;
 export const MAX_ZOOM_25D = 6.0;
 export const DEFAULT_CAMERA_ORBIT_RADIUS = 240;
 
+/**
+ * Subtle ground-plane target shift (aligned with screen-up at default azimuth -25°)
+ * so the 2.5D axonometric slab sits comfortably below the floating Top HUD and above
+ * bottom controls across desktop and mobile viewports.
+ */
+export const DEFAULT_FLOOR_TARGET_X = 1.0;
+export const DEFAULT_FLOOR_TARGET_Z = -2.2;
+
 export interface CameraPose {
   targetX: number;
   targetZ: number;
@@ -101,7 +109,7 @@ function computeProjectedSpan(
 
 /**
  * Computes the base orthographic half-height at `zoom = 1` so the full floor fits cleanly
- * inside `viewportWidth x viewportHeight` with ~14% visual breathing room.
+ * inside `viewportWidth x viewportHeight` with generous HUD-safe breathing room.
  */
 export function computeBaseHalfHeight(
   transform: CanonicalToWorldTransform,
@@ -117,19 +125,19 @@ export function computeBaseHalfHeight(
     azimuthRad,
     elevationRad,
   );
-  const paddingFactor = 1.18;
+  const paddingFactor = 1.25;
   const halfHForHeight = (spanUp * 0.5) * paddingFactor;
   const halfHForWidth = ((spanRight * 0.5) / Math.max(aspect, 0.25)) * paddingFactor;
   return Math.max(12, halfHForHeight, halfHForWidth);
 }
 
 /**
- * Computes the default fit-to-floor orthographic pose centered on the floor bounds.
+ * Computes the default fit-to-floor orthographic pose framed safely between Top HUD and bottom controls.
  */
 export function computeDefaultFloorPose(): CameraPose {
   return {
-    targetX: 0,
-    targetZ: 0,
+    targetX: DEFAULT_FLOOR_TARGET_X,
+    targetZ: DEFAULT_FLOOR_TARGET_Z,
     zoom: 1,
     azimuthRad: degToRad(DEFAULT_CAMERA_AZIMUTH_DEG),
     elevationRad: degToRad(DEFAULT_CAMERA_ELEVATION_DEG),

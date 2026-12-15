@@ -22,6 +22,32 @@ export interface ViewBoxRect {
   readonly centerY: number;
 }
 
+export interface FloorViewBoxPadding {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
+export interface ViewportSafeInsets {
+  readonly top?: number;
+  readonly right?: number;
+  readonly bottom?: number;
+  readonly left?: number;
+}
+
+/**
+ * Default asymmetric HUD-safe padding fractions around `dataset.floor.bounds` so
+ * default `zoom = 1.0` framing clears the top HUD (`Tầng 4` badge + quick-filter strip)
+ * and bottom floating toolbar / mobile dock across desktop, tablet, and mobile viewports.
+ */
+export const DEFAULT_FLOOR_VIEWBOX_PADDING: FloorViewBoxPadding = {
+  top: 0.16,
+  right: 0.065,
+  bottom: 0.125,
+  left: 0.065,
+};
+
 export interface PolygonInnerExtent {
   readonly leftX: number;
   readonly rightX: number;
@@ -83,20 +109,38 @@ export function pointsToSvgPath(
 
 /**
  * Computes a clean canonical SVG viewBox framing the floor building bounds
- * with architectural margins so zoom=1.0 displays the entire floor cleanly.
+ * with asymmetric HUD-safe margins by default so zoom=1.0 displays the entire
+ * floor cleanly between the floating top HUD and bottom toolbar/dock.
+ *
+ * Accepts either a single uniform `paddingFraction` number (backward-compatible)
+ * or a partial `FloorViewBoxPadding` override merged onto `DEFAULT_FLOOR_VIEWBOX_PADDING`.
  */
 export function computeFloorViewBox(
   bounds: BoundingBox2D,
-  paddingFraction = 0.055,
+  padding: number | Partial<FloorViewBoxPadding> = DEFAULT_FLOOR_VIEWBOX_PADDING,
 ): ViewBoxRect {
   const rawW = Math.max(100, bounds.maxX - bounds.minX);
   const rawH = Math.max(100, bounds.maxY - bounds.minY);
-  const padX = Math.round(rawW * paddingFraction);
-  const padY = Math.round(rawH * paddingFraction);
-  const minX = bounds.minX - padX;
-  const minY = bounds.minY - padY;
-  const width = rawW + padX * 2;
-  const height = rawH + padY * 2;
+
+  const resolved: FloorViewBoxPadding =
+    typeof padding === 'number'
+      ? { top: padding, right: padding, bottom: padding, left: padding }
+      : {
+          top: padding.top ?? DEFAULT_FLOOR_VIEWBOX_PADDING.top,
+          right: padding.right ?? DEFAULT_FLOOR_VIEWBOX_PADDING.right,
+          bottom: padding.bottom ?? DEFAULT_FLOOR_VIEWBOX_PADDING.bottom,
+          left: padding.left ?? DEFAULT_FLOOR_VIEWBOX_PADDING.left,
+        };
+
+  const padLeft = Math.round(rawW * Math.max(0, resolved.left));
+  const padRight = Math.round(rawW * Math.max(0, resolved.right));
+  const padTop = Math.round(rawH * Math.max(0, resolved.top));
+  const padBottom = Math.round(rawH * Math.max(0, resolved.bottom));
+
+  const minX = bounds.minX - padLeft;
+  const minY = bounds.minY - padTop;
+  const width = rawW + padLeft + padRight;
+  const height = rawH + padTop + padBottom;
   return {
     minX,
     minY,
@@ -104,6 +148,116 @@ export function computeFloorViewBox(
     height,
     centerX: minX + width / 2,
     centerY: minY + height / 2,
+  };
+}
+
+/**
+ * Carves fractional safe insets (`0..0.45` per side) out of `viewBox` so focused
+ * camera bounds avoid open side panels (`RoutePanel`, `RoomDetailsPanel`) and HUD chrome.
+ */
+export function computeSafeViewBox(
+  viewBox: ViewBoxRect,
+  safeInsets?: ViewportSafeInsets,
+): ViewBoxRect {
+  if (!safeInsets) return viewBox;
+  let left = clamp(safeInsets.left ?? 0, 0, 0.45);
+  let right = clamp(safeInsets.right ?? 0, 0, 0.45);
+  let top = clamp(safeInsets.top ?? 0, 0, 0.45);
+  let bottom = clamp(safeInsets.bottom ?? 0, 0, 0.45);
+
+  const horizSum = left + right;
+  if (horizSum > 0.65) {
+    const scale = 0.65 / horizSum;
+    left *= scale;
+    right *= scale;
+  }
+  const vertSum = top + bottom;
+  if (vertSum > 0.65) {
+    const scale = 0.65 / vertSum;
+    top *= scale;
+    bottom *= scale;
+  }
+
+  if (left === 0 && right === 0 && top === 0 && bottom === 0) {
+    return viewBox;
+  }
+
+  const minX = viewBox.minX + viewBox.width * left;
+  const minY = viewBox.minY + viewBox.height * top;
+  const width = Math.max(100, viewBox.width * (1 - left - right));
+  const height = Math.max(100, viewBox.height * (1 - top - bottom));
+  return {
+    minX,
+    minY,
+    width,
+    height,
+    centerX: minX + width * 0.5,
+    centerY: minY + height * 0.5,
+  };
+}
+
+/**
+ * Converts CSS pixel safe insets measured against a rendered SVG container
+ * (`preserveAspectRatio="xMidYMid meet"`) into the exact unobstructed rectangle
+ * in SVG viewBox coordinates.
+ */
+export function computePixelSafeViewBox(
+  viewBox: ViewBoxRect,
+  viewportWidthPx: number,
+  viewportHeightPx: number,
+  safeInsetsPx?: ViewportSafeInsets,
+): ViewBoxRect {
+  if (!safeInsetsPx || viewportWidthPx <= 0 || viewportHeightPx <= 0) {
+    return viewBox;
+  }
+
+  let leftPx = Math.max(0, safeInsetsPx.left ?? 0);
+  let rightPx = Math.max(0, safeInsetsPx.right ?? 0);
+  let topPx = Math.max(0, safeInsetsPx.top ?? 0);
+  let bottomPx = Math.max(0, safeInsetsPx.bottom ?? 0);
+
+  const maxHorizPx = viewportWidthPx * 0.62;
+  if (leftPx + rightPx > maxHorizPx && leftPx + rightPx > 0) {
+    const scale = maxHorizPx / (leftPx + rightPx);
+    leftPx *= scale;
+    rightPx *= scale;
+  }
+  const maxVertPx = viewportHeightPx * 0.48;
+  if (topPx + bottomPx > maxVertPx && topPx + bottomPx > 0) {
+    const scale = maxVertPx / (topPx + bottomPx);
+    topPx *= scale;
+    bottomPx *= scale;
+  }
+
+  if (leftPx === 0 && rightPx === 0 && topPx === 0 && bottomPx === 0) {
+    return viewBox;
+  }
+
+  const svgScale = Math.min(
+    viewportWidthPx / viewBox.width,
+    viewportHeightPx / viewBox.height,
+  );
+  if (svgScale <= 1e-6) return viewBox;
+
+  const visibleW = viewportWidthPx / svgScale;
+  const visibleH = viewportHeightPx / svgScale;
+  const visMinX = viewBox.centerX - visibleW * 0.5;
+  const visMinY = viewBox.centerY - visibleH * 0.5;
+
+  const minX = visMinX + leftPx / svgScale;
+  const maxX = visMinX + (viewportWidthPx - rightPx) / svgScale;
+  const minY = visMinY + topPx / svgScale;
+  const maxY = visMinY + (viewportHeightPx - bottomPx) / svgScale;
+
+  const width = Math.max(100, maxX - minX);
+  const height = Math.max(100, maxY - minY);
+  return {
+    minX,
+    minY,
+    width,
+    height,
+    centerX: minX + width * 0.5,
+    centerY: minY + height * 0.5,
   };
 }
 
@@ -305,7 +459,8 @@ export function computeDoorRenderGeometry(door: SpatialDoor): DoorRenderGeometry
 
 /**
  * Computes canonical zoom transform parameters (k, tx, ty) to frame a target bounding box
- * cleanly inside the given SVG viewBox.
+ * cleanly inside the given SVG viewBox, honoring optional fractional `safeInsets` when
+ * floating panels (e.g. `RoutePanel` or `RoomDetailsPanel`) occupy viewport edges.
  */
 export function computeFitBoundsTransform(
   bbox: BoundingBox2D,
@@ -313,16 +468,20 @@ export function computeFitBoundsTransform(
   paddingRatio = 0.16,
   minZoom = MIN_ZOOM_SCALE,
   maxZoom = MAX_ZOOM_SCALE,
+  safeInsets?: ViewportSafeInsets,
 ): { k: number; tx: number; ty: number; center: Point2D } {
+  const targetRect = safeInsets
+    ? computeSafeViewBox(viewBox, safeInsets)
+    : viewBox;
   const boxW = Math.max(160, bbox.maxX - bbox.minX);
   const boxH = Math.max(160, bbox.maxY - bbox.minY);
   const safePad = clamp(paddingRatio, 0.02, 0.4);
-  const availW = viewBox.width * (1 - safePad * 2);
-  const availH = viewBox.height * (1 - safePad * 2);
+  const availW = targetRect.width * (1 - safePad * 2);
+  const availH = targetRect.height * (1 - safePad * 2);
   const k = clamp(Math.min(availW / boxW, availH / boxH), minZoom, maxZoom);
   const cx = (bbox.minX + bbox.maxX) * 0.5;
   const cy = (bbox.minY + bbox.maxY) * 0.5;
-  const tx = viewBox.centerX - cx * k;
-  const ty = viewBox.centerY - cy * k;
+  const tx = targetRect.centerX - cx * k;
+  const ty = targetRect.centerY - cy * k;
   return { k, tx, ty, center: { x: cx, y: cy } };
 }

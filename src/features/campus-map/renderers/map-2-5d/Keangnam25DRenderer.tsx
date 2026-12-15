@@ -377,9 +377,10 @@ export const Keangnam25DRenderer = forwardRef<
   );
 
   const fitToFloor = useCallback(() => {
+    const defaultPose = computeDefaultFloorPose();
     animateToPose({
-      targetX: 0,
-      targetZ: 0,
+      targetX: defaultPose.targetX,
+      targetZ: defaultPose.targetZ,
       zoom: 1,
       azimuthRad: poseRef.current.azimuthRad,
       elevationRad: poseRef.current.elevationRad,

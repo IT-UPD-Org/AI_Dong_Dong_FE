@@ -1,6 +1,6 @@
 import {
   boundingBoxesOverlap,
-  distance2D,
+  computeBoundingBox,
   isPointInPolygon,
 } from '../../core/geometry/polygon';
 import type {
@@ -22,6 +22,44 @@ import type {
 
 export const DEFAULT_LOW_ZOOM_MAX = 0.75;
 export const DEFAULT_HIGH_ZOOM_MIN = 1.55;
+
+/**
+ * Canonical half-extent around each Layer 8 circular POI marker disc (`r = 54`,
+ * `strokeWidth = 10`, plus visual halo clearance) seeded into `placedBoxes` so
+ * Layer 7 labels never collide with visible POI markers.
+ */
+export const POI_MARKER_COLLISION_RADIUS = 68;
+
+/**
+ * Computes canonical AABB exclusion boxes for all active Layer 8 POI marker discs
+ * (respecting `eventOverlayActive` for temporary event-only POIs).
+ */
+export function computePoiMarkerCollisionBoxes(
+  dataset: SpatialFloorDataset,
+  eventOverlayActive = false,
+  radius = POI_MARKER_COLLISION_RADIUS,
+): BoundingBox2D[] {
+  const boxes: BoundingBox2D[] = [];
+  for (const poi of dataset.pois) {
+    if (!poi.isPermanent && !eventOverlayActive) continue;
+    const markers =
+      poi.markerPositions.length > 0 ? poi.markerPositions : [poi.position];
+    for (const marker of markers) {
+      boxes.push({
+        minX: marker.x - radius,
+        minY: marker.y - radius,
+        maxX: marker.x + radius,
+        maxY: marker.y + radius,
+      });
+    }
+  }
+  return boxes;
+}
+
+function resolvePoiCollisionRadius(zoom: number): number {
+  const poiScale = clamp(1 / Math.pow(Math.max(0.45, zoom), 0.42), 0.56, 1.28);
+  return Math.max(POI_MARKER_COLLISION_RADIUS, Math.round(62 * poiScale));
+}
 
 /**
  * Classifies a zoom scale into the 3 semantic label tiers:
@@ -247,8 +285,15 @@ function collectLowZoomLandmarks(dataset: SpatialFloorDataset): LandmarkCandidat
 function buildLowZoomLayout(
   dataset: SpatialFloorDataset,
   zoom: number,
+  eventOverlayActive = false,
 ): ComputedLabelItem[] {
-  const placedBoxes: BoundingBox2D[] = [];
+  const poiRadius = resolvePoiCollisionRadius(zoom);
+  // Seed active Layer 8 POI marker discs FIRST so low-zoom landmarks and zone headers never collide with POI icons
+  const placedBoxes: BoundingBox2D[] = computePoiMarkerCollisionBoxes(
+    dataset,
+    eventOverlayActive,
+    poiRadius,
+  );
   const items: ComputedLabelItem[] = [];
 
   // Scale font gently so labels remain legible at zoom < 0.75 while staying well-proportioned
@@ -264,10 +309,18 @@ function buildLowZoomLayout(
   for (const lm of landmarks) {
     const offsets: readonly Point2D[] = [
       { x: 0, y: 0 },
-      { x: 0, y: -110 },
-      { x: 0, y: 110 },
-      { x: -120, y: 0 },
-      { x: 120, y: 0 },
+      { x: 0, y: 155 },
+      { x: 0, y: -155 },
+      { x: 220, y: 0 },
+      { x: -220, y: 0 },
+      { x: 0, y: 215 },
+      { x: 0, y: -215 },
+      { x: 280, y: 0 },
+      { x: -280, y: 0 },
+      { x: 185, y: 155 },
+      { x: 185, y: -155 },
+      { x: -185, y: 155 },
+      { x: -185, y: -155 },
     ];
     for (const off of offsets) {
       const x = lm.anchor.x + off.x;
@@ -302,6 +355,10 @@ function buildLowZoomLayout(
       { x: 0, y: -240 },
       { x: -240, y: 0 },
       { x: 240, y: 0 },
+      { x: -240, y: 240 },
+      { x: 240, y: 240 },
+      { x: -240, y: -240 },
+      { x: 240, y: -240 },
       { x: 0, y: 420 },
       { x: 0, y: -420 },
     ];
@@ -378,17 +435,26 @@ function fitRoomLabelInsidePolygon(
   );
   primaryFontSize = Math.round(primaryFontSize * 10) / 10;
 
-  // Keep anchor centered if labelPosition sits slightly closer to one slanted edge
+  // Keep anchor clamped cleanly inside the interior chord while preserving shifted offsets
   let x = anchor.x;
   let y = anchor.y;
   const halfPrimaryW = estimateTextWidth(primaryText, primaryFontSize) * 0.5 + primaryFontSize * 0.14;
   const halfPrimaryH = primaryFontSize * 0.5 + primaryFontSize * 0.14;
 
-  if (x - halfPrimaryW < extent.leftX + wallMargin || x + halfPrimaryW > extent.rightX - wallMargin) {
-    x = clamp(extent.centerX, extent.leftX + wallMargin + halfPrimaryW, extent.rightX - wallMargin - halfPrimaryW);
+  const minValidX = extent.leftX + wallMargin + halfPrimaryW;
+  const maxValidX = extent.rightX - wallMargin - halfPrimaryW;
+  if (minValidX <= maxValidX) {
+    x = clamp(x, minValidX, maxValidX);
+  } else {
+    x = extent.centerX;
   }
-  if (y - halfPrimaryH < extent.topY + wallMargin || y + halfPrimaryH > extent.bottomY - wallMargin) {
-    y = clamp(extent.centerY, extent.topY + wallMargin + halfPrimaryH, extent.bottomY - wallMargin - halfPrimaryH);
+
+  const minValidY = extent.topY + wallMargin + halfPrimaryH;
+  const maxValidY = extent.bottomY - wallMargin - halfPrimaryH;
+  if (minValidY <= maxValidY) {
+    y = clamp(y, minValidY, maxValidY);
+  } else {
+    y = extent.centerY;
   }
 
   // Try fitting two-line (primary + secondary) at high zoom ONLY when both lines fit cleanly without clipping walls
@@ -448,6 +514,103 @@ function fitRoomLabelInsidePolygon(
 }
 
 /**
+ * Builds ordered interior candidate anchors for rooms whose default `labelPosition`
+ * overlaps an active Layer 8 POI marker disc (e.g. `Căn tin`, `Multimedia Lab`,
+ * `Thang máy`, `Không gian mở`, `Lối vào 4MF`, and high-zoom `WC` bays).
+ */
+function buildRoomAnchorCandidates(
+  room: SpatialRoom,
+  roomPoiMarkers: readonly Point2D[] | undefined,
+  poiRadius: number,
+): Point2D[] {
+  const base = room.labelPosition;
+  const anchors: Point2D[] = [base];
+  if (!roomPoiMarkers || roomPoiMarkers.length === 0) {
+    return anchors;
+  }
+
+  const roomBBox = computeBoundingBox(room.polygon);
+  const candidates: Point2D[] = [];
+
+  if (room.category === 'multimedia_lab') {
+    // Tall spacious lab with centered icon: prefer clean centered placement directly below/above icon
+    candidates.push(
+      { x: base.x, y: base.y + 132 },
+      { x: base.x, y: base.y + 156 },
+      { x: base.x, y: base.y - 132 },
+      { x: base.x, y: base.y - 156 },
+    );
+  }
+
+  // Free sub-region midpoints on each unobstructed side of each linked POI marker disc
+  for (const m of roomPoiMarkers) {
+    const rightSpace = roomBBox.maxX - (m.x + poiRadius);
+    const leftSpace = (m.x - poiRadius) - roomBBox.minX;
+    const bottomSpace = roomBBox.maxY - (m.y + poiRadius);
+    const topSpace = (m.y - poiRadius) - roomBBox.minY;
+
+    const freeSides: Array<{ pt: Point2D; span: number }> = [];
+    if (rightSpace >= 115) {
+      freeSides.push({
+        pt: { x: (m.x + poiRadius + roomBBox.maxX) * 0.5, y: base.y },
+        span: rightSpace,
+      });
+    }
+    if (leftSpace >= 115) {
+      freeSides.push({
+        pt: { x: (roomBBox.minX + (m.x - poiRadius)) * 0.5, y: base.y },
+        span: leftSpace,
+      });
+    }
+    if (bottomSpace >= 75) {
+      freeSides.push({
+        pt: { x: base.x, y: (m.y + poiRadius + roomBBox.maxY) * 0.5 },
+        span: bottomSpace * 1.15,
+      });
+    }
+    if (topSpace >= 75) {
+      freeSides.push({
+        pt: { x: base.x, y: (roomBBox.minY + (m.y - poiRadius)) * 0.5 },
+        span: topSpace * 1.15,
+      });
+    }
+
+    freeSides.sort((a, b) => b.span - a.span);
+    for (const side of freeSides) {
+      candidates.push(side.pt);
+    }
+  }
+
+  // Broadened directional offsets inside spacious functional polygons
+  candidates.push(
+    { x: base.x + 135, y: base.y },
+    { x: base.x - 135, y: base.y },
+    { x: base.x + 175, y: base.y },
+    { x: base.x - 175, y: base.y },
+    { x: base.x, y: base.y + 34 },
+    { x: base.x, y: base.y + 52 },
+    { x: base.x, y: base.y + 125 },
+    { x: base.x, y: base.y - 125 },
+    { x: base.x, y: base.y + 155 },
+    { x: base.x, y: base.y - 155 },
+    { x: base.x + 110, y: base.y + 42 },
+    { x: base.x - 110, y: base.y + 42 },
+    { x: base.x + 125, y: base.y + 115 },
+    { x: base.x + 125, y: base.y - 115 },
+    { x: base.x - 125, y: base.y + 115 },
+    { x: base.x - 125, y: base.y - 115 },
+  );
+
+  for (const pt of candidates) {
+    if (isPointInPolygon(pt, room.polygon, true, 8)) {
+      anchors.push(pt);
+    }
+  }
+
+  return anchors;
+}
+
+/**
  * Computes semantic-zoom, wall-fitted, collision-free label placements for Layer 7 (`7-room-labels`).
  *
  * Pure and deterministic: depends only on `dataset` and `options`, making it directly testable
@@ -460,14 +623,16 @@ export function computeSemanticLabelLayout(
   const lowZoomMax = options.lowZoomMax ?? DEFAULT_LOW_ZOOM_MAX;
   const highZoomMin = options.highZoomMin ?? DEFAULT_HIGH_ZOOM_MIN;
   const tier = getSemanticZoomTier(options.zoom, lowZoomMax, highZoomMin);
+  const eventOverlayActive = Boolean(options.eventOverlayActive);
 
   if (tier === 'low') {
-    return buildLowZoomLayout(dataset, options.zoom);
+    return buildLowZoomLayout(dataset, options.zoom, eventOverlayActive);
   }
 
   const selectedId = options.selectedRoomId ?? null;
   const highlightedSet = new Set(options.highlightedRoomIds ?? []);
   const isHighZoom = tier === 'high';
+  const poiRadius = resolvePoiCollisionRadius(options.zoom);
 
   // Mild inverse zoom compensation so text grows crisper when zooming in without blowing past walls
   const desiredPrimarySize = isHighZoom
@@ -477,10 +642,10 @@ export function computeSemanticLabelLayout(
     ? Math.round(desiredPrimarySize * 0.56)
     : undefined;
 
-  // Map POI marker positions by linked room so functional-space labels avoid sitting directly on top of a POI icon
+  // Map POI marker positions by linked room so functional-space labels shift cleanly clear of POI icons
   const poiMarkersByRoom = new Map<string, Point2D[]>();
   for (const poi of dataset.pois) {
-    if (!poi.isPermanent && !options.eventOverlayActive) continue;
+    if (!poi.isPermanent && !eventOverlayActive) continue;
     const markers = poi.markerPositions.length > 0 ? poi.markerPositions : [poi.position];
     const linkedIds = [
       ...(poi.linkedRoomId ? [poi.linkedRoomId] : []),
@@ -499,6 +664,15 @@ export function computeSemanticLabelLayout(
     if (room.kind !== 'coded_room' && room.kind !== 'functional_space') {
       continue;
     }
+    // Suppress redundant "WC" text at medium zoom (< 1.55) when the crisp restroom glyph disc already marks compact WC bays
+    if (
+      room.kind === 'functional_space' &&
+      room.category === 'restroom' &&
+      !isHighZoom
+    ) {
+      continue;
+    }
+
     let priority = room.kind === 'coded_room' ? 80 : 50;
     if (room.category === 'library' || room.category === 'hall') {
       priority += 8;
@@ -520,7 +694,12 @@ export function computeSemanticLabelLayout(
     return a.room.id.localeCompare(b.room.id);
   });
 
-  const placedBoxes: BoundingBox2D[] = [];
+  // Seed placedBoxes FIRST with all active Layer 8 POI marker disc exclusion boxes
+  const placedBoxes: BoundingBox2D[] = computePoiMarkerCollisionBoxes(
+    dataset,
+    eventOverlayActive,
+    poiRadius,
+  );
   const items: ComputedLabelItem[] = [];
   const collisionMargin = 6;
 
@@ -531,95 +710,82 @@ export function computeSemanticLabelLayout(
         : getShortFunctionalPrimary(room);
     if (!primaryText) continue;
 
-    // Determine anchor, shifting cleanly away from coincident POI markers in spacious functional spaces
-    let anchor: Point2D = room.labelPosition;
+    const subtitle = isHighZoom ? getHighZoomSubtitle(room) : undefined;
+    const minFontSize = room.kind === 'coded_room' ? 38 : 34;
     const roomPoiMarkers = poiMarkersByRoom.get(room.id);
-    if (room.kind === 'functional_space' && roomPoiMarkers && roomPoiMarkers.length > 0) {
-      const collidesWithMarker = roomPoiMarkers.some(
-        (m) => distance2D(m, anchor) < 88,
+    const anchorCandidates = buildRoomAnchorCandidates(
+      room,
+      roomPoiMarkers,
+      poiRadius,
+    );
+
+    let chosen: ReturnType<typeof fitRoomLabelInsidePolygon> = null;
+
+    // Pass 1: Try full desired size (with high-zoom subtitle when applicable) across candidate anchors
+    for (const anchor of anchorCandidates) {
+      const fitted = fitRoomLabelInsidePolygon(
+        room,
+        primaryText,
+        subtitle,
+        desiredPrimarySize,
+        desiredSecondarySize,
+        anchor,
+        minFontSize,
       );
-      if (collidesWithMarker) {
-        const shiftedCandidates: readonly Point2D[] = [
-          { x: anchor.x, y: anchor.y + 108 },
-          { x: anchor.x, y: anchor.y - 108 },
-          { x: anchor.x + 125, y: anchor.y },
-          { x: anchor.x - 125, y: anchor.y },
-        ];
-        for (const shifted of shiftedCandidates) {
-          if (
-            isPointInPolygon(shifted, room.polygon, true, 12) &&
-            roomPoiMarkers.every((m) => distance2D(m, shifted) >= 85)
-          ) {
-            anchor = shifted;
-            break;
+      if (fitted && !collidesWithAny(fitted.bbox, placedBoxes, collisionMargin)) {
+        chosen = fitted;
+        break;
+      }
+    }
+
+    // Pass 2: Compact single-line fallback so spacious functional spaces (e.g. Thang máy, high-zoom WC)
+    // and all 59 coded rooms fit cleanly inside free space without colliding with POI discs or walls
+    if (!chosen) {
+      const compactScales = room.kind === 'coded_room' ? [0.8] : [0.82, 0.68, 0.56];
+      const compactMargin = room.kind === 'coded_room' ? 2 : 4;
+      const compactMinFont = room.kind === 'coded_room' ? 32 : 28;
+      outerCompact: for (const anchor of anchorCandidates) {
+        for (const scale of compactScales) {
+          const compact = fitRoomLabelInsidePolygon(
+            room,
+            primaryText,
+            undefined,
+            Math.max(compactMinFont, desiredPrimarySize * scale),
+            undefined,
+            anchor,
+            compactMinFont,
+          );
+          if (compact && !collidesWithAny(compact.bbox, placedBoxes, compactMargin)) {
+            chosen = compact;
+            break outerCompact;
           }
         }
       }
     }
 
-    const subtitle = isHighZoom ? getHighZoomSubtitle(room) : undefined;
-    const fitted = fitRoomLabelInsidePolygon(
-      room,
+    if (!chosen) continue;
+
+    placedBoxes.push(chosen.bbox);
+    items.push({
+      id: `label-${room.id}`,
+      kind: room.kind === 'coded_room' ? 'room' : 'functional',
+      roomId: room.id,
+      zoneId: room.zoneId,
       primaryText,
-      subtitle,
-      desiredPrimarySize,
-      desiredSecondarySize,
-      anchor,
-      room.kind === 'coded_room' ? 38 : 34,
-    );
-
-    if (!fitted) continue;
-
-    if (!collidesWithAny(fitted.bbox, placedBoxes, collisionMargin)) {
-      placedBoxes.push(fitted.bbox);
-      items.push({
-        id: `label-${room.id}`,
-        kind: room.kind === 'coded_room' ? 'room' : 'functional',
-        roomId: room.id,
-        zoneId: room.zoneId,
-        primaryText,
-        secondaryText: fitted.secondaryText,
-        x: fitted.x,
-        y: fitted.y,
-        primaryFontSize: fitted.primaryFontSize,
-        secondaryFontSize: fitted.secondaryFontSize,
-        bbox: fitted.bbox,
-        priority,
-        tier,
-        isLandmark:
-          room.category === 'library' ||
-          room.category === 'hall' ||
-          room.category === 'multimedia_lab' ||
-          room.category === 'canteen',
-      });
-    } else if (room.kind === 'coded_room') {
-      // For coded rooms, try a compact single-line fallback so all 59 room codes stay visible without collision
-      const compact = fitRoomLabelInsidePolygon(
-        room,
-        primaryText,
-        undefined,
-        Math.min(54, fitted.primaryFontSize * 0.8),
-        undefined,
-        room.labelPosition,
-        32,
-      );
-      if (compact && !collidesWithAny(compact.bbox, placedBoxes, 2)) {
-        placedBoxes.push(compact.bbox);
-        items.push({
-          id: `label-${room.id}`,
-          kind: 'room',
-          roomId: room.id,
-          zoneId: room.zoneId,
-          primaryText,
-          x: compact.x,
-          y: compact.y,
-          primaryFontSize: compact.primaryFontSize,
-          bbox: compact.bbox,
-          priority,
-          tier,
-        });
-      }
-    }
+      secondaryText: chosen.secondaryText,
+      x: chosen.x,
+      y: chosen.y,
+      primaryFontSize: chosen.primaryFontSize,
+      secondaryFontSize: chosen.secondaryFontSize,
+      bbox: chosen.bbox,
+      priority,
+      tier,
+      isLandmark:
+        room.category === 'library' ||
+        room.category === 'hall' ||
+        room.category === 'multimedia_lab' ||
+        room.category === 'canteen',
+    });
   }
 
   return items;

@@ -268,6 +268,26 @@ export function computeProjectedOverlays(
     }
   }
 
+  // Index projected linked POI screen anchors by roomId so coded rooms with a linked POI
+  // (specifically E01 / Library) offset their room-code badge cleanly clear of the POI pin.
+  const linkedPoiByRoomId = new Map<
+    string,
+    { screenX: number; screenY: number; boxW: number; boxH: number }
+  >();
+  for (const poiCand of poiCandidates) {
+    if (
+      poiCand.item.linkedRoomId &&
+      !linkedPoiByRoomId.has(poiCand.item.linkedRoomId)
+    ) {
+      linkedPoiByRoomId.set(poiCand.item.linkedRoomId, {
+        screenX: poiCand.item.screenX,
+        screenY: poiCand.item.screenY,
+        boxW: poiCand.boxW,
+        boxH: poiCand.boxH,
+      });
+    }
+  }
+
   // 2. Collect room label candidates filtered by semantic zoom tier
   const isLowZoom = zoom < 0.85;
   const isHighZoom = zoom >= 1.65;
@@ -276,6 +296,7 @@ export function computeProjectedOverlays(
     item: ProjectedRoomLabel;
     boxW: number;
     boxH: number;
+    alternatePositions?: readonly { x: number; y: number }[];
   }
   const roomCandidates: RoomCandidate[] = [];
 
@@ -367,14 +388,53 @@ export function computeProjectedOverlays(
     );
     const boxH = subtitle ? 30 : 20;
 
+    // When a coded room shares its footprint with a linked POI pin (e.g. E01 + Library [📖]),
+    // offset the room-code badge ~26-34px above/left of the POI pin whenever natural anchors
+    // would collide so both the code badge and the POI pin remain simultaneously visible.
+    let finalX = proj.x;
+    let finalY = proj.y;
+    let alternatePositions: Array<{ x: number; y: number }> | undefined;
+
+    const linkedPoi =
+      room.kind === 'coded_room' ? linkedPoiByRoomId.get(room.id) : undefined;
+    if (linkedPoi) {
+      const naturalBox = makeScreenBox(proj.x, proj.y, boxW, boxH, 3);
+      const poiBox = makeScreenBox(
+        linkedPoi.screenX,
+        linkedPoi.screenY,
+        linkedPoi.boxW,
+        linkedPoi.boxH,
+        2,
+      );
+      if (boxesOverlap(naturalBox, poiBox)) {
+        const verticalClear = Math.max(
+          28,
+          Math.ceil(boxH * 0.5 + linkedPoi.boxH * 0.5 + 7),
+        );
+        const horizontalClear = Math.ceil(
+          boxW * 0.5 + linkedPoi.boxW * 0.5 + 8,
+        );
+        const offsets: Array<{ x: number; y: number }> = [
+          { x: linkedPoi.screenX - 18, y: linkedPoi.screenY - verticalClear },
+          { x: linkedPoi.screenX, y: linkedPoi.screenY - verticalClear },
+          { x: linkedPoi.screenX + 18, y: linkedPoi.screenY - verticalClear },
+          { x: linkedPoi.screenX - horizontalClear, y: linkedPoi.screenY },
+          { x: linkedPoi.screenX + horizontalClear, y: linkedPoi.screenY },
+        ];
+        finalX = offsets[0].x;
+        finalY = offsets[0].y;
+        alternatePositions = offsets.slice(1);
+      }
+    }
+
     roomCandidates.push({
       item: {
         id: room.id,
         roomId: room.id,
         text: primary,
         subtitle,
-        screenX: proj.x,
-        screenY: proj.y,
+        screenX: finalX,
+        screenY: finalY,
         priority,
         isSelected,
         isHighlighted,
@@ -384,6 +444,7 @@ export function computeProjectedOverlays(
       },
       boxW,
       boxH,
+      alternatePositions,
     });
   }
 
@@ -412,10 +473,22 @@ export function computeProjectedOverlays(
 
   for (const entry of unified) {
     if (entry.kind === 'room') {
-      const { item, boxW, boxH } = entry.data;
+      const { item, boxW, boxH, alternatePositions } = entry.data;
       const box = makeScreenBox(item.screenX, item.screenY, boxW, boxH, 3);
       if (tryPlace(box)) {
         acceptedRooms.push(item);
+      } else if (alternatePositions && alternatePositions.length > 0) {
+        for (const alt of alternatePositions) {
+          const altBox = makeScreenBox(alt.x, alt.y, boxW, boxH, 3);
+          if (tryPlace(altBox)) {
+            acceptedRooms.push({
+              ...item,
+              screenX: alt.x,
+              screenY: alt.y,
+            });
+            break;
+          }
+        }
       }
     } else {
       const { item, boxW, boxH } = entry.data;
@@ -426,9 +499,9 @@ export function computeProjectedOverlays(
     }
   }
 
-  // 4. Zone headers (shown cleanly at low-to-medium zoom when clear of room/POI labels)
+  // 4. Zone headers (shown strictly at overview zoom < 0.9 so 1.0x default corridors remain clean)
   const acceptedZones: ProjectedZoneLabel[] = [];
-  if (zoom < 1.25) {
+  if (zoom < 0.9) {
     for (const zone of dataset.zones) {
       const proj = projectCanonicalToScreen(
         zone.labelPosition,
