@@ -9,11 +9,13 @@ export interface LibraryDocument {
   content_type: string;
   size: number;
   file_url: string | null;
+  is_public?: boolean;
 }
 
 export interface LibraryDocumentUpdate {
   title?: string;
   description?: string | null;
+  is_public?: boolean;
 }
 
 function normalizeDocument(raw: LibraryDocument): LibraryDocument {
@@ -26,6 +28,7 @@ function normalizeDocument(raw: LibraryDocument): LibraryDocument {
     content_type: raw.content_type ?? 'application/octet-stream',
     size: Number(raw.size) || 0,
     file_url: raw.file_url ?? null,
+    is_public: raw.is_public == null ? undefined : Boolean(raw.is_public),
   };
 }
 
@@ -42,10 +45,11 @@ export const libraryApi = {
     return normalizeDocument(data);
   },
 
-  async uploadDocument(file: File, title: string, description?: string): Promise<LibraryDocument> {
+  async uploadDocument(file: File, title: string, description?: string, isPublic = false): Promise<LibraryDocument> {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('title', title.trim());
+    formData.append('is_public', String(isPublic));
     if (description?.trim()) {
       formData.append('description', description.trim());
     }

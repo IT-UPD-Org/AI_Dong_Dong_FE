@@ -93,8 +93,7 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
   const { lang } = useLanguage();
   const isEn = lang === "en";
 
-  // Teacher and Admin can upload, edit, and delete shared documents.
-  const canManage = user?.role === "teacher" || user?.role === "admin";
+  const canManage = user?.role === "admin";
 
   const [pageSize, setPageSize] = useState<number>(20);
   const [filterQuery, setFilterQuery] = useState("");
@@ -106,6 +105,8 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploadTitle, setUploadTitle] = useState("");
   const [uploadDesc, setUploadDesc] = useState("");
+  const [uploadPublic, setUploadPublic] = useState(false);
+  const [visibilityBusyId, setVisibilityBusyId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -132,6 +133,7 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
     page,
     setPage,
     items: documents,
+    setItems: setDocuments,
     loading,
     error,
     reload: loadDocuments,
@@ -169,6 +171,7 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
     setUploadFile(null);
     setUploadTitle("");
     setUploadDesc("");
+    setUploadPublic(false);
     setUploadError("");
     setUploading(false);
     setIsUploadOpen(true);
@@ -180,6 +183,7 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
     setUploadFile(null);
     setUploadTitle("");
     setUploadDesc("");
+    setUploadPublic(false);
     setUploadError("");
     setUploading(false);
   };
@@ -205,7 +209,7 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
     setUploading(true);
     setUploadError("");
     try {
-      await libraryApi.uploadDocument(uploadFile, trimmedTitle, uploadDesc.trim() || undefined);
+      await libraryApi.uploadDocument(uploadFile, trimmedTitle, uploadDesc.trim() || undefined, uploadPublic);
       toast.success(isEn ? "Document uploaded and indexed successfully!" : "Đã tải lên và lập chỉ mục tài liệu thành công!");
       resetUploadModal();
       if (page === 1) {
@@ -264,6 +268,18 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
     } catch (err) {
       setEditError((err as Error).message || (isEn ? "Update failed." : "Không thể cập nhật tài liệu."));
       setSavingEdit(false);
+    }
+  };
+
+  const handleVisibilityChange = async (doc: LibraryDocument) => {
+    setVisibilityBusyId(doc.id);
+    try {
+      const updated = await libraryApi.updateDocument(doc.id, { is_public: !doc.is_public });
+      setDocuments((items) => items.map((item) => item.id === updated.id ? updated : item));
+    } catch (err) {
+      toast.error((err as Error).message || (isEn ? "Update failed." : "Không thể cập nhật tài liệu."));
+    } finally {
+      setVisibilityBusyId(null);
     }
   };
 
@@ -422,7 +438,7 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
                 : "Thử xoá bộ lọc hoặc chuyển sang trang khác."
               : isEn
                 ? "Upload the first document to enrich the university's AI knowledge base."
-                : "Giảng viên và Quản trị viên có thể tải lên tài liệu để làm giàu kho tri thức cho toàn trường."}
+                : "Quản trị viên có thể tải lên tài liệu để làm giàu kho tri thức cho toàn trường."}
           </p>
           {!filterQuery && (
             <button
@@ -494,6 +510,15 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
                       <span className="inline-flex items-center rounded-md border border-border px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
                         {formatMimeBadge(doc.content_type, doc.filename)}
                       </span>
+                      <button
+                        type="button"
+                        disabled={visibilityBusyId !== null}
+                        onClick={() => handleVisibilityChange(doc)}
+                        aria-label={isEn ? `Change visibility of ${doc.title}` : `Đổi quyền hiển thị của ${doc.title}`}
+                        className="ml-2 inline-flex items-center rounded-md border border-border px-1.5 py-0.5 text-xs text-foreground hover:bg-hover disabled:opacity-50"
+                      >
+                        {doc.is_public ? (isEn ? "Public" : "Công khai") : (isEn ? "Private" : "Riêng tư")}
+                      </button>
                     </TableCell>
                     <TableCell className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
@@ -681,6 +706,15 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
                 className={inputClass}
               />
             </div>
+
+            <label className="block text-xs font-semibold text-foreground">
+              {isEn ? "Visibility" : "Quyền hiển thị"}
+              <select className={`${inputClass} mt-1`} value={String(uploadPublic)} disabled={uploading} onChange={(e) => setUploadPublic(e.target.value === "true")}>
+                <option value="false">{isEn ? "Private" : "Riêng tư"}</option>
+                <option value="true">{isEn ? "Public" : "Công khai"}</option>
+              </select>
+              <span className="mt-1 block font-normal text-muted-foreground">{isEn ? "Only public documents can be searched by everyone." : "Chỉ tài liệu công khai mới được mọi người tìm kiếm."}</span>
+            </label>
 
             {/* Indexing Indicator during Upload */}
             {uploading && (
