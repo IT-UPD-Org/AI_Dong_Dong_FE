@@ -396,9 +396,9 @@
 }
 
 .campus-map-stage .pin-body {
-  fill: #ff9a1f;
+  fill: #dc2626;
   stroke: #ffffff;
-  stroke-width: 0.18;
+  stroke-width: 0.2;
   animation: campus-pin-bounce 1.2s ease-in-out infinite;
 }
 

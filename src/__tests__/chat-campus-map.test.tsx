@@ -16,16 +16,17 @@ import { MessageBubble } from '../components/chat/MessageBubble';
 import { LanguageProvider } from '../contexts/LanguageContext';
 
 describe('campusCapabilities config', () => {
-  it('exposes MINH_KHAI as available and TRUNG_KINH as unavailable by default', () => {
+  it('exposes MINH_KHAI and KEANGNAM as available and TRUNG_KINH as unavailable by default', () => {
     expect(DEFAULT_CAMPUS_ID).toBe('MINH_KHAI');
     expect(SEND_CAMPUS_CAPABILITIES_TO_BE).toBe(false);
-    expect(getAvailableCampusIds()).toEqual(['MINH_KHAI']);
+    expect(getAvailableCampusIds()).toEqual(['MINH_KHAI', 'KEANGNAM']);
     expect(isCampusMapAvailable('MINH_KHAI')).toBe(true);
+    expect(isCampusMapAvailable('KEANGNAM')).toBe(true);
     expect(isCampusMapAvailable('TRUNG_KINH')).toBe(false);
     expect(isCampusMapAvailable('UNKNOWN_CAMPUS')).toBe(false);
 
     expect(buildCampusMapCapabilitiesPayload()).toEqual({
-      available_campuses: ['MINH_KHAI'],
+      available_campuses: ['MINH_KHAI', 'KEANGNAM'],
       unavailable_campuses: ['TRUNG_KINH'],
       default_campus: 'MINH_KHAI',
     });

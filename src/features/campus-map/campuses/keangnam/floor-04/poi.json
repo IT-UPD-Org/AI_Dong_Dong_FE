@@ -1,0 +1,318 @@
+{
+  "floorId": "keangnam-floor-04",
+  "pois": [
+    {
+      "id": "keangnam-f04-poi-elevator-c",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "zoneId": "zone-c",
+      "nameVi": "Thang máy (Khu C)",
+      "nameEn": "Elevator (Zone C)",
+      "aliases": [
+        "Thang máy",
+        "Elevator",
+        "Lift",
+        "Thang máy Khu C"
+      ],
+      "category": "elevator",
+      "isPermanent": true,
+      "linkedRoomId": "keangnam-f04-space-elevator-c",
+      "position": {
+        "x": 2550,
+        "y": 3210
+      },
+      "markerPositions": [
+        {
+          "x": 2490,
+          "y": 3110
+        }
+      ],
+      "navNodeId": "keangnam-f04-space-elevator-c-nav-anchor",
+      "isDefaultIngress": true,
+      "sourceRefs": [
+        "SRC-01"
+      ],
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-poi-restrooms-c",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "zoneId": "zone-c",
+      "nameVi": "Nhà vệ sinh (Khu C)",
+      "nameEn": "Restrooms (Zone C)",
+      "aliases": [
+        "Nhà vệ sinh",
+        "Nha ve sinh",
+        "WC",
+        "Restrooms",
+        "Toilet",
+        "WC Khu C"
+      ],
+      "category": "restroom",
+      "isPermanent": true,
+      "linkedRoomId": "keangnam-f04-space-restrooms-c",
+      "position": {
+        "x": 3328,
+        "y": 3120
+      },
+      "markerPositions": [
+        {
+          "x": 3305,
+          "y": 3100
+        }
+      ],
+      "navNodeId": "keangnam-f04-space-restrooms-c-nav-anchor",
+      "sourceRefs": [
+        "SRC-01"
+      ],
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-poi-restrooms-ab",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "zoneId": "zone-b",
+      "nameVi": "Nhà vệ sinh (Khu A–B)",
+      "nameEn": "Restrooms (Zone A–B Core)",
+      "aliases": [
+        "Nhà vệ sinh Khu A",
+        "Nhà vệ sinh Khu B",
+        "WC A-B",
+        "Restrooms",
+        "WC"
+      ],
+      "category": "restroom",
+      "isPermanent": true,
+      "linkedRoomId": "keangnam-f04-space-restrooms-ab-w",
+      "linkedRoomIds": [
+        "keangnam-f04-space-restrooms-ab-w",
+        "keangnam-f04-space-restrooms-ab-e"
+      ],
+      "position": {
+        "x": 6230,
+        "y": 3175
+      },
+      "markerPositions": [
+        {
+          "x": 6230,
+          "y": 3175
+        },
+        {
+          "x": 6485,
+          "y": 3175
+        }
+      ],
+      "navNodeId": "keangnam-f04-space-restrooms-ab-w-nav-anchor",
+      "sourceRefs": [
+        "SRC-01"
+      ],
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-poi-canteen",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "zoneId": "zone-c",
+      "nameVi": "Căn tin",
+      "nameEn": "Canteen",
+      "aliases": [
+        "Căn tin",
+        "Can tin",
+        "Căng tin",
+        "Canteen",
+        "Cafeteria"
+      ],
+      "category": "canteen",
+      "isPermanent": true,
+      "linkedRoomId": "keangnam-f04-space-canteen",
+      "position": {
+        "x": 4950,
+        "y": 3108
+      },
+      "markerPositions": [
+        {
+          "x": 4810,
+          "y": 3100
+        }
+      ],
+      "navNodeId": "keangnam-f04-space-canteen-nav-anchor",
+      "sourceRefs": [
+        "SRC-01"
+      ],
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-poi-multimedia-lab",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "zoneId": "zone-c",
+      "nameVi": "Phòng Lab Đa phương tiện (Multimedia Lab)",
+      "nameEn": "Multimedia Lab",
+      "aliases": [
+        "Multimedia Lab",
+        "Phòng Multimedia",
+        "Lab Đa phương tiện"
+      ],
+      "category": "multimedia_lab",
+      "isPermanent": true,
+      "linkedRoomId": "keangnam-f04-space-multimedia-lab",
+      "position": {
+        "x": 1885,
+        "y": 3752
+      },
+      "markerPositions": [
+        {
+          "x": 1885,
+          "y": 3752
+        }
+      ],
+      "navNodeId": "keangnam-f04-space-multimedia-lab-nav-anchor",
+      "sourceRefs": [
+        "SRC-01"
+      ],
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-poi-library",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "zoneId": "zone-e",
+      "nameVi": "Thư viện (Phòng E01)",
+      "nameEn": "Library (Room E01)",
+      "aliases": [
+        "Thư viện",
+        "Thu vien",
+        "Library",
+        "E01",
+        "Thư viện Phương Đông Keangnam"
+      ],
+      "category": "library",
+      "isPermanent": true,
+      "linkedRoomId": "keangnam-f04-e01",
+      "position": {
+        "x": 5005,
+        "y": 5105
+      },
+      "markerPositions": [
+        {
+          "x": 4865,
+          "y": 5270
+        }
+      ],
+      "navNodeId": "keangnam-f04-e01-nav-anchor",
+      "sourceRefs": [
+        "SRC-01",
+        "SRC-02"
+      ],
+      "verificationStatus": "confirmed",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-poi-open-space",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "zoneId": "zone-b",
+      "nameVi": "Không gian mở (Open Space)",
+      "nameEn": "Open Space",
+      "aliases": [
+        "Open space",
+        "Không gian mở",
+        "Khu sinh hoạt chung",
+        "Sảnh mở"
+      ],
+      "category": "open_space",
+      "isPermanent": true,
+      "linkedRoomId": "keangnam-f04-space-open-space",
+      "position": {
+        "x": 5428,
+        "y": 4625
+      },
+      "markerPositions": [
+        {
+          "x": 5095,
+          "y": 4650
+        }
+      ],
+      "navNodeId": "keangnam-f04-space-open-space-nav-anchor",
+      "sourceRefs": [
+        "SRC-01"
+      ],
+      "verificationStatus": "image-derived",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-poi-parking-4mf",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "zoneId": "zone-a",
+      "nameVi": "Lối vào từ nhà để xe tầng 4MF",
+      "nameEn": "Entrance from 4MF Car Park",
+      "aliases": [
+        "Entrance from 4MF car park",
+        "4MF",
+        "Nhà để xe 4MF",
+        "Bãi đỗ xe 4MF",
+        "Parking"
+      ],
+      "category": "entrance",
+      "isPermanent": true,
+      "linkedRoomId": "keangnam-f04-entrance-4mf",
+      "position": {
+        "x": 7122,
+        "y": 3778
+      },
+      "markerPositions": [
+        {
+          "x": 7375,
+          "y": 3778
+        }
+      ],
+      "navNodeId": "keangnam-f04-entrance-4mf-nav-anchor",
+      "isDefaultIngress": true,
+      "sourceRefs": [
+        "SRC-01",
+        "SRC-06"
+      ],
+      "verificationStatus": "confirmed",
+      "accessStatus": "public"
+    },
+    {
+      "id": "keangnam-f04-event-asiacall2026-checkin",
+      "campusId": "keangnam",
+      "floorId": "keangnam-floor-04",
+      "zoneId": "zone-c",
+      "nameVi": "Quầy Check-in Sự kiện (AsiaCALL 2026)",
+      "nameEn": "Check-in (AsiaCALL 2026 Event Overlay)",
+      "aliases": [
+        "Check-in",
+        "AsiaCALL Check-in"
+      ],
+      "category": "event_checkin",
+      "isPermanent": false,
+      "eventOverlayId": "asiacall-2026",
+      "position": {
+        "x": 3195,
+        "y": 3815
+      },
+      "markerPositions": [
+        {
+          "x": 3130,
+          "y": 3590
+        }
+      ],
+      "navNodeId": "keangnam-f04-nav-mid-3965",
+      "sourceRefs": [
+        "SRC-01",
+        "SRC-03"
+      ],
+      "verificationStatus": "confirmed",
+      "accessStatus": "public"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+/*
+ * UAI Smart Campus Map — Keangnam 2D Architectural Vector Renderer Styles
+ * Scoped exclusively to .kgn-map-2d; respects prefers-reduced-motion and :focus-visible.
+ */
+
+.kgn-map-2d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.kgn-map-2d-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Pan/pinch canvas: reserve touch-action: none strictly for the interactive map surface */
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+
+.kgn-map-2d-svg:active {
+  cursor: grabbing;
+}
+
+.kgn-map-2d-svg:focus-visible {
+  outline: 3px solid var(--kgn-2d-focus-ring, #087f5b);
+  outline-offset: -3px;
+}
+
+.kgn-map-2d-room {
+  cursor: pointer;
+  outline: none;
+  transition: fill 130ms ease, stroke 130ms ease, fill-opacity 130ms ease;
+}
+
+.kgn-map-2d-poi {
+  cursor: pointer;
+  outline: none;
+}
+
+.kgn-map-2d-poi:focus-visible .kgn-map-2d-poi-ring {
+  stroke: var(--kgn-2d-focus-ring, #087f5b);
+  stroke-width: 12;
+}
+
+.kgn-map-2d-label-text {
+  font-family: 'Geist Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Static final state by default; opt-in to smooth dash flow & gentle destination ripple only when motion is allowed */
+.kgn-route-dest-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.28;
+}
+
+@keyframes kgn-route-dash-flow {
+  from {
+    stroke-dashoffset: 224;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes kgn-route-dest-ripple {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.48;
+  }
+  70% {
+    transform: scale(1.65);
+    opacity: 0.08;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kgn-route-path-flow {
+    animation: kgn-route-dash-flow 1.35s linear infinite;
+  }
+
+  .kgn-route-dest-pulse {
+    animation: kgn-route-dest-ripple 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kgn-map-2d-room {
+    transition: none;
+  }
+}
+
+/* Visually hidden live announcer for screen-reader feedback */
+.kgn-map-2d-sr-only {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}

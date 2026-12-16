@@ -15,6 +15,8 @@ export interface ChatMapBlock {
   route_from_room_id?: string | null;
   /** Khóa cơ sở: không cho chuyển sang sơ đồ cơ sở khác khi cơ sở được yêu cầu chưa có bản đồ. */
   lock_campus?: boolean;
+  /** Điểm xuất phát chuẩn hóa cho bản đồ Keangnam (Campus 3). */
+  origin_id?: string | null;
   show_route?: boolean;
   projection?: ProjectionMode;
   label?: string;

@@ -1,4 +1,6 @@
+import { KEANGNAM_FLOOR_04_DATASET } from '../campuses/keangnam';
 import { getRoomRef, type RoomRef } from '../data';
+import { resolveUaiMapIntent } from '../integrations/uai';
 import { normalize } from '../maps/search';
 import type { ChatMapBlock } from '../types/chatMap';
 
@@ -14,6 +16,24 @@ const TRUNG_KINH_KEYWORDS = [
   'toa chinh',
   'tru so chinh',
 ];
+
+const KEANGNAM_KEYWORDS = [
+  'keangnam',
+  'landmark 72',
+  'landmark72',
+  'cs3',
+  'co so 3',
+  'co so lien nganh',
+  'asiacall',
+  '4mf',
+];
+
+/**
+ * Unambiguous 2-digit Keangnam Floor 04 room/group codes (`A01..A11`, `A05-1`, `A05-2`,
+ * `B01..B12`, `B12A`, `C02..C26`, `D01..D16`, `E01`) — distinct from 3-digit Minh Khai codes (`A101..A607`).
+ */
+const KEANGNAM_ROOM_CODE_REGEX =
+  /\b(a\s*05(?:\s*[-.]?\s*[12])?|[a-e]\s*(?:0[1-9]|1\d|2[0-6])(?:\s*[-.]?\s*a)?)\b/i;
 
 const LANDMARK_ROOM_RULES: Array<{ keywords: string[]; roomId: string }> = [
   { keywords: ['thu vien'], roomId: '63' },
@@ -67,6 +87,38 @@ export function inferMockChatMapBlock(userPrompt?: string | null): ChatMapBlock 
       campus_id: 'TRUNG_KINH',
       label: 'Cơ sở Trung Kính',
     };
+  }
+
+  // 1b. Nhận diện Cơ sở Keangnam (Tầng 4 Landmark 72 / CS3 / AsiaCALL / mã phòng A05, B12A, C26, D10, E01...)
+  const mentionsMinhKhaiExplicitly =
+    q.includes('minh khai') || q.includes('chua hung ky') || q.includes('hung ky');
+  const hasKeangnamKeyword = KEANGNAM_KEYWORDS.some((kw) => q.includes(kw));
+  const hasKeangnamCode =
+    !mentionsMinhKhaiExplicitly && KEANGNAM_ROOM_CODE_REGEX.test(q);
+
+  if (hasKeangnamKeyword || hasKeangnamCode) {
+    const eventOverlayActive =
+      q.includes('asiacall') || q.includes('check in') || q.includes('checkin');
+    const resolved = resolveUaiMapIntent(userPrompt, {
+      activeCampusId: 'keangnam',
+      eventOverlayActive,
+    });
+    if (resolved.campusId === 'keangnam' && resolved.chatMapBlock) {
+      return resolved.chatMapBlock;
+    }
+    if (hasKeangnamKeyword && resolved.intent !== 'not_found') {
+      return {
+        type: 'campus_map',
+        campus_id: 'KEANGNAM',
+        view_mode: 'building',
+        building_id: KEANGNAM_FLOOR_04_DATASET.building.id,
+        floor_level: KEANGNAM_FLOOR_04_DATASET.floor.level,
+        room_id: null,
+        show_route: false,
+        label: `${KEANGNAM_FLOOR_04_DATASET.campus.shortNameVi} · ${KEANGNAM_FLOOR_04_DATASET.floor.labelVi}`,
+      };
+    }
+    return null;
   }
 
   // 2. Nhận diện địa danh / phòng chức năng nổi bật tại Tòa A (CS Minh Khai)

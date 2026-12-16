@@ -1,0 +1,315 @@
+/*
+ * UAI Smart Campus Map — Keangnam Indoor Digital Twin UI System
+ * Architectural clarity, quiet floating chrome, light & dark modes (.dark / next-themes compatible).
+ */
+
+.keangnam-map-shell,
+.kgn-theme-scope {
+  --kgn-jade: #087f5b;
+  --kgn-jade-deep: #064e3b;
+  --kgn-jade-soft: #d1fae5;
+  --kgn-jade-soft-text: #064e3b;
+  --kgn-selected: #10b981;
+
+  --kgn-bg: #f8fafc;
+  --kgn-floor: #ffffff;
+  --kgn-panel: #ffffff;
+  --kgn-panel-subtle: #f1f5f9;
+  --kgn-wall: #cbd5e1;
+  --kgn-border: #e2e8f0;
+  --kgn-border-strong: #cbd5e1;
+
+  --kgn-text: #172033;
+  --kgn-text-secondary: #334155;
+  --kgn-muted: #64748b;
+
+  --kgn-nav: #00a86b;
+  --kgn-nav-soft: #ecfdf5;
+  --kgn-nav-text: #04714a;
+  --kgn-dest: #dc2626;
+  --kgn-dest-soft: #fef2f2;
+
+  --kgn-core: #e2e8f0;
+  --kgn-core-hatch: #cbd5e1;
+
+  --kgn-cat-room-bg: #f8fafc;
+  --kgn-cat-room-border: #cbd5e1;
+  --kgn-cat-library-bg: #d1fae5;
+  --kgn-cat-library-border: #34d399;
+  --kgn-cat-hall-bg: #eef2ff;
+  --kgn-cat-hall-border: #a5b4fc;
+  --kgn-cat-multimedia-bg: #fce7f3;
+  --kgn-cat-multimedia-border: #f472b6;
+  --kgn-cat-canteen-bg: #fef3c7;
+  --kgn-cat-canteen-border: #f59e0b;
+  --kgn-cat-restroom-bg: #ccfbf1;
+  --kgn-cat-restroom-border: #2dd4bf;
+  --kgn-cat-elevator-bg: #dbeafe;
+  --kgn-cat-elevator-border: #60a5fa;
+  --kgn-cat-open-space-bg: #e0f2fe;
+  --kgn-cat-open-space-border: #38bdf8;
+  --kgn-cat-entrance-bg: #d1fae5;
+  --kgn-cat-entrance-border: #087f5b;
+
+  --kgn-event-plenary: #f3e3de;
+  --kgn-event-plenary-stroke: #9a4a3e;
+  --kgn-event-parallel: #e6efe0;
+  --kgn-event-parallel-stroke: #5f7f42;
+  --kgn-event-checkin: #fcebd6;
+  --kgn-event-checkin-stroke: #c26d27;
+  --kgn-event-badge-bg: #fef3e7;
+  --kgn-event-badge-text: #9a3412;
+  --kgn-event-badge-border: #f3c89c;
+
+  --kgn-warn-bg: #fffbeb;
+  --kgn-warn-border: #fde68a;
+  --kgn-warn-text: #92400e;
+
+  --kgn-error-bg: #fef2f2;
+  --kgn-error-border: #fecaca;
+  --kgn-error-text: #991b1b;
+
+  --kgn-shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.06);
+  --kgn-shadow-md: 0 2px 6px rgba(23, 32, 51, 0.06), 0 8px 24px -8px rgba(23, 32, 51, 0.14);
+  --kgn-focus-ring: #087f5b;
+  --kgn-scrollbar-thumb: #cbd5e1;
+  --kgn-scrollbar-track: transparent;
+
+  color-scheme: light;
+}
+
+.keangnam-map-shell {
+  background-color: var(--kgn-bg);
+  color: var(--kgn-text);
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+.keangnam-map-shell.is-standalone {
+  height: 100dvh;
+  min-height: 100dvh;
+}
+
+.keangnam-map-shell.is-embedded {
+  height: 100%;
+  min-height: 0;
+}
+
+.dark .keangnam-map-shell,
+.dark .kgn-theme-scope,
+.keangnam-map-shell[data-theme='dark'],
+.kgn-theme-scope[data-theme='dark'] {
+  --kgn-jade: #087f5b;
+  --kgn-jade-deep: #064e3b;
+  --kgn-jade-soft: #0d3329;
+  --kgn-jade-soft-text: #a7f3d0;
+  --kgn-selected: #10b981;
+
+  --kgn-bg: #0b1120;
+  --kgn-floor: #131c2e;
+  --kgn-panel: #131c2e;
+  --kgn-panel-subtle: #1b263b;
+  --kgn-wall: #475569;
+  --kgn-border: #263248;
+  --kgn-border-strong: #475569;
+
+  --kgn-text: #f1f5f9;
+  --kgn-text-secondary: #cbd5e1;
+  --kgn-muted: #94a3b8;
+
+  --kgn-nav: #10b981;
+  --kgn-nav-soft: #0d3329;
+  --kgn-nav-text: #6ee7b7;
+  --kgn-dest: #ef4444;
+  --kgn-dest-soft: #3b1518;
+
+  --kgn-core: #1e293b;
+  --kgn-core-hatch: #334155;
+
+  --kgn-cat-room-bg: #182235;
+  --kgn-cat-room-border: #475569;
+  --kgn-cat-library-bg: #0e332a;
+  --kgn-cat-library-border: #34d399;
+  --kgn-cat-hall-bg: #1e2448;
+  --kgn-cat-hall-border: #818cf8;
+  --kgn-cat-multimedia-bg: #3b1d33;
+  --kgn-cat-multimedia-border: #f472b6;
+  --kgn-cat-canteen-bg: #3a2a14;
+  --kgn-cat-canteen-border: #fbbf24;
+  --kgn-cat-restroom-bg: #113336;
+  --kgn-cat-restroom-border: #2dd4bf;
+  --kgn-cat-elevator-bg: #172c4d;
+  --kgn-cat-elevator-border: #60a5fa;
+  --kgn-cat-open-space-bg: #123147;
+  --kgn-cat-open-space-border: #38bdf8;
+  --kgn-cat-entrance-bg: #0e332a;
+  --kgn-cat-entrance-border: #10b981;
+
+  --kgn-event-plenary: #3f2320;
+  --kgn-event-plenary-stroke: #d98a7c;
+  --kgn-event-parallel: #24351e;
+  --kgn-event-parallel-stroke: #9cc179;
+  --kgn-event-checkin: #422b16;
+  --kgn-event-checkin-stroke: #e89b54;
+  --kgn-event-badge-bg: #3a2514;
+  --kgn-event-badge-text: #fcd6a7;
+  --kgn-event-badge-border: #6b4222;
+
+  --kgn-warn-bg: #2e2310;
+  --kgn-warn-border: #5c4318;
+  --kgn-warn-text: #fde68a;
+
+  --kgn-error-bg: #36171a;
+  --kgn-error-border: #6e272e;
+  --kgn-error-text: #fecaca;
+
+  --kgn-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --kgn-shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.55);
+  --kgn-focus-ring: #10b981;
+  --kgn-scrollbar-thumb: #334155;
+  --kgn-scrollbar-track: transparent;
+
+  color-scheme: dark;
+}
+
+/* Crisp floating architectural surfaces: hairline border + soft neutral shadow (no heavy glassmorphism). */
+.kgn-surface {
+  background-color: var(--kgn-panel);
+  border: 1px solid var(--kgn-border);
+  box-shadow: var(--kgn-shadow-md);
+  color: var(--kgn-text);
+}
+
+.kgn-surface-compact {
+  background-color: var(--kgn-panel);
+  border: 1px solid var(--kgn-border);
+  box-shadow: var(--kgn-shadow-sm);
+  color: var(--kgn-text);
+}
+
+.kgn-map-shell-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+  padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+}
+
+.kgn-safe-bottom-inset {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+.kgn-sheet-bottom {
+  bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+.kgn-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hatch swatch for non-routable unverified / building core regions */
+.kgn-hatch-swatch {
+  background-color: var(--kgn-core);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 3px,
+    var(--kgn-core-hatch) 3px,
+    var(--kgn-core-hatch) 4.5px
+  );
+}
+
+/* Subtle horizontal pill bar scroll without overflowing outer layout */
+.kgn-pill-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.kgn-pill-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.kgn-pill-fade {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 calc(100% - 20px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 calc(100% - 20px),
+    transparent 100%
+  );
+}
+
+/* Custom scrollable panels */
+.kgn-scroll-panel {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--kgn-scrollbar-thumb) var(--kgn-scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .kgn-scroll-panel {
+    scrollbar-width: auto;
+  }
+
+  .kgn-scroll-panel::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .kgn-scroll-panel::-webkit-scrollbar-thumb {
+    background-color: var(--kgn-scrollbar-thumb);
+    border-radius: 3px;
+  }
+
+  .kgn-scroll-panel::-webkit-scrollbar-track {
+    background-color: var(--kgn-scrollbar-track);
+  }
+}
+
+.keangnam-map-shell :focus-visible {
+  outline: 2px solid var(--kgn-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Visually hidden helper for screen-reader-only labels & polite live announcements */
+.kgn-sr-only:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Subtle architectural transitions only on transform, opacity, color, background-color, border-color */
+.kgn-transition-colors {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.kgn-transition-panel {
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kgn-transition-colors,
+  .kgn-transition-panel {
+    transition: none !important;
+  }
+}

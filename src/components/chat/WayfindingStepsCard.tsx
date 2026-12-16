@@ -1,10 +1,14 @@
 import { AlertCircle, ArrowUpRight, Building2, Flag, Footprints, HelpCircle, MapPin, Navigation } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { WayfindingCandidate, WayfindingRoutePayload, WayfindingStepKind } from "../../api/types";
+import { buildKeangnamMapHref } from "../../features/campus-map/integrations/uai";
 
 interface WayfindingStepsCardProps {
   wayfinding: WayfindingRoutePayload;
-  onSelectCandidate?: (candidate: WayfindingCandidate) => void;
+  onSelectCandidate?: (
+    candidate: WayfindingCandidate,
+    context: WayfindingRoutePayload,
+  ) => void;
 }
 
 const STEP_META: Record<
@@ -51,6 +55,9 @@ export function WayfindingStepsCard({ wayfinding, onSelectCandidate }: Wayfindin
   if (wayfinding.status === "not_wayfinding") return null;
 
   if (wayfinding.status === "ambiguous" && wayfinding.candidates.length > 0) {
+    const isStartSelectionPrompt =
+      wayfinding.error_code === "START_SELECTION_REQUIRED";
+
     return (
       <div
         data-testid="wayfinding-ambiguous-card"
@@ -58,8 +65,17 @@ export function WayfindingStepsCard({ wayfinding, onSelectCandidate }: Wayfindin
       >
         <div className="mb-2 flex items-center gap-2 font-semibold text-foreground">
           <HelpCircle size={16} className="shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
-          <span>Cần làm rõ phòng bạn muốn tới</span>
+          <span>
+            {isStartSelectionPrompt
+              ? "Chọn điểm xuất phát để chỉ đường"
+              : "Cần làm rõ phòng bạn muốn tới"}
+          </span>
         </div>
+        {isStartSelectionPrompt && wayfinding.answer && (
+          <p className="mb-2.5 text-xs leading-relaxed text-fg-secondary [overflow-wrap:anywhere]">
+            {wayfinding.answer}
+          </p>
+        )}
         <div className="flex flex-wrap gap-2">
           {wayfinding.candidates.map((candidate) => {
             const label = formatRoomSummary(candidate.code, candidate.name);
@@ -69,7 +85,7 @@ export function WayfindingStepsCard({ wayfinding, onSelectCandidate }: Wayfindin
                 <button
                   key={candidate.id}
                   type="button"
-                  onClick={() => onSelectCandidate(candidate)}
+                  onClick={() => onSelectCandidate(candidate, wayfinding)}
                   className="flex min-h-[44px] w-full sm:w-auto min-w-0 max-w-full flex-col items-start justify-center rounded-xl border border-border bg-elevated px-3 py-2 text-left text-xs transition-colors hover:border-brand hover:bg-brand-soft cursor-pointer"
                 >
                   <span className="font-semibold text-foreground [overflow-wrap:anywhere]">{label}</span>
@@ -115,6 +131,17 @@ export function WayfindingStepsCard({ wayfinding, onSelectCandidate }: Wayfindin
 
   const dest = wayfinding.destination;
   const start = wayfinding.start;
+  const mapHref =
+    dest?.id && dest.id.startsWith("keangnam-")
+      ? buildKeangnamMapHref({
+          campus: "keangnam",
+          room: dest.id,
+          ...(start?.id ? { from: start.id } : {}),
+          to: dest.id,
+        })
+      : dest?.id
+        ? `/map?room=${encodeURIComponent(dest.id)}`
+        : null;
 
   return (
     <section
@@ -140,9 +167,9 @@ export function WayfindingStepsCard({ wayfinding, onSelectCandidate }: Wayfindin
           </div>
         </div>
 
-        {dest?.id && (
+        {mapHref && (
           <Link
-            to={`/map?room=${encodeURIComponent(dest.id)}`}
+            to={mapHref}
             className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-border bg-background px-3 py-1.5 text-[11px] font-semibold text-brand-text transition-colors hover:bg-brand-soft"
           >
             <span>Xem bản đồ</span>
