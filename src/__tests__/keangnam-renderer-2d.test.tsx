@@ -66,16 +66,16 @@ describe('Keangnam2DRenderer — 11 ordered SVG layers & spatial completeness', 
     );
     expect(zoneNodes).toHaveLength(5);
 
-    // Layer 3: All 81 rooms/spaces (59 coded, 8 functional, 5 unmapped hatched, 9 cores) + A07's 6 seating arcs
+    // Layer 3: All 79 rooms/spaces (58 coded, 8 functional, 4 unmapped hatched, 9 cores) + A07's 6 seating arcs
     const allRooms = container.querySelectorAll(
       'g[data-layer="3-room-surfaces"] polygon[data-room-id]',
     );
-    expect(allRooms).toHaveLength(81);
+    expect(allRooms).toHaveLength(79);
     expect(
       container.querySelectorAll(
         'g[data-layer="3-room-surfaces"] polygon[data-room-kind="coded_room"]',
       ),
-    ).toHaveLength(59);
+    ).toHaveLength(58);
     expect(
       container.querySelectorAll(
         'g[data-layer="3-room-surfaces"] polygon[data-room-kind="functional_space"]',
@@ -84,7 +84,7 @@ describe('Keangnam2DRenderer — 11 ordered SVG layers & spatial completeness', 
     const unmappedRooms = container.querySelectorAll(
       'g[data-layer="3-room-surfaces"] polygon[data-room-kind="unmapped_area"]',
     );
-    expect(unmappedRooms).toHaveLength(5);
+    expect(unmappedRooms).toHaveLength(4);
     unmappedRooms.forEach((poly) => {
       expect(poly.getAttribute('fill')).toMatch(/^url\(#kgn-2d-unmapped-hatch-/);
     });
@@ -102,7 +102,7 @@ describe('Keangnam2DRenderer — 11 ordered SVG layers & spatial completeness', 
     // Layer 4: Walls & columns differentiated by kind including dashed A05-1/A05-2 divider and 6 filled columns
     const wallsLayer = container.querySelector('g[data-layer="4-walls-columns"]');
     expect(wallsLayer?.querySelectorAll('[data-wall-kind="exterior"]')).toHaveLength(74);
-    expect(wallsLayer?.querySelectorAll('[data-wall-kind="partition"]')).toHaveLength(277);
+    expect(wallsLayer?.querySelectorAll('[data-wall-kind="partition"]')).toHaveLength(256);
     expect(wallsLayer?.querySelectorAll('[data-wall-kind="core"]')).toHaveLength(56);
     const dashedWalls = wallsLayer?.querySelectorAll('[data-wall-kind="dashed_partition"]');
     expect(dashedWalls).toHaveLength(1);
@@ -111,7 +111,7 @@ describe('Keangnam2DRenderer — 11 ordered SVG layers & spatial completeness', 
 
     // Layer 5: 71 doors including 4MF car park entry portal cue
     const doorsLayer = container.querySelector('g[data-layer="5-doors"]');
-    expect(doorsLayer?.querySelectorAll('[data-door-id]')).toHaveLength(71);
+    expect(doorsLayer?.querySelectorAll('[data-door-id]')).toHaveLength(70);
     expect(
       doorsLayer?.querySelectorAll('[data-door-portal="4mf"]').length,
     ).toBeGreaterThanOrEqual(2);
@@ -190,7 +190,7 @@ describe('computeSemanticLabelLayout — semantic zoom & collision-freedom', () 
     });
 
     const roomLabels = labels.filter((l) => l.kind === 'room');
-    expect(roomLabels).toHaveLength(59);
+    expect(roomLabels).toHaveLength(58);
 
     const codes = new Set(roomLabels.map((l) => l.primaryText));
     expect(codes.has('A01')).toBe(true);
@@ -245,7 +245,7 @@ describe('computeSemanticLabelLayout — semantic zoom & collision-freedom', () 
     });
 
     const roomLabels = labels.filter((l) => l.kind === 'room');
-    expect(roomLabels).toHaveLength(59);
+    expect(roomLabels).toHaveLength(58);
     expect(labels.every((l) => l.tier === 'high')).toBe(true);
 
     const e01 = roomLabels.find((l) => l.primaryText === 'E01');
@@ -297,11 +297,11 @@ describe('computeSemanticLabelLayout — semantic zoom & collision-freedom', () 
           expect(labels.every((l) => l.tier === 'low')).toBe(true);
         } else if (zoom < 1.55) {
           expect(labels.every((l) => l.tier === 'medium')).toBe(true);
-          expect(labels.filter((l) => l.kind === 'room')).toHaveLength(59);
+          expect(labels.filter((l) => l.kind === 'room')).toHaveLength(58);
           expect(labels.some((l) => l.primaryText === 'WC')).toBe(false);
         } else {
           expect(labels.every((l) => l.tier === 'high')).toBe(true);
-          expect(labels.filter((l) => l.kind === 'room')).toHaveLength(59);
+          expect(labels.filter((l) => l.kind === 'room')).toHaveLength(58);
         }
       }
     }
@@ -323,7 +323,7 @@ describe('computeSemanticLabelLayout — semantic zoom & collision-freedom', () 
     const medRoomLabels = medContainer.querySelectorAll(
       'g[data-layer="7-room-labels"] [data-label-kind="room"]',
     );
-    expect(medRoomLabels).toHaveLength(59);
+    expect(medRoomLabels).toHaveLength(58);
     unmountMed();
 
     const { container: highContainer } = render(

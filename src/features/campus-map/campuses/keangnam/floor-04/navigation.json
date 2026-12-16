@@ -1564,18 +1564,6 @@
       "accessStatus": "unknown"
     },
     {
-      "id": "keangnam-f04-c05-nav-anchor",
-      "floorId": "keangnam-floor-04",
-      "position": {
-        "x": 1990,
-        "y": 3080
-      },
-      "kind": "room_anchor",
-      "roomId": "keangnam-f04-c05",
-      "verificationStatus": "image-derived",
-      "accessStatus": "unknown"
-    },
-    {
       "id": "keangnam-f04-c06-nav-anchor",
       "floorId": "keangnam-floor-04",
       "position": {
@@ -2406,19 +2394,6 @@
       "kind": "door_threshold",
       "roomId": "keangnam-f04-c04",
       "doorId": "keangnam-f04-door-c04",
-      "verificationStatus": "image-derived",
-      "accessStatus": "unknown"
-    },
-    {
-      "id": "keangnam-f04-door-c05-node",
-      "floorId": "keangnam-floor-04",
-      "position": {
-        "x": 2022,
-        "y": 3275
-      },
-      "kind": "door_threshold",
-      "roomId": "keangnam-f04-c05",
-      "doorId": "keangnam-f04-door-c05",
       "verificationStatus": "image-derived",
       "accessStatus": "unknown"
     },
@@ -4760,28 +4735,6 @@
       "toNodeId": "keangnam-f04-door-c04-node",
       "planarCost": 67,
       "doorId": "keangnam-f04-door-c04",
-      "bidirectional": true,
-      "traversableByDefault": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-nav-edge-177",
-      "floorId": "keangnam-floor-04",
-      "fromNodeId": "keangnam-f04-door-c05-node",
-      "toNodeId": "keangnam-f04-c05-nav-anchor",
-      "planarCost": 197.608,
-      "doorId": "keangnam-f04-door-c05",
-      "bidirectional": true,
-      "traversableByDefault": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-nav-edge-178",
-      "floorId": "keangnam-floor-04",
-      "fromNodeId": "keangnam-f04-nav-cnw-2022",
-      "toNodeId": "keangnam-f04-door-c05-node",
-      "planarCost": 75,
-      "doorId": "keangnam-f04-door-c05",
       "bidirectional": true,
       "traversableByDefault": true,
       "verificationStatus": "image-derived"

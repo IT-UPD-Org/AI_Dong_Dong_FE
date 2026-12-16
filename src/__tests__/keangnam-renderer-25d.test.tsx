@@ -138,23 +138,23 @@ describe('Keangnam 2.5D Renderer — Coordinate Projection & Geometry Extrusion'
 
     // Verify exact counts
     expect(sceneData.metrics.hasFloorSlab).toBe(true);
-    expect(sceneData.metrics.totalRoomCount).toBe(81);
+    expect(sceneData.metrics.totalRoomCount).toBe(79);
     expect(sceneData.metrics.roomCountsByKind).toEqual({
-      coded_room: 59,
+      coded_room: 58,
       functional_space: 8,
-      unmapped_area: 5,
+      unmapped_area: 4,
       building_core: 9,
     });
-    expect(sceneData.roomMeshes.size).toBe(81);
+    expect(sceneData.roomMeshes.size).toBe(79);
     expect(sceneData.metrics.decorativeArcCount).toBe(6); // A07 seating arcs
     expect(sceneData.metrics.wallCountsByKind).toEqual({
       exterior: 74,
-      partition: 277,
+      partition: 256,
       core: 56,
       dashed_partition: 1,
       column: 6,
     });
-    expect(sceneData.metrics.doorThresholdCount).toBe(71);
+    expect(sceneData.metrics.doorThresholdCount).toBe(70);
     expect(sceneData.metrics.corridorCount).toBe(11);
     expect(sceneData.metrics.eventTemporaryZoneCount).toBe(1);
 

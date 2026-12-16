@@ -186,9 +186,9 @@ describe('Keangnam Level 04 Spatial Dataset Integrity & Gate G1 Freeze Audit', (
     expect(result.warnings).toEqual([]);
     expect(result.valid).toBe(true);
 
-    expect(result.stats.codedRoomCount).toBe(59);
+    expect(result.stats.codedRoomCount).toBe(58);
     expect(result.stats.functionalSpaceCount).toBe(8);
-    expect(result.stats.unmappedAreaCount).toBe(5);
+    expect(result.stats.unmappedAreaCount).toBe(4);
     expect(result.stats.buildingCoreCount).toBe(9);
     expect(result.stats.permanentPoiCount).toBe(8);
     expect(result.stats.eventPoiCount).toBe(1);
@@ -216,12 +216,12 @@ describe('Keangnam Level 04 Spatial Dataset Integrity & Gate G1 Freeze Audit', (
     expect(KEANGNAM_FLOOR_04.polygon.length).toBeGreaterThanOrEqual(30);
   });
 
-  it('contains all 59 verified coded rooms by zone and zero fabricated Zone C odd codes (C07..C25)', () => {
+  it('contains all 58 verified coded rooms by zone and zero fabricated Zone C odd codes (C07..C25)', () => {
     const codedRooms = KEANGNAM_FLOOR_04_ROOMS.filter((r) => r.kind === 'coded_room');
-    expect(codedRooms).toHaveLength(59);
+    expect(codedRooms).toHaveLength(58);
 
     const codesPresent = new Set(codedRooms.map((r) => r.roomCode));
-    expect(codesPresent.size).toBe(59);
+    expect(codesPresent.size).toBe(58);
 
     for (const expectedCode of EXPECTED_KEANGNAM_F04_ALL_CODED_ROOMS) {
       expect(codesPresent.has(expectedCode)).toBe(true);
@@ -382,10 +382,10 @@ describe('Keangnam Level 04 Spatial Dataset Integrity & Gate G1 Freeze Audit', (
 });
 
 describe('SpatialIndex Hit-Testing & Lookup Performance (core/spatial-index/spatialIndex.ts)', () => {
-  it('hit-tests all 59 coded rooms accurately via queryPoint at their labelPosition', () => {
+  it('hit-tests all 58 coded rooms accurately via queryPoint at their labelPosition', () => {
     const index = getKeangnamFloor04SpatialIndex();
     const codedRooms = index.getAllCodedRooms();
-    expect(codedRooms).toHaveLength(59);
+    expect(codedRooms).toHaveLength(58);
 
     for (const room of codedRooms) {
       const hits = index.queryPoint(room.labelPosition.x, room.labelPosition.y);

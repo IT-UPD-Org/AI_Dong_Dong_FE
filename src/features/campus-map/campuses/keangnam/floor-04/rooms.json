@@ -1363,12 +1363,16 @@
       "zoneId": "zone-b",
       "kind": "coded_room",
       "roomCode": "B10",
-      "nameVi": "Phòng B10",
-      "nameEn": "Room B10",
+      "nameVi": "Khoa Công nghệ số và Truyền thông",
+      "nameEn": "Faculty of Digital Technology & Communication",
       "aliases": [
         "B10",
         "Phòng B10",
-        "Room B10"
+        "Room B10",
+        "Khoa Công nghệ số và Truyền thông",
+        "Khoa Cong nghe so va Truyen thong",
+        "Khoa CNS&TT",
+        "VP Khoa CNS&TT"
       ],
       "category": "unspecified",
       "polygon": [
@@ -1760,69 +1764,6 @@
       "verificationStatus": "image-derived",
       "accessStatus": "unknown",
       "notes": "Chưa có thông tin công năng chi tiết."
-    },
-    {
-      "id": "keangnam-f04-c05",
-      "campusId": "keangnam",
-      "floorId": "keangnam-floor-04",
-      "zoneId": "zone-c",
-      "kind": "coded_room",
-      "roomCode": "C05",
-      "nameVi": "Phòng C05",
-      "nameEn": "Room C05",
-      "aliases": [
-        "C05",
-        "Phòng C05",
-        "Room C05"
-      ],
-      "category": "unspecified",
-      "polygon": [
-        {
-          "x": 1860,
-          "y": 2875
-        },
-        {
-          "x": 2115,
-          "y": 2875
-        },
-        {
-          "x": 2115,
-          "y": 3040
-        },
-        {
-          "x": 2275,
-          "y": 3040
-        },
-        {
-          "x": 2275,
-          "y": 3115
-        },
-        {
-          "x": 2115,
-          "y": 3115
-        },
-        {
-          "x": 2115,
-          "y": 3275
-        },
-        {
-          "x": 1860,
-          "y": 3275
-        }
-      ],
-      "labelPosition": {
-        "x": 1990,
-        "y": 3080
-      },
-      "doorIds": [
-        "keangnam-f04-door-c05"
-      ],
-      "sourceRefs": [
-        "SRC-01"
-      ],
-      "verificationStatus": "image-derived",
-      "accessStatus": "unknown",
-      "notes": "Phòng góc bắc Khu C có hình chữ T/L bậc giật cấp quanh hốc kỹ thuật phía đông."
     },
     {
       "id": "keangnam-f04-c06",
@@ -3688,51 +3629,6 @@
       "notes": "Lối kết nối trực tiếp từ khu đỗ xe tầng 4MF tòa nhà Landmark 72 vào hành lang Khu A (chưa xác minh quy định kiểm soát thẻ từ/giờ mở cửa)."
     },
     {
-      "id": "keangnam-f04-unmapped-c-west",
-      "campusId": "keangnam",
-      "floorId": "keangnam-floor-04",
-      "zoneId": "zone-c",
-      "kind": "unmapped_area",
-      "roomCode": null,
-      "nameVi": "Khu vực chưa xác định (Tây Bắc Khu C)",
-      "nameEn": "Unidentified Area (NW Zone C)",
-      "aliases": [],
-      "category": "unknown",
-      "polygon": [
-        {
-          "x": 1025,
-          "y": 2885
-        },
-        {
-          "x": 1480,
-          "y": 2885
-        },
-        {
-          "x": 1480,
-          "y": 3275
-        },
-        {
-          "x": 1065,
-          "y": 3275
-        },
-        {
-          "x": 1025,
-          "y": 3275
-        }
-      ],
-      "labelPosition": {
-        "x": 1252,
-        "y": 3080
-      },
-      "doorIds": [],
-      "sourceRefs": [
-        "SRC-01"
-      ],
-      "verificationStatus": "unverified",
-      "accessStatus": "unknown",
-      "notes": "Khu vực tô xám chưa xác định công năng trên sơ đồ gốc; không mở định tuyến đi qua."
-    },
-    {
       "id": "keangnam-f04-unmapped-c-north",
       "campusId": "keangnam",
       "floorId": "keangnam-floor-04",
@@ -3945,7 +3841,15 @@
       "category": "service",
       "polygon": [
         {
-          "x": 2275,
+          "x": 1025,
+          "y": 2885
+        },
+        {
+          "x": 1480,
+          "y": 2885
+        },
+        {
+          "x": 1480,
           "y": 2875
         },
         {
@@ -3962,20 +3866,24 @@
         },
         {
           "x": 2825,
-          "y": 3115
-        },
-        {
-          "x": 2825,
           "y": 3040
         },
         {
           "x": 2275,
           "y": 3040
+        },
+        {
+          "x": 2275,
+          "y": 3275
+        },
+        {
+          "x": 1025,
+          "y": 3275
         }
       ],
       "labelPosition": {
-        "x": 2700,
-        "y": 2955
+        "x": 1850,
+        "y": 3080
       },
       "doorIds": [],
       "sourceRefs": [

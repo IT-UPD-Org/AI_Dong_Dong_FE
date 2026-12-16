@@ -102,7 +102,7 @@ describe('Keangnam Level 04 Search Engine & View-Model Adapters (core/search)', 
   });
 
   it('indexes and finds all 59 verified coded rooms (A01..E01) by code and VI/EN diacritic-insensitive aliases', () => {
-    expect(EXPECTED_KEANGNAM_F04_ALL_CODED_ROOMS).toHaveLength(59);
+    expect(EXPECTED_KEANGNAM_F04_ALL_CODED_ROOMS).toHaveLength(58);
 
     for (const code of EXPECTED_KEANGNAM_F04_ALL_CODED_ROOMS) {
       const variants = [
@@ -361,9 +361,9 @@ describe('Keangnam Level 04 Search Engine & View-Model Adapters (core/search)', 
 describe('Keangnam Level 04 Navigation Graph Safety & Deterministic A* Routing (core/navigation)', () => {
   it('validates all 248 navigation nodes and 257 edges in KEANGNAM_FLOOR_04_NAVIGATION with zero safety violations', () => {
     const report = validateNavigationGraphSafety(KEANGNAM_FLOOR_04_DATASET);
-    expect(report.nodeCount).toBe(248);
-    expect(report.edgeCount).toBe(257);
-    expect(report.traversableEdgeCount).toBe(257);
+    expect(report.nodeCount).toBe(246);
+    expect(report.edgeCount).toBe(255);
+    expect(report.traversableEdgeCount).toBe(255);
     expect(report.violations).toEqual([]);
     expect(report.safe).toBe(true);
   });
@@ -569,7 +569,7 @@ describe('Keangnam Level 04 Navigation Graph Safety & Deterministic A* Routing (
   it('refuses routes to all 5 unmapped areas, all 9 building cores, inactive Check-in, and non-existent rooms with clean unavailable ViewModels', () => {
     const unmappedRooms = KEANGNAM_FLOOR_04_ROOMS.filter((r) => r.kind === 'unmapped_area');
     const coreRooms = KEANGNAM_FLOOR_04_ROOMS.filter((r) => r.kind === 'building_core');
-    expect(unmappedRooms).toHaveLength(5);
+    expect(unmappedRooms).toHaveLength(4);
     expect(coreRooms).toHaveLength(9);
 
     for (const uRoom of unmappedRooms) {

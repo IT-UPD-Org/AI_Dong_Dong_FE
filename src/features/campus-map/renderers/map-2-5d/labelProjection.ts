@@ -353,7 +353,7 @@ export function computeProjectedOverlays(
     if (!proj.inView) continue;
 
     let subtitle: string | null = null;
-    if (isHighZoom || isSelected) {
+    if (isHighZoom || isSelected || (!isLowZoom && room.id === 'keangnam-f04-b10')) {
       if (eventRole === 'plenary') {
         subtitle = 'Toàn thể';
       } else if (eventRole === 'parallel') {

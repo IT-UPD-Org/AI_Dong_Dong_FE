@@ -108,13 +108,13 @@
     {
       "id": "keangnam-f04-wall-005",
       "floorId": "keangnam-floor-04",
-      "kind": "partition",
+      "kind": "core",
       "start": {
         "x": 1065,
         "y": 3275
       },
       "end": {
-        "x": 1480,
+        "x": 2275,
         "y": 3275
       },
       "points": [
@@ -123,11 +123,11 @@
           "y": 3275
         },
         {
-          "x": 1480,
+          "x": 2275,
           "y": 3275
         }
       ],
-      "thickness": 12,
+      "thickness": 16,
       "blocksNavigation": true,
       "verificationStatus": "image-derived"
     },
@@ -414,32 +414,6 @@
         }
       ],
       "thickness": 20,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-017",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 1480,
-        "y": 2885
-      },
-      "end": {
-        "x": 1480,
-        "y": 3275
-      },
-      "points": [
-        {
-          "x": 1480,
-          "y": 2885
-        },
-        {
-          "x": 1480,
-          "y": 3275
-        }
-      ],
-      "thickness": 12,
       "blocksNavigation": true,
       "verificationStatus": "image-derived"
     },
@@ -808,32 +782,6 @@
       "verificationStatus": "image-derived"
     },
     {
-      "id": "keangnam-f04-wall-032",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 1860,
-        "y": 2875
-      },
-      "end": {
-        "x": 1860,
-        "y": 3275
-      },
-      "points": [
-        {
-          "x": 1860,
-          "y": 2875
-        },
-        {
-          "x": 1860,
-          "y": 3275
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
       "id": "keangnam-f04-wall-033",
       "floorId": "keangnam-floor-04",
       "kind": "exterior",
@@ -856,58 +804,6 @@
         }
       ],
       "thickness": 20,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-034",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 1860,
-        "y": 3275
-      },
-      "end": {
-        "x": 1990,
-        "y": 3275
-      },
-      "points": [
-        {
-          "x": 1860,
-          "y": 3275
-        },
-        {
-          "x": 1990,
-          "y": 3275
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-035",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 2055,
-        "y": 3275
-      },
-      "end": {
-        "x": 2115,
-        "y": 3275
-      },
-      "points": [
-        {
-          "x": 2055,
-          "y": 3275
-        },
-        {
-          "x": 2115,
-          "y": 3275
-        }
-      ],
-      "thickness": 12,
       "blocksNavigation": true,
       "verificationStatus": "image-derived"
     },
@@ -1328,32 +1224,6 @@
       "verificationStatus": "image-derived"
     },
     {
-      "id": "keangnam-f04-wall-052",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 2115,
-        "y": 2875
-      },
-      "end": {
-        "x": 2115,
-        "y": 3040
-      },
-      "points": [
-        {
-          "x": 2115,
-          "y": 2875
-        },
-        {
-          "x": 2115,
-          "y": 3040
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
       "id": "keangnam-f04-wall-053",
       "floorId": "keangnam-floor-04",
       "kind": "exterior",
@@ -1376,84 +1246,6 @@
         }
       ],
       "thickness": 20,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-054",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 2115,
-        "y": 3040
-      },
-      "end": {
-        "x": 2275,
-        "y": 3040
-      },
-      "points": [
-        {
-          "x": 2115,
-          "y": 3040
-        },
-        {
-          "x": 2275,
-          "y": 3040
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-055",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 2115,
-        "y": 3115
-      },
-      "end": {
-        "x": 2115,
-        "y": 3275
-      },
-      "points": [
-        {
-          "x": 2115,
-          "y": 3115
-        },
-        {
-          "x": 2115,
-          "y": 3275
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-056",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 2115,
-        "y": 3115
-      },
-      "end": {
-        "x": 2275,
-        "y": 3115
-      },
-      "points": [
-        {
-          "x": 2115,
-          "y": 3115
-        },
-        {
-          "x": 2275,
-          "y": 3115
-        }
-      ],
-      "thickness": 12,
       "blocksNavigation": true,
       "verificationStatus": "image-derived"
     },
@@ -1796,32 +1588,6 @@
       "verificationStatus": "image-derived"
     },
     {
-      "id": "keangnam-f04-wall-070",
-      "floorId": "keangnam-floor-04",
-      "kind": "core",
-      "start": {
-        "x": 2275,
-        "y": 2875
-      },
-      "end": {
-        "x": 2275,
-        "y": 3040
-      },
-      "points": [
-        {
-          "x": 2275,
-          "y": 2875
-        },
-        {
-          "x": 2275,
-          "y": 3040
-        }
-      ],
-      "thickness": 18,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
       "id": "keangnam-f04-wall-071",
       "floorId": "keangnam-floor-04",
       "kind": "exterior",
@@ -1848,32 +1614,6 @@
       "verificationStatus": "image-derived"
     },
     {
-      "id": "keangnam-f04-wall-072",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 2275,
-        "y": 3040
-      },
-      "end": {
-        "x": 2275,
-        "y": 3115
-      },
-      "points": [
-        {
-          "x": 2275,
-          "y": 3040
-        },
-        {
-          "x": 2275,
-          "y": 3115
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
       "id": "keangnam-f04-wall-073",
       "floorId": "keangnam-floor-04",
       "kind": "core",
@@ -1896,32 +1636,6 @@
         }
       ],
       "thickness": 18,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-074",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 2275,
-        "y": 3115
-      },
-      "end": {
-        "x": 2275,
-        "y": 3275
-      },
-      "points": [
-        {
-          "x": 2275,
-          "y": 3115
-        },
-        {
-          "x": 2275,
-          "y": 3275
-        }
-      ],
-      "thickness": 12,
       "blocksNavigation": true,
       "verificationStatus": "image-derived"
     },
@@ -5020,58 +4734,6 @@
       "verificationStatus": "image-derived"
     },
     {
-      "id": "keangnam-f04-wall-194",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 4590,
-        "y": 3340
-      },
-      "end": {
-        "x": 4750,
-        "y": 3340
-      },
-      "points": [
-        {
-          "x": 4590,
-          "y": 3340
-        },
-        {
-          "x": 4750,
-          "y": 3340
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-195",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 4900,
-        "y": 3340
-      },
-      "end": {
-        "x": 5310,
-        "y": 3340
-      },
-      "points": [
-        {
-          "x": 4900,
-          "y": 3340
-        },
-        {
-          "x": 5310,
-          "y": 3340
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
       "id": "keangnam-f04-wall-196",
       "floorId": "keangnam-floor-04",
       "kind": "partition",
@@ -5514,32 +5176,6 @@
       "verificationStatus": "image-derived"
     },
     {
-      "id": "keangnam-f04-wall-213",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 5030,
-        "y": 4530
-      },
-      "end": {
-        "x": 5030,
-        "y": 4715
-      },
-      "points": [
-        {
-          "x": 5030,
-          "y": 4530
-        },
-        {
-          "x": 5030,
-          "y": 4715
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
       "id": "keangnam-f04-wall-214",
       "floorId": "keangnam-floor-04",
       "kind": "core",
@@ -5562,110 +5198,6 @@
         }
       ],
       "thickness": 18,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-215",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 5030,
-        "y": 4715
-      },
-      "end": {
-        "x": 5030,
-        "y": 4720
-      },
-      "points": [
-        {
-          "x": 5030,
-          "y": 4715
-        },
-        {
-          "x": 5030,
-          "y": 4720
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-216",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 5030,
-        "y": 4720
-      },
-      "end": {
-        "x": 5150,
-        "y": 4720
-      },
-      "points": [
-        {
-          "x": 5030,
-          "y": 4720
-        },
-        {
-          "x": 5150,
-          "y": 4720
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-217",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 5700,
-        "y": 4720
-      },
-      "end": {
-        "x": 5825,
-        "y": 4720
-      },
-      "points": [
-        {
-          "x": 5700,
-          "y": 4720
-        },
-        {
-          "x": 5825,
-          "y": 4720
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-218",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 5244,
-        "y": 2875
-      },
-      "end": {
-        "x": 5244,
-        "y": 2880
-      },
-      "points": [
-        {
-          "x": 5244,
-          "y": 2875
-        },
-        {
-          "x": 5244,
-          "y": 2880
-        }
-      ],
-      "thickness": 12,
       "blocksNavigation": true,
       "verificationStatus": "image-derived"
     },
@@ -5715,32 +5247,6 @@
         {
           "x": 5840,
           "y": 2875
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-221",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 5244,
-        "y": 2880
-      },
-      "end": {
-        "x": 5310,
-        "y": 2880
-      },
-      "points": [
-        {
-          "x": 5244,
-          "y": 2880
-        },
-        {
-          "x": 5310,
-          "y": 2880
         }
       ],
       "thickness": 12,
@@ -5845,32 +5351,6 @@
         {
           "x": 5840,
           "y": 2450
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-226",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 5310,
-        "y": 2880
-      },
-      "end": {
-        "x": 5310,
-        "y": 3340
-      },
-      "points": [
-        {
-          "x": 5310,
-          "y": 2880
-        },
-        {
-          "x": 5310,
-          "y": 3340
         }
       ],
       "thickness": 12,
@@ -6963,32 +6443,6 @@
         {
           "x": 5825,
           "y": 4530
-        }
-      ],
-      "thickness": 12,
-      "blocksNavigation": true,
-      "verificationStatus": "image-derived"
-    },
-    {
-      "id": "keangnam-f04-wall-269",
-      "floorId": "keangnam-floor-04",
-      "kind": "partition",
-      "start": {
-        "x": 5825,
-        "y": 4530
-      },
-      "end": {
-        "x": 5825,
-        "y": 4720
-      },
-      "points": [
-        {
-          "x": 5825,
-          "y": 4530
-        },
-        {
-          "x": 5825,
-          "y": 4720
         }
       ],
       "thickness": 12,

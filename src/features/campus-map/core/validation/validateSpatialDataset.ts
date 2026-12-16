@@ -58,7 +58,6 @@ export const EXPECTED_KEANGNAM_F04_CODED_ROOMS_BY_ZONE: Readonly<
     'C02',
     'C03',
     'C04',
-    'C05',
     'C06',
     'C08',
     'C10',
@@ -912,11 +911,11 @@ export function validateSpatialDataset(
 
   // 9. Keangnam Level 04 Domain-Specific Architectural & Topological Invariants
   if (enforceKeangnam) {
-    // 9a. Exact 59 coded rooms & zero fabricated odd C07..C25 codes
-    if (codedRooms.length !== 59) {
+    // 9a. Exact 58 coded rooms & zero fabricated odd C07..C25 codes
+    if (codedRooms.length !== 58) {
       pushError(
         'KEANGNAM_CODED_ROOM_COUNT',
-        `Expected exactly 59 coded rooms on Keangnam Floor 04, found ${codedRooms.length}.`,
+        `Expected exactly 58 coded rooms on Keangnam Floor 04, found ${codedRooms.length}.`,
       );
     }
 

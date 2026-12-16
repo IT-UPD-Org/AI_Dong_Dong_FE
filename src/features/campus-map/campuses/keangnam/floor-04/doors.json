@@ -752,31 +752,6 @@
       "verificationStatus": "image-derived"
     },
     {
-      "id": "keangnam-f04-door-c05",
-      "floorId": "keangnam-floor-04",
-      "roomId": "keangnam-f04-c05",
-      "connectsToId": "keangnam-f04-corridor-c-north",
-      "position": {
-        "x": 2022,
-        "y": 3275
-      },
-      "segment": {
-        "start": {
-          "x": 1990,
-          "y": 3275
-        },
-        "end": {
-          "x": 2055,
-          "y": 3275
-        }
-      },
-      "width": 65,
-      "kind": "single",
-      "traversable": true,
-      "accessStatus": "unknown",
-      "verificationStatus": "image-derived"
-    },
-    {
       "id": "keangnam-f04-door-c06",
       "floorId": "keangnam-floor-04",
       "roomId": "keangnam-f04-c06",

@@ -653,6 +653,12 @@ function buildDashedPartitionGroup(
   return group;
 }
 
+/** Open-plan spaces where door threshold bars should not be rendered. */
+const HIDDEN_DOOR_ROOM_IDS = new Set([
+  'keangnam-f04-space-canteen',
+  'keangnam-f04-space-open-space',
+]);
+
 /**
  * Builds subtle architectural floor threshold strips at doorway openings.
  */
@@ -664,6 +670,7 @@ function buildDoorThresholdsMesh(
   const geos: THREE.BufferGeometry[] = [];
 
   for (const door of doors) {
+    if (door.roomId && HIDDEN_DOOR_ROOM_IDS.has(door.roomId)) continue;
     const a = canonicalToWorld(door.segment.start, transform, 0);
     const b = canonicalToWorld(door.segment.end, transform, 0);
     const dx = b.x - a.x;
@@ -698,8 +705,8 @@ function buildDoorThresholdsMesh(
   return mesh;
 }
 
-function getRoomHeight(kind: SpatialRoomKind): number {
-  switch (kind) {
+function getRoomHeight(room: SpatialRoom): number {
+  switch (room.kind) {
     case 'coded_room':
       return ARCHITECTURAL_ELEVATIONS.codedRoomHeight;
     case 'functional_space':
@@ -915,7 +922,7 @@ export function buildExtrudedFloorSceneData(
   for (const room of dataset.rooms) {
     roomCountsByKind[room.kind] += 1;
     const baseY = ARCHITECTURAL_ELEVATIONS.roomBaseY;
-    const height = getRoomHeight(room.kind);
+    const height = getRoomHeight(room);
     const topY = baseY + height;
 
     const roomGeo = createExtrudedPolygonGeometry(room.polygon, baseY, height, transform);
