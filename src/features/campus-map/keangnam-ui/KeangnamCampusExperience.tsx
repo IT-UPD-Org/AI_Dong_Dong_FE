@@ -293,6 +293,14 @@ function KeangnamCampusExperienceCore({
 
   const renderer2dRef = useRef<Keangnam2DRendererHandle | null>(null);
   const renderer25dRef = useRef<Keangnam25DRendererHandle | null>(null);
+  const [renderer25dMountTick, setRenderer25dMountTick] = useState(0);
+  const attach25dRef = useCallback((node: Keangnam25DRendererHandle | null) => {
+    const wasNull = renderer25dRef.current === null;
+    renderer25dRef.current = node;
+    if (wasNull && node !== null) {
+      setRenderer25dMountTick((tick) => tick + 1);
+    }
+  }, []);
   const latestViewportRef = useRef<ViewportState | null>(null);
   const [sharedViewport, setSharedViewport] = useState<ViewportState | null>(null);
 
@@ -358,11 +366,12 @@ function KeangnamCampusExperienceCore({
 
       const spanX = Math.max(900, bbox.maxX - bbox.minX);
       const spanY = Math.max(700, bbox.maxY - bbox.minY);
+      const leftPadFactor = window.innerWidth < 1280 ? 0.92 : 0.52;
       return {
-        minX: leftOpen ? bbox.minX - spanX * 0.28 : bbox.minX,
-        maxX: rightOpen ? bbox.maxX + spanX * 0.24 : bbox.maxX,
-        minY: bbox.minY - spanY * 0.14,
-        maxY: bbox.maxY + spanY * 0.12,
+        minX: leftOpen ? bbox.minX - spanX * leftPadFactor : bbox.minX,
+        maxX: rightOpen ? bbox.maxX + spanX * 0.28 : bbox.maxX,
+        minY: bbox.minY - spanY * 0.16,
+        maxY: bbox.maxY + spanY * 0.14,
       };
     },
     [routePanelOpen, selection.selectedEntityId],
@@ -722,19 +731,26 @@ function KeangnamCampusExperienceCore({
     [dataset, routeComputation, routeDestinationId, routeEndpoints, routeOriginId],
   );
 
-  // Frame active route bounds when a valid route is computed (accounting for open side panels on desktop)
+  // Frame active route bounds when a valid route is computed (accounting for open side panels & lazy 2.5D mount)
   useEffect(() => {
     if (!activeRouteResult || activeRouteResult.points.length < 2) return;
-    const bbox = padBoundsForOpenPanels(
-      computeBoundingBox(activeRouteResult.points),
-      { hasLeftPanel: routePanelOpen },
-    );
+    const rawBbox = computeBoundingBox(activeRouteResult.points);
     if (activeRendererMode === '2d') {
-      renderer2dRef.current?.focusBounds(bbox);
+      // Keangnam2DRenderer measures live floating HUD side panels via measureAutoHudSafeInsetsPx
+      renderer2dRef.current?.focusBounds(rawBbox);
     } else {
-      renderer25dRef.current?.focusBounds(bbox);
+      const paddedBbox = padBoundsForOpenPanels(rawBbox, {
+        hasLeftPanel: routePanelOpen,
+      });
+      renderer25dRef.current?.focusBounds(paddedBbox);
     }
-  }, [activeRendererMode, activeRouteResult, padBoundsForOpenPanels, routePanelOpen]);
+  }, [
+    activeRendererMode,
+    activeRouteResult,
+    padBoundsForOpenPanels,
+    renderer25dMountTick,
+    routePanelOpen,
+  ]);
 
   const handleRouteOriginChange = useCallback(
     (nextOriginId: string) => {
@@ -986,7 +1002,7 @@ function KeangnamCampusExperienceCore({
           }
         >
           <LazyKeangnam25DRenderer
-            ref={renderer25dRef}
+            ref={attach25dRef}
             dataset={dataset}
             themeMode={themeMode}
             selectedRoomId={selection.selectedRoomId}

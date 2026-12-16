@@ -54,11 +54,20 @@
   user-select: none;
 }
 
-/* Static final state by default; opt-in to gentle non-flashing destination ripple only when motion is allowed */
+/* Static final state by default; opt-in to smooth dash flow & gentle destination ripple only when motion is allowed */
 .kgn-route-dest-pulse {
   transform-box: fill-box;
   transform-origin: center;
   opacity: 0.28;
+}
+
+@keyframes kgn-route-dash-flow {
+  from {
+    stroke-dashoffset: 224;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 @keyframes kgn-route-dest-ripple {
@@ -77,6 +86,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .kgn-route-path-flow {
+    animation: kgn-route-dash-flow 1.35s linear infinite;
+  }
+
   .kgn-route-dest-pulse {
     animation: kgn-route-dest-ripple 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   }

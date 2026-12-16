@@ -1598,7 +1598,7 @@ export const Keangnam2DRenderer = forwardRef<
             })}
           </g>
 
-          {/* LAYER 9: Active Indoor Navigation Route (halo, primary #2563EB path, flow chevrons, origin & pulsing destination) */}
+          {/* LAYER 9: Active Indoor Navigation Route (halo, emerald dashed flowing path, chevrons, green origin & red destination pin) */}
           <g data-layer="9-route-layer" pointerEvents="none" aria-hidden="true">
             {activeRoute && activeRoute.points.length >= 2 && (
               <g
@@ -1610,25 +1610,27 @@ export const Keangnam2DRenderer = forwardRef<
                   d={pointsToSvgPath(activeRoute.points, false)}
                   fill="none"
                   stroke={tokens.map.navigationRouteHalo}
-                  strokeWidth={48}
+                  strokeWidth={54}
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  strokeOpacity={0.95}
+                  strokeOpacity={0.94}
                   data-route-halo="true"
                 />
 
-                {/* Primary route vector path */}
+                {/* Primary emerald-green dashed route vector path (matches CS2 wayfinding style) */}
                 <path
                   d={pointsToSvgPath(activeRoute.points, false)}
                   fill="none"
                   stroke={tokens.map.navigationRoute}
-                  strokeWidth={24}
+                  strokeWidth={28}
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  strokeDasharray="66 46"
+                  className="kgn-route-path-flow"
                   data-route-path="true"
                 />
 
-                {/* Directional flow chevrons */}
+                {/* Directional flow chevrons with halo backing for crisp contrast over dashes or gaps */}
                 {routeChevrons.map((chev, idx) => (
                   <g
                     key={`chev-${idx}`}
@@ -1636,9 +1638,17 @@ export const Keangnam2DRenderer = forwardRef<
                     data-route-chevron="true"
                   >
                     <path
-                      d="M -14 -12 L 8 0 L -14 12"
+                      d="M -16 -13 L 10 0 L -16 13"
                       fill="none"
                       stroke={tokens.map.navigationRouteHalo}
+                      strokeWidth={18}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M -16 -13 L 10 0 L -16 13"
+                      fill="none"
+                      stroke={tokens.map.navigationStartMarker}
                       strokeWidth={8}
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -1646,7 +1656,7 @@ export const Keangnam2DRenderer = forwardRef<
                   </g>
                 ))}
 
-                {/* Origin pin */}
+                {/* Origin pin (concentric emerald marker matching CS2) */}
                 <g
                   transform={`translate(${activeRoute.points[0].x}, ${activeRoute.points[0].y})`}
                   data-route-marker="origin"
@@ -1654,20 +1664,28 @@ export const Keangnam2DRenderer = forwardRef<
                   <circle
                     cx={0}
                     cy={0}
-                    r={54}
-                    fill={tokens.map.navigationRouteHalo}
-                    fillOpacity={0.95}
+                    r={64}
+                    fill={tokens.map.navigationRoute}
+                    fillOpacity={0.2}
+                    stroke={tokens.map.navigationRoute}
+                    strokeWidth={10}
                   />
                   <circle
                     cx={0}
                     cy={0}
-                    r={38}
+                    r={40}
+                    fill={tokens.map.navigationRouteHalo}
+                    fillOpacity={0.98}
+                  />
+                  <circle
+                    cx={0}
+                    cy={0}
+                    r={26}
                     fill={tokens.map.navigationStartMarker}
                   />
-                  <circle cx={0} cy={0} r={14} fill={tokens.map.navigationRouteHalo} />
                 </g>
 
-                {/* Pulsing destination target marker */}
+                {/* Vivid red destination target marker & teardrop map pin */}
                 <g
                   transform={`translate(${activeRoute.points[activeRoute.points.length - 1].x}, ${activeRoute.points[activeRoute.points.length - 1].y})`}
                   data-route-marker="destination"
@@ -1676,23 +1694,38 @@ export const Keangnam2DRenderer = forwardRef<
                     className="kgn-route-dest-pulse"
                     cx={0}
                     cy={0}
-                    r={74}
+                    r={82}
                     fill={tokens.map.navigationEndMarker}
+                  />
+                  <ellipse
+                    cx={0}
+                    cy={8}
+                    rx={38}
+                    ry={15}
+                    fill="rgba(15, 23, 42, 0.22)"
                   />
                   <circle
                     cx={0}
                     cy={0}
-                    r={56}
+                    r={44}
                     fill={tokens.map.navigationRouteHalo}
                     fillOpacity={0.96}
                   />
                   <circle
                     cx={0}
                     cy={0}
-                    r={40}
+                    r={28}
                     fill={tokens.map.navigationEndMarker}
                   />
-                  <circle cx={0} cy={0} r={15} fill={tokens.map.navigationRouteHalo} />
+                  <path
+                    d="M 0 0 C -18 -54 -62 -82 -62 -128 A 62 62 0 1 1 62 -128 C 62 -82 18 -54 0 0 Z"
+                    fill={tokens.map.navigationEndMarker}
+                    stroke={tokens.map.navigationRouteHalo}
+                    strokeWidth={12}
+                    strokeLinejoin="round"
+                    data-route-dest-pin="true"
+                  />
+                  <circle cx={0} cy={-128} r={22} fill="#FFFFFF" />
                 </g>
               </g>
             )}

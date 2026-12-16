@@ -55,9 +55,10 @@ function Swatch({ kind }: { readonly kind: LegendSwatchKind }) {
     return (
       <span
         aria-hidden="true"
-        className="flex h-3.5 w-5 shrink-0 items-center justify-center"
+        className="flex h-3.5 w-6 shrink-0 items-center gap-0.5"
       >
-        <span className="h-0.5 w-5 rounded-full bg-[var(--kgn-nav)]" />
+        <span className="h-0 flex-1 border-t-2 border-dashed border-[var(--kgn-nav)]" />
+        <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--kgn-dest)]" />
       </span>
     );
   }

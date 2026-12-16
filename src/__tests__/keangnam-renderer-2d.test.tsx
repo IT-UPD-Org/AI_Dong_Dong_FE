@@ -396,7 +396,7 @@ describe('Keangnam2DRenderer — room/POI selection, multi-room A05 highlight, r
     ).toBeInTheDocument();
   });
 
-  it('renders active navigation route with halo, #2563EB path, directional chevrons, origin pin, and destination target', () => {
+  it('renders active navigation route with halo, emerald green dashed path, directional chevrons, green origin pin, and red destination pin', () => {
     const { container, rerender } = render(
       <Keangnam2DRenderer dataset={KEANGNAM_FLOOR_04_DATASET} activeRoute={null} />,
     );
@@ -410,15 +410,18 @@ describe('Keangnam2DRenderer — room/POI selection, multi-room A05 highlight, r
 
     const routePath = routeLayer?.querySelector('[data-route-path="true"]');
     expect(routePath).toBeInTheDocument();
-    expect(routePath).toHaveAttribute('stroke', '#2563EB');
+    expect(routePath).toHaveAttribute('stroke', '#00A86B');
+    expect(routePath).toHaveAttribute('stroke-dasharray');
     expect(routeLayer?.querySelector('[data-route-halo="true"]')).toBeInTheDocument();
     expect(
       routeLayer?.querySelectorAll('[data-route-chevron="true"]').length,
     ).toBeGreaterThan(0);
     expect(routeLayer?.querySelector('[data-route-marker="origin"]')).toBeInTheDocument();
-    expect(
-      routeLayer?.querySelector('[data-route-marker="destination"]'),
-    ).toBeInTheDocument();
+    const destMarker = routeLayer?.querySelector('[data-route-marker="destination"]');
+    expect(destMarker).toBeInTheDocument();
+    const destPin = destMarker?.querySelector('[data-route-dest-pin="true"]');
+    expect(destPin).toBeInTheDocument();
+    expect(destPin).toHaveAttribute('fill', '#DC2626');
   });
 
   it('keeps AsiaCALL 2026 event overlay strictly OFF by default and renders plenary/parallel/Check-in/canteen subtitle when active', () => {

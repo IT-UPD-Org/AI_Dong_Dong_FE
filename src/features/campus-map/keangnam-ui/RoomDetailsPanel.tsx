@@ -62,7 +62,7 @@ function VerificationBadge({
     return (
       <span
         data-testid="room-verification-badge"
-        className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-[var(--kgn-nav-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--kgn-nav-text)] dark:border-blue-900"
+        className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300"
       >
         <FileSearch className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span>{label}</span>

@@ -344,7 +344,7 @@ export function RoutePanel({
                   <span
                     className={`kgn-tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${
                       step.direction === 'arrive'
-                        ? 'bg-[var(--kgn-nav)] text-white'
+                        ? 'bg-[var(--kgn-dest)] text-white'
                         : step.direction === 'start'
                           ? 'bg-[var(--kgn-jade)] text-white'
                           : 'bg-[var(--kgn-panel-subtle)] text-[var(--kgn-text-secondary)]'

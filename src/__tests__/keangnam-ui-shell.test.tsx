@@ -202,7 +202,8 @@ describe('Design tokens', () => {
     expect(light.map.wallStroke).toBe('#CBD5E1');
     expect(light.text.primary).toBe('#172033');
     expect(light.text.muted).toBe('#64748B');
-    expect(light.map.navigationRoute).toBe('#2563EB');
+    expect(light.map.navigationRoute).toBe('#00A86B');
+    expect(light.map.navigationEndMarker).toBe('#DC2626');
     expect(light.map.roomSelectedFill).toBe('#10B981');
     expect(light.map.unknownCoreFill).toBe('#E2E8F0');
 
@@ -211,7 +212,8 @@ describe('Design tokens', () => {
     expect(dark.map.wallStroke).toBe('#475569');
     expect(dark.text.primary).toBe('#F1F5F9');
     expect(dark.text.muted).toBe('#94A3B8');
-    expect(dark.map.navigationRoute).toBe('#3B82F6');
+    expect(dark.map.navigationRoute).toBe('#10B981');
+    expect(dark.map.navigationEndMarker).toBe('#EF4444');
     expect(dark.map.unknownCoreFill).toBe('#1E293B');
 
     expect(getCategoryVisualToken('library', 'light').fill).toBe(

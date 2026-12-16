@@ -32,34 +32,92 @@ import type {
  * Strictly low-profile so interiors, doorway openings, and room labels stay completely unobstructed.
  */
 export const ARCHITECTURAL_ELEVATIONS = {
-  floorSlabBaseY: -0.6,
-  floorSlabHeight: 0.6,
+  floorSlabBaseY: -0.65,
+  floorSlabHeight: 0.65,
   corridorBaseY: 0.005,
-  corridorHeight: 0.035,
-  roomBaseY: 0.045,
-  codedRoomHeight: 0.115,
-  functionalSpaceHeight: 0.135,
-  unmappedAreaHeight: 0.24,
-  buildingCoreHeight: 1.05,
+  corridorHeight: 0.03,
+  roomBaseY: 0.04,
+  codedRoomHeight: 0.11,
+  functionalSpaceHeight: 0.13,
+  unmappedAreaHeight: 0.22,
+  buildingCoreHeight: 0.96,
   selectedLiftY: 0.11,
   hoveredLiftY: 0.04,
   highlightedLiftY: 0.055,
   decorativeArcOffsetY: 0.03,
-  doorThresholdBaseY: 0.162,
+  doorThresholdBaseY: 0.155,
   doorThresholdHeight: 0.025,
-  wallBaseY: 0.045,
-  exteriorWallHeight: 1.8,
-  coreWallHeight: 1.5,
-  partitionWallHeight: 1.2,
-  columnHeight: 1.72,
-  dashedPartitionBaseY: 0.165,
-  dashedPartitionCurbHeight: 0.14,
-  eventCheckinBaseY: 0.17,
-  eventCheckinHeight: 0.16,
-  routeHaloY: 0.28,
-  routeRibbonY: 0.34,
-  routeMarkerY: 0.38,
+  wallBaseY: 0.04,
+  exteriorWallHeight: 1.38,
+  coreWallHeight: 1.18,
+  partitionWallHeight: 0.92,
+  columnHeight: 1.32,
+  dashedPartitionBaseY: 0.16,
+  dashedPartitionCurbHeight: 0.13,
+  eventCheckinBaseY: 0.165,
+  eventCheckinHeight: 0.15,
+  routeHaloY: 0.3,
+  routeRibbonY: 0.36,
+  routeMarkerY: 0.4,
 } as const;
+
+interface Architectural25DPalette {
+  readonly floorOutline: string;
+  readonly corridorFill: string;
+  readonly wallTop: string;
+  readonly wallSide: string;
+  readonly wallExteriorTop: string;
+  readonly wallExteriorSide: string;
+  readonly coreWallTop: string;
+  readonly coreWallSide: string;
+  readonly columnTop: string;
+  readonly columnSide: string;
+  readonly wallEdges: string;
+  readonly wallEdgesOpacity: number;
+  readonly dropShadow: string;
+  readonly dropShadowOpacity: number;
+}
+
+function getArchitectural25DPalette(
+  themeMode: ThemeMode,
+  tokens: KeangnamThemeTokens,
+): Architectural25DPalette {
+  if (themeMode === 'dark') {
+    return {
+      floorOutline: '#64748B',
+      corridorFill: '#0F172A',
+      wallTop: tokens.map.wallExtrusionTop,
+      wallSide: tokens.map.wallExtrusionSide,
+      wallExteriorTop: '#64748B',
+      wallExteriorSide: '#334155',
+      coreWallTop: '#3F516B',
+      coreWallSide: '#263449',
+      columnTop: '#64748B',
+      columnSide: '#3B4D66',
+      wallEdges: '#94A3B8',
+      wallEdgesOpacity: 0.34,
+      dropShadow: '#020617',
+      dropShadowOpacity: 0.45,
+    };
+  }
+
+  return {
+    floorOutline: '#94A3B8',
+    corridorFill: '#EAF0F6',
+    wallTop: tokens.map.wallExtrusionTop,
+    wallSide: tokens.map.wallExtrusionSide,
+    wallExteriorTop: '#F1F5F9',
+    wallExteriorSide: '#CBD5E1',
+    coreWallTop: '#E2E8F0',
+    coreWallSide: '#CBD5E1',
+    columnTop: '#E2E8F0',
+    columnSide: '#CBD5E1',
+    wallEdges: '#94A3B8',
+    wallEdgesOpacity: 0.42,
+    dropShadow: '#64748B',
+    dropShadowOpacity: 0.12,
+  };
+}
 
 /**
  * Creates the deterministic canonical -> 3D world transform anchored at `floor.bounds` center
@@ -681,6 +739,7 @@ export function buildExtrudedFloorSceneData(
   },
 ): ExtrudedFloorSceneData {
   const tokens = getKeangnamThemeTokens(themeMode);
+  const archPalette = getArchitectural25DPalette(themeMode, tokens);
   const transform = createCanonicalToWorldTransform(dataset.floor);
   const rootGroup = new THREE.Group();
   rootGroup.name = `floor-25d-${dataset.floor.id}`;
@@ -688,58 +747,69 @@ export function buildExtrudedFloorSceneData(
   // Shared materials (updated in-place when theme switches — zero geometry rebuild).
   const floorSlabMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(tokens.map.floorFill),
-    roughness: 0.92,
-    metalness: 0.02,
+    roughness: 0.88,
+    metalness: 0.0,
   });
   const floorOutlineMat = new THREE.LineBasicMaterial({
-    color: new THREE.Color(tokens.map.wallExteriorStroke),
+    color: new THREE.Color(archPalette.floorOutline),
     transparent: true,
-    opacity: 0.55,
+    opacity: 0.65,
+  });
+  const wallEdgesMat = new THREE.LineBasicMaterial({
+    color: new THREE.Color(archPalette.wallEdges),
+    transparent: true,
+    opacity: archPalette.wallEdgesOpacity,
+  });
+  const dropShadowMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(archPalette.dropShadow),
+    transparent: true,
+    opacity: archPalette.dropShadowOpacity,
+    depthWrite: false,
   });
   const corridorMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(tokens.map.corridorFill),
-    roughness: 0.95,
+    color: new THREE.Color(archPalette.corridorFill),
+    roughness: 0.86,
     metalness: 0.0,
   });
   const wallTopMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(tokens.map.wallExtrusionTop),
-    roughness: 0.72,
-    metalness: 0.04,
+    color: new THREE.Color(archPalette.wallTop),
+    roughness: 0.65,
+    metalness: 0.0,
   });
   const wallSideMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(tokens.map.wallExtrusionSide),
-    roughness: 0.85,
-    metalness: 0.04,
+    color: new THREE.Color(archPalette.wallSide),
+    roughness: 0.8,
+    metalness: 0.0,
   });
   const wallExteriorTopMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(tokens.map.wallExteriorStroke),
-    roughness: 0.68,
-    metalness: 0.06,
+    color: new THREE.Color(archPalette.wallExteriorTop),
+    roughness: 0.62,
+    metalness: 0.0,
   });
   const wallExteriorSideMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(tokens.map.wallExtrusionSide),
-    roughness: 0.82,
-    metalness: 0.05,
+    color: new THREE.Color(archPalette.wallExteriorSide),
+    roughness: 0.78,
+    metalness: 0.0,
   });
   const coreWallTopMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(tokens.map.unknownCoreHatch),
-    roughness: 0.78,
-    metalness: 0.04,
+    color: new THREE.Color(archPalette.coreWallTop),
+    roughness: 0.74,
+    metalness: 0.0,
   });
   const coreWallSideMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(tokens.map.unknownCoreFill),
-    roughness: 0.88,
-    metalness: 0.03,
+    color: new THREE.Color(archPalette.coreWallSide),
+    roughness: 0.84,
+    metalness: 0.0,
   });
   const columnTopMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(tokens.map.wallExteriorStroke),
+    color: new THREE.Color(archPalette.columnTop),
     roughness: 0.65,
-    metalness: 0.08,
+    metalness: 0.02,
   });
   const columnSideMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(tokens.map.wallExtrusionSide),
-    roughness: 0.8,
-    metalness: 0.06,
+    color: new THREE.Color(archPalette.columnSide),
+    roughness: 0.78,
+    metalness: 0.02,
   });
   const dashedLineMat = new THREE.LineDashedMaterial({
     color: new THREE.Color(tokens.map.wallExteriorStroke),
@@ -747,24 +817,36 @@ export function buildExtrudedFloorSceneData(
     gapSize: 0.4,
   });
   const dashedCurbMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(tokens.map.wallExtrusionTop),
+    color: new THREE.Color(archPalette.wallSide),
     roughness: 0.8,
-    metalness: 0.02,
+    metalness: 0.0,
     transparent: true,
     opacity: 0.75,
   });
   const doorThresholdMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(tokens.map.doorStroke),
     roughness: 0.65,
-    metalness: 0.04,
+    metalness: 0.02,
     transparent: true,
-    opacity: 0.48,
+    opacity: 0.52,
   });
   const decorativeArcMat = new THREE.LineBasicMaterial({
     color: new THREE.Color(tokens.map.roomStroke),
     transparent: true,
-    opacity: 0.75,
+    opacity: 0.78,
   });
+
+  // 0. Subtle Grounding Drop Shadow Plate beneath the architectural plinth
+  const dropShadowGeo = createExtrudedPolygonGeometry(
+    dataset.floor.polygon,
+    ARCHITECTURAL_ELEVATIONS.floorSlabBaseY - 0.04,
+    0.02,
+    transform,
+  );
+  const dropShadowMesh = new THREE.Mesh(dropShadowGeo, dropShadowMat);
+  dropShadowMesh.name = 'base-floor-drop-shadow';
+  dropShadowMesh.position.set(0.85, 0, 1.05);
+  rootGroup.add(dropShadowMesh);
 
   // 1. Base Architectural Floor Slab (MINOR-1: seamless floor fill beneath all corridors & vestibules)
   const floorSlabGeo = createExtrudedPolygonGeometry(
@@ -777,6 +859,11 @@ export function buildExtrudedFloorSceneData(
   floorSlabMesh.name = 'base-floor-slab';
   floorSlabMesh.receiveShadow = true;
   rootGroup.add(floorSlabMesh);
+
+  const floorSlabEdgesGeo = new THREE.EdgesGeometry(floorSlabGeo, 28);
+  const floorSlabEdges = new THREE.LineSegments(floorSlabEdgesGeo, wallEdgesMat);
+  floorSlabEdges.name = 'base-floor-slab-edges';
+  rootGroup.add(floorSlabEdges);
 
   const floorOutlineGeo = createPolygonTopOutlineGeometry(
     dataset.floor.polygon,
@@ -1002,6 +1089,12 @@ export function buildExtrudedFloorSceneData(
     mesh.castShadow = castShadow;
     mesh.receiveShadow = true;
     wallsGroup.add(mesh);
+
+    const edgesGeo = new THREE.EdgesGeometry(merged, 28);
+    const edges = new THREE.LineSegments(edgesGeo, wallEdgesMat);
+    edges.name = `${name}-edges`;
+    wallsGroup.add(edges);
+
     return mesh;
   };
 
@@ -1162,6 +1255,8 @@ export function buildExtrudedFloorSceneData(
       dashedCurb: dashedCurbMat,
       doorThreshold: doorThresholdMat,
       decorativeArc: decorativeArcMat,
+      wallEdges: wallEdgesMat,
+      dropShadow: dropShadowMat,
     },
     metrics,
   };
@@ -1191,24 +1286,29 @@ export function applyVisualStateToSceneData(
   state: SceneVisualState,
 ): void {
   const tokens = getKeangnamThemeTokens(state.themeMode);
+  const archPalette = getArchitectural25DPalette(state.themeMode, tokens);
   const mats = sceneData.materials;
 
   // Update architectural base & wall materials for light/dark theme
   mats.floorSlab.color.set(tokens.map.floorFill);
-  mats.floorOutline.color.set(tokens.map.wallExteriorStroke);
-  mats.corridor.color.set(tokens.map.corridorFill);
-  mats.wallTop.color.set(tokens.map.wallExtrusionTop);
-  mats.wallSide.color.set(tokens.map.wallExtrusionSide);
-  mats.wallExteriorTop.color.set(tokens.map.wallExteriorStroke);
-  mats.wallExteriorSide.color.set(tokens.map.wallExtrusionSide);
-  mats.coreWallTop.color.set(tokens.map.unknownCoreHatch);
-  mats.coreWallSide.color.set(tokens.map.unknownCoreFill);
-  mats.columnTop.color.set(tokens.map.wallExteriorStroke);
-  mats.columnSide.color.set(tokens.map.wallExtrusionSide);
+  mats.floorOutline.color.set(archPalette.floorOutline);
+  mats.corridor.color.set(archPalette.corridorFill);
+  mats.wallTop.color.set(archPalette.wallTop);
+  mats.wallSide.color.set(archPalette.wallSide);
+  mats.wallExteriorTop.color.set(archPalette.wallExteriorTop);
+  mats.wallExteriorSide.color.set(archPalette.wallExteriorSide);
+  mats.coreWallTop.color.set(archPalette.coreWallTop);
+  mats.coreWallSide.color.set(archPalette.coreWallSide);
+  mats.columnTop.color.set(archPalette.columnTop);
+  mats.columnSide.color.set(archPalette.columnSide);
   mats.dashedLine.color.set(tokens.map.wallExteriorStroke);
-  mats.dashedCurb.color.set(tokens.map.wallExtrusionTop);
+  mats.dashedCurb.color.set(archPalette.wallSide);
   mats.doorThreshold.color.set(tokens.map.doorStroke);
   mats.decorativeArc.color.set(tokens.map.roomStroke);
+  mats.wallEdges.color.set(archPalette.wallEdges);
+  mats.wallEdges.opacity = archPalette.wallEdgesOpacity;
+  mats.dropShadow.color.set(archPalette.dropShadow);
+  mats.dropShadow.opacity = archPalette.dropShadowOpacity;
 
   const highlightedSet = new Set(state.highlightedRoomIds);
   const activeOverlay = state.eventOverlayActive
@@ -1246,7 +1346,7 @@ export function applyVisualStateToSceneData(
     let strokeColor = isCoreOrUnmapped
       ? tokens.map.unknownCoreHatch
       : catToken.stroke;
-    let strokeOpacity = isCoreOrUnmapped ? 0.65 : 0.45;
+    let strokeOpacity = isCoreOrUnmapped ? 0.7 : 0.62;
     let liftY = 0;
     let emissiveColor = '#000000';
     let emissiveIntensity = 0;
@@ -1356,8 +1456,90 @@ function buildRouteRibbonGeometry(
 }
 
 /**
+ * Builds crisp 3D rounded emerald-green dash capsules along a world XZ polyline
+ * matching the CS2 dashed wayfinding path rhythm (1.55 dash / 1.05 gap).
+ */
+function buildDashedRouteGeometry(
+  worldPoints: readonly WorldPoint3D[],
+  halfWidth: number,
+  elevationY: number,
+  thickness: number,
+  dashLen = 1.55,
+  gapLen = 1.05,
+): THREE.BufferGeometry {
+  const geos: THREE.BufferGeometry[] = [];
+  const period = dashLen + gapLen;
+  let totalDist = 0;
+
+  for (let i = 0; i < worldPoints.length - 1; i++) {
+    const a = worldPoints[i];
+    const b = worldPoints[i + 1];
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const segLen = Math.hypot(dx, dz);
+    if (segLen < 1e-4) continue;
+
+    const tx = dx / segLen;
+    const tz = dz / segLen;
+    const nx = -tz;
+    const nz = tx;
+
+    const segStart = totalDist;
+    const segEnd = totalDist + segLen;
+    let cycleStart = Math.floor(segStart / period) * period;
+
+    while (cycleStart < segEnd) {
+      const d0 = Math.max(segStart, cycleStart);
+      const d1 = Math.min(segEnd, cycleStart + dashLen);
+
+      if (d1 - d0 >= 0.14) {
+        const local0 = d0 - segStart;
+        const local1 = d1 - segStart;
+        const sx = a.x + tx * local0;
+        const sz = a.z + tz * local0;
+        const ex = a.x + tx * local1;
+        const ez = a.z + tz * local1;
+
+        geos.push(
+          createExtrudedWorldXZPolygon(
+            [
+              { x: sx - nx * halfWidth, z: sz - nz * halfWidth },
+              { x: ex - nx * halfWidth, z: ez - nz * halfWidth },
+              { x: ex + nx * halfWidth, z: ez + nz * halfWidth },
+              { x: sx + nx * halfWidth, z: sz + nz * halfWidth },
+            ],
+            elevationY,
+            thickness,
+          ),
+        );
+
+        const capStart = new THREE.CylinderGeometry(halfWidth, halfWidth, thickness, 10);
+        capStart.translate(sx, elevationY + thickness * 0.5, sz);
+        geos.push(capStart.toNonIndexed());
+        capStart.dispose();
+
+        const capEnd = new THREE.CylinderGeometry(halfWidth, halfWidth, thickness, 10);
+        capEnd.translate(ex, elevationY + thickness * 0.5, ez);
+        geos.push(capEnd.toNonIndexed());
+        capEnd.dispose();
+      }
+
+      cycleStart += period;
+    }
+
+    totalDist = segEnd;
+  }
+
+  if (geos.length === 0) {
+    return buildRouteRibbonGeometry(worldPoints, halfWidth, elevationY, thickness);
+  }
+
+  return mergeExtrudedGeometries(geos, false);
+}
+
+/**
  * Disposes any previous route meshes and builds the elevated 3D navigation route
- * (halo under-ribbon + glowing primary ribbon + start marker + destination pin).
+ * (halo under-ribbon + emerald dashed capsule track + green origin marker + vivid red 3D teardrop pin).
  */
 export function updateRouteOnSceneData(
   sceneData: ExtrudedFloorSceneData,
@@ -1379,115 +1561,163 @@ export function updateRouteOnSceneData(
     canonicalToWorld(pt, sceneData.transform, 0),
   );
 
-  // Halo under-ribbon
+  // Clean high-contrast under-halo casing
   const haloGeo = buildRouteRibbonGeometry(
     worldPoints,
-    0.66,
+    0.72,
     ARCHITECTURAL_ELEVATIONS.routeHaloY,
-    0.04,
+    0.045,
   );
   const haloMat = new THREE.MeshBasicMaterial({
     color: new THREE.Color(tokens.map.navigationRouteHalo),
     transparent: true,
-    opacity: 0.9,
+    opacity: 0.94,
   });
   const haloMesh = new THREE.Mesh(haloGeo, haloMat);
   haloMesh.name = 'route-halo-ribbon';
   sceneData.routeGroup.add(haloMesh);
 
-  // Primary glowing route ribbon
-  const ribbonGeo = buildRouteRibbonGeometry(
+  // Primary emerald-green dashed 3D route capsules (matching CS2 green dashed style)
+  const ribbonGeo = buildDashedRouteGeometry(
     worldPoints,
-    0.4,
+    0.38,
     ARCHITECTURAL_ELEVATIONS.routeRibbonY,
-    0.06,
+    0.08,
   );
   const ribbonMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(tokens.map.navigationRoute),
     emissive: new THREE.Color(tokens.map.navigationRoute),
-    emissiveIntensity: 0.42,
+    emissiveIntensity: 0.28,
     roughness: 0.35,
-    metalness: 0.05,
+    metalness: 0.02,
   });
   const ribbonMesh = new THREE.Mesh(ribbonGeo, ribbonMat);
   ribbonMesh.name = 'route-primary-ribbon';
   sceneData.routeGroup.add(ribbonMesh);
 
-  // Origin start marker (emerald disc + outer halo ring)
+  // Origin start marker (soft emerald halo + white collar + deep emerald center dot)
   const startPt = worldPoints[0];
-  const startOuterGeo = new THREE.CylinderGeometry(1.05, 1.05, 0.08, 24);
+  const startPulseGeo = new THREE.RingGeometry(0.82, 1.38, 28);
+  startPulseGeo.rotateX(-Math.PI / 2);
+  const startPulseMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(tokens.map.navigationRoute),
+    transparent: true,
+    opacity: 0.32,
+    side: THREE.DoubleSide,
+  });
+  const startPulse = new THREE.Mesh(startPulseGeo, startPulseMat);
+  startPulse.position.set(
+    startPt.x,
+    ARCHITECTURAL_ELEVATIONS.routeMarkerY,
+    startPt.z,
+  );
+  startPulse.name = 'route-start-ring';
+  sceneData.routeGroup.add(startPulse);
+
+  const startOuterGeo = new THREE.CylinderGeometry(0.95, 0.95, 0.08, 24);
   const startOuterMat = new THREE.MeshBasicMaterial({
     color: new THREE.Color(tokens.map.navigationRouteHalo),
   });
   const startOuter = new THREE.Mesh(startOuterGeo, startOuterMat);
   startOuter.position.set(
     startPt.x,
-    ARCHITECTURAL_ELEVATIONS.routeMarkerY,
+    ARCHITECTURAL_ELEVATIONS.routeMarkerY + 0.02,
     startPt.z,
   );
   startOuter.name = 'route-start-halo';
   sceneData.routeGroup.add(startOuter);
 
-  const startInnerGeo = new THREE.CylinderGeometry(0.72, 0.72, 0.14, 24);
+  const startInnerGeo = new THREE.CylinderGeometry(0.62, 0.62, 0.14, 24);
   const startInnerMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(tokens.map.navigationStartMarker),
     emissive: new THREE.Color(tokens.map.navigationStartMarker),
-    emissiveIntensity: 0.35,
-    roughness: 0.35,
+    emissiveIntensity: 0.26,
+    roughness: 0.32,
   });
   const startInner = new THREE.Mesh(startInnerGeo, startInnerMat);
   startInner.position.set(
     startPt.x,
-    ARCHITECTURAL_ELEVATIONS.routeMarkerY + 0.04,
+    ARCHITECTURAL_ELEVATIONS.routeMarkerY + 0.06,
     startPt.z,
   );
   startInner.name = 'route-start-marker';
   sceneData.routeGroup.add(startInner);
 
-  // Destination architectural pin (base ring + vertical stem + floating beacon sphere)
+  // Vivid red 3D destination map pin (ground target ring + white collar + sculpted red teardrop pin)
   const endPt = worldPoints[worldPoints.length - 1];
-  const endRingGeo = new THREE.RingGeometry(0.7, 1.2, 24);
+  const endRingGeo = new THREE.RingGeometry(0.9, 1.65, 32);
   endRingGeo.rotateX(-Math.PI / 2);
   const endRingMat = new THREE.MeshBasicMaterial({
     color: new THREE.Color(tokens.map.navigationEndMarker),
     transparent: true,
-    opacity: 0.55,
+    opacity: 0.4,
     side: THREE.DoubleSide,
   });
   const endRing = new THREE.Mesh(endRingGeo, endRingMat);
   endRing.position.set(
     endPt.x,
-    ARCHITECTURAL_ELEVATIONS.routeMarkerY + 0.04,
+    ARCHITECTURAL_ELEVATIONS.routeMarkerY + 0.02,
     endPt.z,
   );
   endRing.name = 'route-end-ring';
   sceneData.routeGroup.add(endRing);
 
-  const pinStemGeo = new THREE.CylinderGeometry(0.11, 0.11, 1.85, 10);
+  const endBaseGeo = new THREE.CylinderGeometry(0.9, 0.9, 0.08, 24);
+  const endBaseMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(tokens.map.navigationRouteHalo),
+  });
+  const endBase = new THREE.Mesh(endBaseGeo, endBaseMat);
+  endBase.position.set(
+    endPt.x,
+    ARCHITECTURAL_ELEVATIONS.routeMarkerY + 0.04,
+    endPt.z,
+  );
+  endBase.name = 'route-end-base';
+  sceneData.routeGroup.add(endBase);
+
   const pinMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(tokens.map.navigationEndMarker),
     emissive: new THREE.Color(tokens.map.navigationEndMarker),
-    emissiveIntensity: 0.38,
-    roughness: 0.3,
+    emissiveIntensity: 0.24,
+    roughness: 0.26,
+    metalness: 0.04,
   });
+
+  const pinStemGeo = new THREE.ConeGeometry(0.68, 1.55, 24);
+  pinStemGeo.rotateX(Math.PI);
   const pinStem = new THREE.Mesh(pinStemGeo, pinMat);
   pinStem.position.set(
     endPt.x,
-    ARCHITECTURAL_ELEVATIONS.routeMarkerY + 0.95,
+    ARCHITECTURAL_ELEVATIONS.routeMarkerY + 0.98,
     endPt.z,
   );
+  pinStem.castShadow = true;
   pinStem.name = 'route-end-stem';
   sceneData.routeGroup.add(pinStem);
 
-  const pinHeadGeo = new THREE.SphereGeometry(0.62, 20, 16);
+  const pinHeadGeo = new THREE.SphereGeometry(0.84, 24, 18);
   const pinHead = new THREE.Mesh(pinHeadGeo, pinMat);
   pinHead.position.set(
     endPt.x,
-    ARCHITECTURAL_ELEVATIONS.routeMarkerY + 2.1,
+    ARCHITECTURAL_ELEVATIONS.routeMarkerY + 2.02,
     endPt.z,
   );
+  pinHead.castShadow = true;
   pinHead.name = 'route-end-pin';
   sceneData.routeGroup.add(pinHead);
+
+  const pinDotGeo = new THREE.CylinderGeometry(0.32, 0.34, 0.14, 20);
+  const pinDotMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color('#FFFFFF'),
+  });
+  const pinDot = new THREE.Mesh(pinDotGeo, pinDotMat);
+  pinDot.position.set(
+    endPt.x,
+    ARCHITECTURAL_ELEVATIONS.routeMarkerY + 2.8,
+    endPt.z,
+  );
+  pinDot.name = 'route-end-pin-dot';
+  sceneData.routeGroup.add(pinDot);
 
   sceneData.metrics = {
     ...sceneData.metrics,

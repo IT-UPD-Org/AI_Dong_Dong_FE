@@ -99,31 +99,33 @@ function applyLightTheme(
   renderer: THREE.WebGLRenderer,
   themeMode: 'light' | 'dark',
 ): void {
-  const tokens = getKeangnamThemeTokens(themeMode);
-  const bgColor = new THREE.Color(tokens.map.background);
-  scene.background = bgColor;
-  renderer.setClearColor(bgColor, 1);
+  // Transparent WebGL canvas so the bright architectural studio radial backdrop shows cleanly behind the floorplate
+  scene.background = null;
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.NeutralToneMapping;
 
   if (themeMode === 'dark') {
-    lights.ambient.color.set('#cbd5e1');
-    lights.ambient.intensity = 0.56;
-    lights.hemisphere.color.set('#64748b');
-    lights.hemisphere.groundColor.set('#0f172a');
-    lights.hemisphere.intensity = 0.58;
-    lights.keyDirectional.color.set('#f1f5f9');
-    lights.keyDirectional.intensity = 0.82;
-    lights.rimDirectional.color.set('#93c5fd');
-    lights.rimDirectional.intensity = 0.28;
+    renderer.toneMappingExposure = 1.16;
+    lights.ambient.color.set('#e2e8f0');
+    lights.ambient.intensity = 1.45;
+    lights.hemisphere.color.set('#93c5fd');
+    lights.hemisphere.groundColor.set('#1e293b');
+    lights.hemisphere.intensity = 1.0;
+    lights.keyDirectional.color.set('#f8fafc');
+    lights.keyDirectional.intensity = 1.25;
+    lights.rimDirectional.color.set('#60a5fa');
+    lights.rimDirectional.intensity = 0.55;
   } else {
+    renderer.toneMappingExposure = 1.05;
     lights.ambient.color.set('#ffffff');
-    lights.ambient.intensity = 0.72;
+    lights.ambient.intensity = 1.38;
     lights.hemisphere.color.set('#ffffff');
-    lights.hemisphere.groundColor.set('#cbd5e1');
-    lights.hemisphere.intensity = 0.58;
-    lights.keyDirectional.color.set('#ffffff');
-    lights.keyDirectional.intensity = 0.82;
-    lights.rimDirectional.color.set('#e2e8f0');
-    lights.rimDirectional.intensity = 0.24;
+    lights.hemisphere.groundColor.set('#dbe4f0');
+    lights.hemisphere.intensity = 0.96;
+    lights.keyDirectional.color.set('#fffcf5');
+    lights.keyDirectional.intensity = 0.92;
+    lights.rimDirectional.color.set('#e0f2fe');
+    lights.rimDirectional.intensity = 0.4;
   }
 }
 
@@ -517,7 +519,7 @@ export const Keangnam25DRenderer = forwardRef<
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
-        alpha: false,
+        alpha: true,
         powerPreference: 'high-performance',
         stencil: false,
         depth: true,
@@ -555,24 +557,24 @@ export const Keangnam25DRenderer = forwardRef<
     viewportSizeRef.current = { width: initW, height: initH };
     renderer.setSize(initW, initH, false);
 
-    // Architectural 3-point lighting rig + bounded soft directional shadows
-    const ambient = new THREE.AmbientLight('#ffffff', 0.72);
-    const hemisphere = new THREE.HemisphereLight('#ffffff', '#cbd5e1', 0.58);
-    const keyDirectional = new THREE.DirectionalLight('#ffffff', 0.82);
-    keyDirectional.position.set(75, 115, 60);
+    // Bright architectural studio lighting rig calibrated for modern PBR Three.js + soft 2K directional shadows
+    const ambient = new THREE.AmbientLight('#ffffff', 1.38);
+    const hemisphere = new THREE.HemisphereLight('#ffffff', '#dbe4f0', 0.96);
+    const keyDirectional = new THREE.DirectionalLight('#fffcf5', 0.92);
+    keyDirectional.position.set(70, 135, 85);
     keyDirectional.castShadow = true;
-    keyDirectional.shadow.mapSize.set(1024, 1024);
-    keyDirectional.shadow.camera.near = 20;
-    keyDirectional.shadow.camera.far = 280;
-    keyDirectional.shadow.camera.left = -95;
-    keyDirectional.shadow.camera.right = 95;
-    keyDirectional.shadow.camera.top = 80;
-    keyDirectional.shadow.camera.bottom = -80;
-    keyDirectional.shadow.bias = -0.0005;
-    keyDirectional.shadow.normalBias = 0.04;
+    keyDirectional.shadow.mapSize.set(2048, 2048);
+    keyDirectional.shadow.camera.near = 40;
+    keyDirectional.shadow.camera.far = 260;
+    keyDirectional.shadow.camera.left = -84;
+    keyDirectional.shadow.camera.right = 84;
+    keyDirectional.shadow.camera.top = 68;
+    keyDirectional.shadow.camera.bottom = -68;
+    keyDirectional.shadow.bias = -0.0003;
+    keyDirectional.shadow.normalBias = 0.025;
 
-    const rimDirectional = new THREE.DirectionalLight('#e2e8f0', 0.24);
-    rimDirectional.position.set(-65, 65, -50);
+    const rimDirectional = new THREE.DirectionalLight('#e0f2fe', 0.4);
+    rimDirectional.position.set(-80, 90, -65);
 
     scene.add(ambient, hemisphere, keyDirectional, rimDirectional);
     const lights: LightRig = {
@@ -1253,6 +1255,10 @@ export const Keangnam25DRenderer = forwardRef<
       className={`relative h-full w-full select-none overflow-hidden outline-none ${className}`}
       style={{
         backgroundColor: tokens.map.background,
+        backgroundImage:
+          themeMode === 'dark'
+            ? 'radial-gradient(ellipse at 50% 44%, #152238 0%, #0b1120 100%)'
+            : 'radial-gradient(ellipse at 50% 42%, #ffffff 0%, #eef2f6 100%)',
         cursor: cursorStyle,
       }}
     >
@@ -1288,7 +1294,7 @@ export const Keangnam25DRenderer = forwardRef<
           </div>
         ))}
 
-        {/* Room & Space Labels (collision-culled) */}
+        {/* Room & Space Labels (collision-culled, refined frosted architectural chips) */}
         {overlays.rooms.map((label) => {
           const isAccent = label.isSelected || label.isHighlighted;
           const badgeBg = label.isSelected
@@ -1300,8 +1306,8 @@ export const Keangnam25DRenderer = forwardRef<
                 : label.isHighlighted
                   ? tokens.brand.soft
                   : themeMode === 'dark'
-                    ? 'rgba(15, 23, 42, 0.82)'
-                    : 'rgba(255, 255, 255, 0.88)';
+                    ? 'rgba(19, 28, 46, 0.84)'
+                    : 'rgba(255, 255, 255, 0.84)';
 
           const badgeBorder = label.isSelected
             ? tokens.map.roomSelectedFill
@@ -1311,7 +1317,9 @@ export const Keangnam25DRenderer = forwardRef<
                 ? tokens.eventOverlay.parallelStroke
                 : label.isHighlighted
                   ? tokens.brand.primary
-                  : tokens.surface.border;
+                  : themeMode === 'dark'
+                    ? 'rgba(148, 163, 184, 0.28)'
+                    : 'rgba(148, 163, 184, 0.34)';
 
           const textColor = label.isSelected
             ? '#FFFFFF'
@@ -1327,17 +1335,21 @@ export const Keangnam25DRenderer = forwardRef<
             <div
               key={label.id}
               data-testid={`room-label-25d-${label.roomId}`}
-              className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-center leading-tight shadow-xs"
+              className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-md border px-1.5 py-[1px] text-center leading-tight backdrop-blur-[2px]"
               style={{
                 left: `${label.screenX}px`,
                 top: `${label.screenY}px`,
                 backgroundColor: badgeBg,
                 borderColor: badgeBorder,
                 color: textColor,
+                boxShadow:
+                  themeMode === 'dark'
+                    ? '0 1px 3px rgba(0, 0, 0, 0.35)'
+                    : '0 1px 2px rgba(15, 23, 42, 0.08)',
                 zIndex: label.isSelected ? 30 : isAccent ? 20 : 10,
               }}
             >
-              <div className="text-[11px] font-semibold tracking-tight">
+              <div className="kgn-tabular text-[10.5px] font-semibold tracking-tight">
                 {label.text}
               </div>
               {label.subtitle && (
@@ -1354,12 +1366,14 @@ export const Keangnam25DRenderer = forwardRef<
           );
         })}
 
-        {/* Clickable Architectural POI Pins (supports dual Restrooms AB pins & event-only Check-in toggle) */}
+        {/* Clickable Architectural POI Pins (category-tinted circular badges matching 2D visual hierarchy) */}
         {overlays.pois.map((poi) => {
+          const roomCat = poiCategoryToRoomCategory(poi.category);
+          const catAccent = tokens.categories[roomCat]?.dot ?? tokens.brand.primary;
           const IconComponent =
             poi.category === 'event_checkin'
               ? Calendar
-              : getCategoryIcon(poiCategoryToRoomCategory(poi.category)) ?? MapPin;
+              : getCategoryIcon(roomCat) ?? MapPin;
 
           const pinBg = poi.isEventOnly
             ? tokens.eventOverlay.checkinFill
@@ -1371,13 +1385,13 @@ export const Keangnam25DRenderer = forwardRef<
             ? tokens.eventOverlay.checkinStroke
             : poi.isSelected
               ? tokens.brand.deep
-              : tokens.map.poiMarkerBorder;
+              : catAccent;
 
           const pinColor = poi.isEventOnly
             ? tokens.eventOverlay.badgeText
             : poi.isSelected
               ? '#FFFFFF'
-              : tokens.map.poiMarkerFg;
+              : catAccent;
 
           return (
             <button
@@ -1393,14 +1407,14 @@ export const Keangnam25DRenderer = forwardRef<
                   onSelectRoom?.(poi.linkedRoomId);
                 }
               }}
-              className="pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center gap-1 rounded-full border shadow-sm transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center gap-1 rounded-full border-[1.5px] shadow-sm transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 left: `${poi.screenX}px`,
                 top: `${poi.screenY}px`,
                 backgroundColor: pinBg,
                 borderColor: pinBorder,
                 color: pinColor,
-                padding: poi.isEventOnly ? '3px 8px' : '4px',
+                padding: poi.isEventOnly ? '3px 8px' : '4.5px',
                 zIndex: poi.isSelected ? 35 : poi.isEventOnly ? 28 : 18,
               }}
             >

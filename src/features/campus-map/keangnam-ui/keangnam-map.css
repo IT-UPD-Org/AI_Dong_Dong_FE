@@ -23,9 +23,11 @@
   --kgn-text-secondary: #334155;
   --kgn-muted: #64748b;
 
-  --kgn-nav: #2563eb;
-  --kgn-nav-soft: #eff6ff;
-  --kgn-nav-text: #1d4ed8;
+  --kgn-nav: #00a86b;
+  --kgn-nav-soft: #ecfdf5;
+  --kgn-nav-text: #04714a;
+  --kgn-dest: #dc2626;
+  --kgn-dest-soft: #fef2f2;
 
   --kgn-core: #e2e8f0;
   --kgn-core-hatch: #cbd5e1;
@@ -119,9 +121,11 @@
   --kgn-text-secondary: #cbd5e1;
   --kgn-muted: #94a3b8;
 
-  --kgn-nav: #3b82f6;
-  --kgn-nav-soft: #172847;
-  --kgn-nav-text: #93c5fd;
+  --kgn-nav: #10b981;
+  --kgn-nav-soft: #0d3329;
+  --kgn-nav-text: #6ee7b7;
+  --kgn-dest: #ef4444;
+  --kgn-dest-soft: #3b1518;
 
   --kgn-core: #1e293b;
   --kgn-core-hatch: #334155;

@@ -278,14 +278,22 @@ describe('Keangnam 2.5D Renderer — Coordinate Projection & Geometry Extrusion'
     );
     expect(a051.mesh.position.y).toBeGreaterThan(0);
 
-    // Update 3D route ribbon & markers
+    // Update 3D dashed green route & red destination pin
     updateRouteOnSceneData(sceneData, SAMPLE_ROUTE, darkTokens);
     expect(sceneData.metrics.activeRouteSegmentCount).toBe(SAMPLE_ROUTE.points.length - 1);
-    expect(sceneData.routeGroup.children.length).toBeGreaterThanOrEqual(6);
+    expect(sceneData.routeGroup.children.length).toBeGreaterThanOrEqual(8);
     const ribbon = sceneData.routeGroup.getObjectByName('route-primary-ribbon') as THREE.Mesh;
     expect(ribbon).toBeDefined();
     ribbon.geometry.computeBoundingBox();
     expect(ribbon.geometry.boundingBox!.min.y).toBeGreaterThan(0.25);
+    expect(
+      `#${(ribbon.material as THREE.MeshStandardMaterial).color.getHexString()}`,
+    ).toBe(darkTokens.map.navigationRoute.toLowerCase());
+    const destPin = sceneData.routeGroup.getObjectByName('route-end-pin') as THREE.Mesh;
+    expect(destPin).toBeDefined();
+    expect(
+      `#${(destPin.material as THREE.MeshStandardMaterial).color.getHexString()}`,
+    ).toBe(darkTokens.map.navigationEndMarker.toLowerCase());
 
     // Clearing route disposes route children cleanly
     updateRouteOnSceneData(sceneData, null, darkTokens);

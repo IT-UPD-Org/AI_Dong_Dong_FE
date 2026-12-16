@@ -124,6 +124,8 @@ export interface ExtrudedFloorSceneData {
     readonly dashedCurb: THREE.MeshStandardMaterial;
     readonly doorThreshold: THREE.MeshStandardMaterial;
     readonly decorativeArc: THREE.LineBasicMaterial;
+    readonly wallEdges: THREE.LineBasicMaterial;
+    readonly dropShadow: THREE.MeshBasicMaterial;
   };
   metrics: ExtrudedSceneMetrics;
 }

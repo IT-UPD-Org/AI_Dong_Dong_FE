@@ -155,7 +155,7 @@ export function computeFocusBoundsPose(
   viewportHeight: number,
   currentAzimuthRad: number,
   currentElevationRad: number,
-  minZoom = 1.6,
+  minZoom = 1.08,
   maxZoom = 3.6,
 ): CameraPose {
   const minW = canonicalToWorld({ x: bbox.minX, y: bbox.minY }, transform, 0);
