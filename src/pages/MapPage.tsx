@@ -228,7 +228,8 @@ export function MapPage({ embedded = false }: MapPageProps) {
         cam,
         projection,
       );
-      canvas.current?.focus(sx, sy, 2.3);
+      const focusZoom = window.innerWidth < 768 ? 1.55 : 2.3;
+      canvas.current?.focus(sx, sy, focusZoom);
     }, 60);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -263,7 +264,7 @@ export function MapPage({ embedded = false }: MapPageProps) {
 
   return (
     <div
-      className={`flex w-full min-w-0 flex-col overflow-hidden bg-slate-50 ${
+      className={`flex w-full max-w-full min-w-0 flex-col overflow-hidden bg-slate-50 ${
         embedded
           ? "h-full min-h-0 md:rounded-2xl md:border md:border-slate-200"
           : "h-[calc(100dvh-var(--public-header-height)-env(safe-area-inset-top,0px)-1px)] min-h-0"

@@ -23,16 +23,36 @@ export function MapCanvas({ viewBox, children, onBackgroundClick, ref }: MapCanv
   const gRef = useRef<SVGGElement>(null);
   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const vbRef = useRef(viewBox);
+  const didDragRef = useRef(false);
   vbRef.current = viewBox;
 
   useEffect(() => {
     const svgEl = svgRef.current;
     if (!svgEl) return;
     const svg = select(svgEl);
+    let startTransform = zoomIdentity;
     const z = d3zoom<SVGSVGElement, unknown>()
       .scaleExtent([0.45, 8])
+      // Luôn gắn touch listener (kể cả khi chuyển sang chế độ mobile hoặc thiết bị cảm ứng lai)
+      .touchable(() => true)
+      // Tránh rung nhẹ đầu ngón tay khi chạm chọn phòng bị hiểu nhầm là kéo bản đồ
+      .clickDistance(6)
+      .on('start', (ev) => {
+        if (ev.sourceEvent) {
+          startTransform = ev.transform;
+          didDragRef.current = false;
+        }
+      })
       .on('zoom', (ev) => {
         gRef.current?.setAttribute('transform', ev.transform.toString());
+        if (ev.sourceEvent) {
+          const dx = ev.transform.x - startTransform.x;
+          const dy = ev.transform.y - startTransform.y;
+          const dk = Math.abs(ev.transform.k - startTransform.k);
+          if (Math.hypot(dx, dy) > 4 || dk > 0.001) {
+            didDragRef.current = true;
+          }
+        }
       });
     svg.call(z).on('dblclick.zoom', null);
     zoomRef.current = z;
@@ -74,7 +94,13 @@ export function MapCanvas({ viewBox, children, onBackgroundClick, ref }: MapCanv
       className="map-svg"
       viewBox={viewBox.join(' ')}
       preserveAspectRatio="xMidYMid meet"
-      onClick={onBackgroundClick}
+      onClick={() => {
+        if (didDragRef.current) {
+          didDragRef.current = false;
+          return;
+        }
+        onBackgroundClick?.();
+      }}
       role="application"
       aria-label="Bản đồ campus 2.5D. Kéo để di chuyển, cuộn để phóng to."
     >

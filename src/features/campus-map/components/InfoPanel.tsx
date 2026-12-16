@@ -69,7 +69,7 @@ const BUILDING_DESCRIPTIONS: Record<string, { badge: string; badgeClass: string;
 
 /** Khung panel nổi bên phải (desktop) / bottom sheet (mobile). */
 const PANEL_CLASS =
-  'map-float absolute inset-x-2 bottom-2 z-20 flex flex-col rounded-2xl md:inset-x-auto md:bottom-auto md:right-3 md:top-3 md:max-h-[calc(100%-4.5rem)] md:w-72 md:overflow-y-auto lg:w-[19rem]';
+  'map-float absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-20 flex max-w-[calc(100%-1rem)] flex-col rounded-2xl md:inset-x-auto md:bottom-auto md:right-3 md:top-3 md:max-h-[calc(100%-4.5rem)] md:w-72 md:max-w-none md:overflow-y-auto lg:w-[19rem]';
 
 const CLOSE_BTN_CLASS =
   'flex size-9 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 cursor-pointer md:size-8';
@@ -238,21 +238,21 @@ export function InfoPanel({
         <div className={mobileMinimized ? 'hidden md:block' : 'block'}>
           {route && <RouteSteps route={route} showRoute={showRoute} onToggleRoute={onToggleRoute} />}
 
-          <dl className="mt-3 grid grid-cols-[84px_1fr] gap-x-3 gap-y-1.5 text-xs">
+          <dl className="mt-3 grid grid-cols-[76px_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 text-xs sm:grid-cols-[84px_minmax(0,1fr)] sm:gap-x-3">
             <dt className="text-slate-400">Tòa nhà</dt>
-            <dd className="font-medium text-slate-800">{b.name}</dd>
+            <dd className="min-w-0 break-words font-medium text-slate-800">{b.name}</dd>
             <dt className="text-slate-400">Khu vực</dt>
-            <dd className="font-medium text-slate-800">{ZONE_LABEL[room.zone] ?? room.zone}</dd>
+            <dd className="min-w-0 break-words font-medium text-slate-800">{ZONE_LABEL[room.zone] ?? room.zone}</dd>
             {room.unit && (
               <>
                 <dt className="text-slate-400">Đơn vị</dt>
-                <dd className="font-medium text-slate-800">{room.unit}</dd>
+                <dd className="min-w-0 break-words font-medium text-slate-800">{room.unit}</dd>
               </>
             )}
             {room.aliases.length > 0 && (
               <>
                 <dt className="text-slate-400">Mã tra cứu</dt>
-                <dd className="font-mono text-slate-700">{room.aliases.join(', ')}</dd>
+                <dd className="min-w-0 break-words font-mono text-slate-700">{room.aliases.join(', ')}</dd>
               </>
             )}
           </dl>

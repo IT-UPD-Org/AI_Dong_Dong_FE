@@ -151,6 +151,60 @@ export function BuildingScene({
     return pts.reduce((m, p) => (p[0] < m[0] ? p : m), pts[0]);
   };
 
+  // Lọc đoạn đường cần vẽ theo chế độ hiện tại
+  const visibleRouteSegments =
+    route && mode !== 'whole'
+      ? route.segments.filter((seg) => showExploded || seg.level === activeLevel)
+      : [];
+  const routeZ = (level: number) => {
+    const zFloor = layout.z(level);
+    return isTop ? zFloor + 0.08 : zFloor + SLAB + ROOM_WALL + 0.12;
+  };
+  const toScreen = (pt: Vec2, z: number) => project(localToWorld(pt, building.placement), z, cam);
+
+  // Đoạn leo cầu thang nối các tầng (khi tách tầng ở 2.5D)
+  const climbs =
+    layout.routeStack && !isTop
+      ? visibleRouteSegments.slice(0, -1).map((seg, i) => {
+          const next = visibleRouteSegments[i + 1];
+          const a = toScreen(seg.points[seg.points.length - 1], routeZ(seg.level));
+          const b = toScreen(next.points[0], routeZ(next.level));
+          const goingUp = next.level >= seg.level;
+          const lowLevel = Math.min(seg.level, next.level);
+          const highLevel = Math.max(seg.level, next.level);
+          const lowPt = goingUp ? a : b;
+          const highPt = goingUp ? b : a;
+          return {
+            key: `climb-${seg.level}-${next.level}`,
+            a,
+            b,
+            lowPt,
+            highPt,
+            goingUp,
+            fromLevel: seg.level,
+            toLevel: next.level,
+            lowLevel,
+            highLevel,
+          };
+        })
+      : [];
+  const startLevel = layout.routeStack && visibleRouteSegments[0] ? visibleRouteSegments[0].level : null;
+  const start =
+    layout.routeStack && visibleRouteSegments[0]
+      ? toScreen(visibleRouteSegments[0].points[0], routeZ(visibleRouteSegments[0].level))
+      : null;
+
+  const renderRouteSegment = (seg: (typeof visibleRouteSegments)[number], idx: number) => {
+    const d = toOpenPath(seg.points.map((pt) => toScreen(pt, routeZ(seg.level))));
+    const isMuted = !layout.routeStack && showExploded && seg.level !== activeLevel;
+    return (
+      <g key={`${seg.level}-${idx}`} pointerEvents="none">
+        <path d={d} className="route-halo" />
+        <path d={d} className={`route-line${isMuted ? ' is-muted' : ''}`} />
+      </g>
+    );
+  };
+
   if (showExploded) {
     const shown = layout.routeStack ? floors.filter((f) => layout.levels.includes(f.level)) : floors;
     content = shown.map((f) => {
@@ -200,19 +254,62 @@ export function BuildingScene({
       }
 
       pinFor(f.level, z);
+      const floorSegments = visibleRouteSegments
+        .map((seg, idx) => ({ seg, idx }))
+        .filter(({ seg }) => seg.level === f.level);
+      const climbsFromBelow = climbs.filter((c) => c.lowLevel === f.level);
+      const climbsArrivingHere = climbs.filter((c) => c.highLevel === f.level);
+
       return (
-        <Floor
-          key={f.floor_id}
-          building={building}
-          floor={f}
-          cam={cam}
-          z={z}
-          selectedRoomId={selectedRoomId}
-          onSelectRoom={onSelectRoom}
-          muted={!layout.routeStack && f.level !== activeLevel}
-          context={layout.routeStack && f.level !== activeLevel}
-          onPickFloor={onPickLevel}
-        />
+        <g key={f.floor_id}>
+          <Floor
+            building={building}
+            floor={f}
+            cam={cam}
+            z={z}
+            selectedRoomId={selectedRoomId}
+            onSelectRoom={onSelectRoom}
+            muted={!layout.routeStack && f.level !== activeLevel}
+            context={layout.routeStack && f.level !== activeLevel}
+            onPickFloor={onPickLevel}
+          />
+          {/* Pass 2 (X-ray mờ) cho phần nét đứt xuyên dưới mặt sàn tầng này, không che sàn/nhãn phòng */}
+          {climbsArrivingHere.map((c) => {
+            const d = toOpenPath([c.a, c.b]);
+            return (
+              <g key={`${c.key}-xray`} className="route-climb-xray" pointerEvents="none">
+                <path d={d} className="route-line route-line-climb-occluded" />
+                <circle cx={c.highPt[0]} cy={c.highPt[1]} r={0.65} className="route-climb-node" />
+              </g>
+            );
+          })}
+          {/* Lộ trình đi bộ trên mặt sàn tầng này */}
+          {floorSegments.map(({ seg, idx }) => renderRouteSegment(seg, idx))}
+          {start && startLevel === f.level && (
+            <g className="route-start" pointerEvents="none" transform={`translate(${start[0]} ${start[1]})`}>
+              <circle r={1.25} className="route-start-ring" />
+              <circle r={0.6} className="route-start-dot" />
+            </g>
+          )}
+          {/* Pass 1 (rõ nét) nằm dưới sàn tầng trên: rõ hoàn toàn ở khoảng trống giữa 2 tầng, tự bị sàn trên che khi đâm qua */}
+          {climbsFromBelow.map((c) => {
+            const d = toOpenPath([c.a, c.b]);
+            // Mũi tên chỉ lên nằm ngay phía trên thẻ "Cầu thang chính · lên Tầng X", hướng thẳng lên sàn tầng trên
+            const ax = (c.lowPt[0] + c.highPt[0]) / 2;
+            const ay = (c.lowPt[1] + c.highPt[1]) / 2 + 0.6;
+            const arrowPath = c.goingUp
+              ? `M${(ax - 1.2).toFixed(2)},${(ay + 1.1).toFixed(2)}L${ax.toFixed(2)},${(ay - 0.8).toFixed(2)}L${(ax + 1.2).toFixed(2)},${(ay + 1.1).toFixed(2)}`
+              : `M${(ax - 1.2).toFixed(2)},${(ay - 1.1).toFixed(2)}L${ax.toFixed(2)},${(ay + 0.8).toFixed(2)}L${(ax + 1.2).toFixed(2)},${(ay - 1.1).toFixed(2)}`;
+            return (
+              <g key={c.key} className="route-climb" pointerEvents="none">
+                <path d={d} className="route-halo" />
+                <path d={d} className="route-line route-line-climb" />
+                <circle cx={c.lowPt[0]} cy={c.lowPt[1]} r={0.65} className="route-climb-node" />
+                <path d={arrowPath} className="route-climb-arrow" />
+              </g>
+            );
+          })}
+        </g>
       );
     });
   } else if (mode === 'floor' || (isTop && mode === 'exploded')) {
@@ -233,67 +330,14 @@ export function BuildingScene({
 
   const entrance = entranceLabelPoint(building, cam);
 
-  // Lọc đoạn đường cần vẽ theo chế độ hiện tại
-  const visibleRouteSegments =
-    route && mode !== 'whole'
-      ? route.segments.filter((seg) => showExploded || seg.level === activeLevel)
-      : [];
-  const routeZ = (level: number) => {
-    const zFloor = layout.z(level);
-    return isTop ? zFloor + 0.08 : zFloor + SLAB + ROOM_WALL + 0.12;
-  };
-  const toScreen = (pt: Vec2, z: number) => project(localToWorld(pt, building.placement), z, cam);
-
-  // Đoạn leo cầu thang nối các tầng (khi tách tầng ở 2.5D)
-  const climbs =
-    layout.routeStack && !isTop
-      ? visibleRouteSegments.slice(0, -1).map((seg, i) => {
-          const next = visibleRouteSegments[i + 1];
-          const a = toScreen(seg.points[seg.points.length - 1], routeZ(seg.level));
-          const b = toScreen(next.points[0], routeZ(next.level));
-          return { key: `climb-${seg.level}-${next.level}`, a, b, fromLevel: seg.level, toLevel: next.level };
-        })
-      : [];
-  const start =
-    layout.routeStack && visibleRouteSegments[0]
-      ? toScreen(visibleRouteSegments[0].points[0], routeZ(visibleRouteSegments[0].level))
-      : null;
-
   return (
     <g className={`building-scene mode-${showExploded ? 'exploded' : isTop && mode === 'exploded' ? 'floor' : mode}${layout.routeStack ? ' is-route-stack' : ''}`}>
       <GroundPlate polygon={buildingPlate(building)} cam={cam} thickness={1.6} />
       {!isTop && <Shadow polys={partPolys} cam={cam} />}
       <EntranceMarker building={building} cam={cam} z={0} />
       {content}
-      {visibleRouteSegments.map((seg, idx) => {
-        const d = toOpenPath(seg.points.map((pt) => toScreen(pt, routeZ(seg.level))));
-        const isMuted = !layout.routeStack && showExploded && seg.level !== activeLevel;
-        return (
-          <g key={`${seg.level}-${idx}`} pointerEvents="none">
-            <path d={d} className="route-halo" />
-            <path d={d} className={`route-line${isMuted ? ' is-muted' : ''}`} />
-          </g>
-        );
-      })}
-      {climbs.map((c) => {
-        const d = toOpenPath([c.a, c.b]);
-        // Mũi tên nhỏ chỉ hướng đi lên tại 72% đoạn cầu thang
-        const ax = c.a[0] + (c.b[0] - c.a[0]) * 0.72;
-        const ay = c.a[1] + (c.b[1] - c.a[1]) * 0.72;
-        return (
-          <g key={c.key} className="route-climb" pointerEvents="none">
-            <path d={d} className="route-halo" />
-            <path d={d} className="route-line route-line-climb" />
-            <circle cx={c.a[0]} cy={c.a[1]} r={0.65} className="route-climb-node" />
-            <circle cx={c.b[0]} cy={c.b[1]} r={0.65} className="route-climb-node" />
-            <path
-              d={`M${(ax - 1.2).toFixed(2)},${(ay + 1.1).toFixed(2)}L${ax.toFixed(2)},${(ay - 0.8).toFixed(2)}L${(ax + 1.2).toFixed(2)},${(ay + 1.1).toFixed(2)}`}
-              className="route-climb-arrow"
-            />
-          </g>
-        );
-      })}
-      {start && (
+      {!showExploded && visibleRouteSegments.map((seg, idx) => renderRouteSegment(seg, idx))}
+      {!showExploded && start && (
         <g className="route-start" pointerEvents="none" transform={`translate(${start[0]} ${start[1]})`}>
           <circle r={1.25} className="route-start-ring" />
           <circle r={0.6} className="route-start-dot" />
@@ -315,7 +359,7 @@ export function BuildingScene({
         <Pill
           key={`${c.key}-tag`}
           x={(c.a[0] + c.b[0]) / 2}
-          y={(c.a[1] + c.b[1]) / 2 + 1.6}
+          y={(c.a[1] + c.b[1]) / 2 + 6.4}
           text="Cầu thang chính"
           sub={`lên Tầng ${c.toLevel}`}
           size={1.7}

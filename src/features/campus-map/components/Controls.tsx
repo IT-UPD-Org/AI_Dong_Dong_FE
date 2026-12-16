@@ -83,7 +83,7 @@ export function FloorBar({ building, mode, activeLevel, onLevel, onWhole, onTogg
         aria-expanded={mobileOpen}
         aria-controls="floorbar-panel"
         aria-label={mobileOpen ? 'Thu gọn chọn tầng' : 'Mở chọn tầng'}
-        className="map-float inline-flex h-9 max-w-[calc(100vw-5.5rem)] items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-slate-800 transition md:hidden cursor-pointer"
+        className="map-float inline-flex h-9 max-w-[calc(100%-4rem)] items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-slate-800 transition md:hidden cursor-pointer"
       >
         <Layers className="h-3.5 w-3.5 shrink-0 text-[#04714a]" />
         <span className="truncate">{mobileSummary}</span>
@@ -98,7 +98,7 @@ export function FloorBar({ building, mode, activeLevel, onLevel, onWhole, onTogg
         id="floorbar-panel"
         data-mobile-open={mobileOpen ? 'true' : 'false'}
         className={`${
-          mobileOpen ? 'mt-1.5 flex w-60 max-w-[calc(100vw-4.5rem)]' : 'hidden'
+          mobileOpen ? 'mt-1.5 flex w-60 max-w-[calc(100%-3.5rem)]' : 'hidden'
         } map-float flex-col gap-2 rounded-2xl p-2 md:mt-0 md:flex md:w-[4.25rem] md:gap-1.5 md:p-1.5`}
       >
         <span className="hidden truncate text-center text-[10px] font-bold uppercase tracking-wider text-slate-500 md:block">
@@ -188,7 +188,7 @@ interface ViewControlsProps {
 }
 
 const CONTROL_BTN_CLASS =
-  'flex size-9 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer md:size-8';
+  'flex size-8 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer';
 const CONTROL_SEP_CLASS = 'h-px w-5 bg-slate-200 md:h-5 md:w-px';
 
 const CAMPUS_LEGEND_ITEMS = [
@@ -223,7 +223,7 @@ export function ViewControls({
       <button
         type="button"
         onClick={onToggleProjection}
-        className={`flex h-9 min-w-9 items-center justify-center gap-1 rounded-xl px-1.5 text-[10px] font-bold transition md:h-8 md:min-w-0 md:px-2.5 md:text-xs cursor-pointer ${
+        className={`flex h-8 min-w-8 items-center justify-center gap-1 rounded-xl px-1.5 text-[10px] font-bold transition md:min-w-0 md:px-2.5 md:text-xs cursor-pointer ${
           projection === 'top' ? 'bg-[#04714a] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200/70'
         }`}
         title="Đổi chế độ 2.5D / 2D phẳng"

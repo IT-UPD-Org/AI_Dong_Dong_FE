@@ -34,6 +34,7 @@ import { resolveQuickActionIntent } from "../services/timetable/chatIntentAdapte
 import type { QuickActionIntent } from "../services/timetable/timetableTypes";
 import { useOptionalWorkspaceLayout, type RightPanelType } from "../contexts/WorkspaceLayoutContext";
 import { ChatLayoutControls } from "../features/timetable/chat/ChatLayoutControls";
+import { TimetableContextPanel } from "../features/timetable/chat/TimetableContextPanel";
 import {
   TimetableChatProvider,
   extractContextFromTimetableBlocks,
@@ -42,12 +43,6 @@ import type { TimetableEntry } from "../features/timetable/types/timetable.types
 
 const FilePreviewPanel = lazy(() =>
   import("../components/chat/FilePreviewPanel").then((m) => ({ default: m.FilePreviewPanel })),
-);
-
-const TimetableContextPanel = lazy(() =>
-  import("../features/timetable/chat/TimetableContextPanel").then((m) => ({
-    default: m.TimetableContextPanel,
-  })),
 );
 
 const TimetableDetailPanel = lazy(() =>
@@ -1002,14 +997,12 @@ export function ChatPage() {
     <div className="chat-workspace relative flex h-full min-h-0 w-full min-w-0 flex-row overflow-hidden bg-background text-foreground transition-colors">
       {/* Chat Column */}
       <div
-        className={`relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden transition-all duration-200 ${
+        className={`relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden ${
           isFileRightPanelOpen
             ? isPreviewExpanded
-              ? "w-full lg:w-[35%] lg:shrink-0 lg:border-r lg:border-border"
-              : "w-full lg:w-[58%] xl:w-[60%] lg:shrink-0 lg:border-r lg:border-border"
-            : isTimetableRightPanelOpen
-              ? "w-full xl:min-w-0 xl:flex-1 xl:border-r xl:border-border"
-              : "w-full"
+              ? "w-full lg:w-[35%] lg:shrink-0 lg:border-r lg:border-border transition-all duration-200"
+              : "w-full lg:w-[58%] xl:w-[60%] lg:shrink-0 lg:border-r lg:border-border transition-all duration-200"
+            : "flex-1"
         }`}
       >
         <ChatLayoutControls
@@ -1038,7 +1031,7 @@ export function ChatPage() {
           >
             <div
               className={`mx-auto w-full min-w-0 px-3 sm:px-4 md:px-6 md:pr-10 transition-all ${
-                isFileRightPanelOpen || isTimetableRightPanelOpen
+                isFileRightPanelOpen
                   ? "max-w-2xl"
                   : "max-w-3xl lg:max-w-4xl"
               }`}
@@ -1200,25 +1193,36 @@ export function ChatPage() {
         </div>
       )}
 
+      {/* Responsive backdrop for tablet/mobile sheet (< xl) */}
       {isTimetableRightPanelOpen && (
-        <>
-          {/* Responsive backdrop for tablet/mobile sheet (< xl) */}
-          <div
-            className="fixed inset-0 z-40 bg-overlay backdrop-blur-[2px] xl:hidden"
-            onClick={closeTimetableContext}
-            aria-hidden="true"
-          />
-          <div className="fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-full max-w-[340px] flex-col border-l border-border bg-card shadow-2xl xl:static xl:z-auto xl:h-full xl:w-[300px] xl:shrink-0 xl:shadow-none">
-            <Suspense fallback={null}>
-              <TimetableContextPanel
-                context={conversationTimetableContext}
-                onClose={closeTimetableContext}
-                onSelectEntry={stableSelectTimetableEntry}
-              />
-            </Suspense>
-          </div>
-        </>
+        <div
+          className="fixed inset-0 z-40 bg-overlay backdrop-blur-[2px] animate-in fade-in duration-200 xl:hidden"
+          onClick={closeTimetableContext}
+          aria-hidden="true"
+        />
       )}
+
+      {/* Right Context Panel:
+          - Mobile/Tablet (< xl): slides in from right edge as a sheet
+          - Desktop (>= xl): docked right slot that smoothly expands 0 -> 320px from the right edge, pushing the chat workspace over without overlapping */}
+      <div
+        aria-hidden={!isTimetableRightPanelOpen}
+        className={`fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-full max-w-[340px] flex-col overflow-hidden bg-card shadow-2xl transition-[transform,width,border-color] duration-300 ease-out xl:static xl:z-auto xl:h-full xl:max-w-none xl:shrink-0 xl:translate-x-0 xl:shadow-none ${
+          isTimetableRightPanelOpen
+            ? "translate-x-0 border-l border-border xl:w-[320px]"
+            : "translate-x-full border-l border-transparent pointer-events-none xl:w-0"
+        }`}
+      >
+        <div className="h-full w-full xl:w-[320px] shrink-0">
+          {isTimetableRightPanelOpen && (
+            <TimetableContextPanel
+              context={conversationTimetableContext}
+              onClose={closeTimetableContext}
+              onSelectEntry={stableSelectTimetableEntry}
+            />
+          )}
+        </div>
+      </div>
 
       {/* Reusable Timetable Session Detail Panel */}
       {selectedTimetableEntry && (

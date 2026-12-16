@@ -66,10 +66,12 @@ export function ChatLayoutControls({
             type="button"
             onClick={onOpenTrialNotice}
             title="Xem thông báo phiên bản thử nghiệm Đông Đông AI"
-            className="inline-flex h-7 items-center gap-1.5 rounded-full border border-brand/25 bg-brand-soft/70 px-2.5 text-[11px] font-medium text-brand-text transition-colors hover:bg-brand-soft cursor-pointer"
+            className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-full border border-brand/25 bg-brand-soft/70 px-2.5 text-[11px] font-medium text-brand-text transition-colors hover:bg-brand-soft cursor-pointer"
           >
-            <Info size={12} aria-hidden="true" />
-            <span>DEMO · Thông báo thử nghiệm</span>
+            <Info size={12} className="shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              DEMO<span className="hidden sm:inline"> · Thông báo thử nghiệm</span>
+            </span>
           </button>
         )}
       </div>
