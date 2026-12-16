@@ -4,7 +4,7 @@ import { useAuth } from "../contexts/AuthContext";
 
 export function KnowledgePage() {
   const { user } = useAuth();
-  if (user?.role !== "teacher" && user?.role !== "admin") {
+  if (user?.role !== "admin") {
     return <Navigate to="/chat" replace />;
   }
   return (
