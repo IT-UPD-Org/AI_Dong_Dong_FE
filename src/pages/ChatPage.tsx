@@ -16,6 +16,11 @@ import { groupMessages } from "../lib/groupMessages";
 import { cachePromptSnippet } from "../lib/chatTitle";
 import { MessageBubble } from "../components/chat/MessageBubble";
 import { MessageFeedbackPanel, type FeedbackMode } from "../components/chat/MessageFeedbackPanel";
+import {
+  TrialNoticeModal,
+  markTrialNoticeSeen,
+  shouldShowTrialNotice,
+} from "../components/chat/TrialNoticeModal";
 import { type PreviewFile, getFileExtension } from "../lib/filePreviewUtils";
 import { ApiError, buildApiUrl } from "../api/client";
 import { documentApi } from "../api/document.api";
@@ -218,6 +223,14 @@ export function ChatPage() {
   const [localPreviewExpanded, setLocalPreviewExpanded] = useState(false);
   const [selectedTimetableEntry, setSelectedTimetableEntry] =
     useState<TimetableEntry | null>(null);
+  const [trialNoticeMode, setTrialNoticeMode] = useState<"mandatory" | "review" | null>(() =>
+    shouldShowTrialNotice() ? "mandatory" : null,
+  );
+
+  const handleCloseTrialNotice = useCallback(() => {
+    markTrialNoticeSeen(true);
+    setTrialNoticeMode(null);
+  }, []);
 
   const rightPanel: RightPanelType = workspaceLayout
     ? workspaceLayout.rightPanel
@@ -1013,6 +1026,7 @@ export function ChatPage() {
             workspaceLayout &&
               (workspaceLayout.isLeftSidebarCollapsed || workspaceLayout.rightPanel !== "none"),
           )}
+          onOpenTrialNotice={() => setTrialNoticeMode("review")}
         />
 
         {/* Scrollable message area — flex-1 above the shrink-0 bottom prompt dock */}
@@ -1217,6 +1231,13 @@ export function ChatPage() {
           />
         </Suspense>
       )}
+
+      {/* Internal DEMO Trial Announcement Modal */}
+      <TrialNoticeModal
+        isOpen={trialNoticeMode !== null}
+        requireScrollToEnd={trialNoticeMode === "mandatory"}
+        onClose={handleCloseTrialNotice}
+      />
     </div>
     </TimetableChatProvider>
   );

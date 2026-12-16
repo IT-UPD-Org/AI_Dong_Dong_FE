@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ChatPage } from "../pages/ChatPage";
 import { ModifiedPromptInput } from "../components/chat/ModifiedPromptInput";
+import { TRIAL_NOTICE_SESSION_KEY } from "../components/chat/TrialNoticeModal";
 
 const { auth, stream } = vi.hoisted(() => ({
   auth: { user: { display_name: "Nguyễn Dương", email: "private@pduni.edu.vn" } },
@@ -25,6 +26,7 @@ vi.mock("../services/chat.service", () => ({
 }));
 
 beforeEach(() => {
+  window.sessionStorage.setItem(TRIAL_NOTICE_SESSION_KEY, "1");
   HTMLElement.prototype.scrollIntoView = vi.fn();
   vi.stubGlobal("ResizeObserver", class {
     observe() {}

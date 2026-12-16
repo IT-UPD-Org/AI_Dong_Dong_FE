@@ -1,4 +1,5 @@
 import {
+  Info,
   Maximize2,
   Minimize2,
   PanelLeftClose,
@@ -19,6 +20,7 @@ interface ChatLayoutControlsProps {
   onToggleFullscreen?: () => void;
   onResetLayout?: () => void;
   showReset?: boolean;
+  onOpenTrialNotice?: () => void;
 }
 
 /**
@@ -36,6 +38,7 @@ export function ChatLayoutControls({
   onToggleFullscreen,
   onResetLayout,
   showReset = false,
+  onOpenTrialNotice,
 }: ChatLayoutControlsProps) {
   return (
     <div
@@ -56,6 +59,17 @@ export function ChatLayoutControls({
             ) : (
               <PanelLeftClose size={15} aria-hidden="true" />
             )}
+          </button>
+        )}
+        {onOpenTrialNotice && (
+          <button
+            type="button"
+            onClick={onOpenTrialNotice}
+            title="Xem thông báo phiên bản thử nghiệm Đông Đông AI"
+            className="inline-flex h-7 items-center gap-1.5 rounded-full border border-brand/25 bg-brand-soft/70 px-2.5 text-[11px] font-medium text-brand-text transition-colors hover:bg-brand-soft cursor-pointer"
+          >
+            <Info size={12} aria-hidden="true" />
+            <span>DEMO · Thông báo thử nghiệm</span>
           </button>
         )}
       </div>
