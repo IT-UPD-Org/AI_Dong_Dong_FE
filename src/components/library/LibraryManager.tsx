@@ -106,6 +106,7 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
   const [uploadTitle, setUploadTitle] = useState("");
   const [uploadDesc, setUploadDesc] = useState("");
   const [uploadPublic, setUploadPublic] = useState(false);
+  const [uploadNoDownload, setUploadNoDownload] = useState(false);
   const [visibilityBusyId, setVisibilityBusyId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
@@ -172,6 +173,7 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
     setUploadTitle("");
     setUploadDesc("");
     setUploadPublic(false);
+    setUploadNoDownload(false);
     setUploadError("");
     setUploading(false);
     setIsUploadOpen(true);
@@ -184,6 +186,7 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
     setUploadTitle("");
     setUploadDesc("");
     setUploadPublic(false);
+    setUploadNoDownload(false);
     setUploadError("");
     setUploading(false);
   };
@@ -209,7 +212,7 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
     setUploading(true);
     setUploadError("");
     try {
-      await libraryApi.uploadDocument(uploadFile, trimmedTitle, uploadDesc.trim() || undefined, uploadPublic);
+      await libraryApi.uploadDocument(uploadFile, trimmedTitle, uploadDesc.trim() || undefined, uploadPublic, uploadNoDownload);
       toast.success(isEn ? "Document uploaded and indexed successfully!" : "Đã tải lên và lập chỉ mục tài liệu thành công!");
       resetUploadModal();
       if (page === 1) {
@@ -271,10 +274,10 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
     }
   };
 
-  const handleVisibilityChange = async (doc: LibraryDocument) => {
+  const handleVisibilityChange = async (doc: LibraryDocument, field: "is_public" | "no_download") => {
     setVisibilityBusyId(doc.id);
     try {
-      const updated = await libraryApi.updateDocument(doc.id, { is_public: !doc.is_public });
+      const updated = await libraryApi.updateDocument(doc.id, { [field]: !doc[field] });
       setDocuments((items) => items.map((item) => item.id === updated.id ? updated : item));
     } catch (err) {
       toast.error((err as Error).message || (isEn ? "Update failed." : "Không thể cập nhật tài liệu."));
@@ -513,11 +516,20 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
                       <button
                         type="button"
                         disabled={visibilityBusyId !== null}
-                        onClick={() => handleVisibilityChange(doc)}
+                        onClick={() => handleVisibilityChange(doc, "is_public")}
                         aria-label={isEn ? `Change visibility of ${doc.title}` : `Đổi quyền hiển thị của ${doc.title}`}
                         className="ml-2 inline-flex items-center rounded-md border border-border px-1.5 py-0.5 text-xs text-foreground hover:bg-hover disabled:opacity-50"
                       >
                         {doc.is_public ? (isEn ? "Public" : "Công khai") : (isEn ? "Private" : "Riêng tư")}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={visibilityBusyId !== null}
+                        onClick={() => handleVisibilityChange(doc, "no_download")}
+                        aria-label={isEn ? `Change download permission for ${doc.title}` : `Đổi quyền tải xuống của ${doc.title}`}
+                        className="ml-2 inline-flex items-center rounded-md border border-border px-1.5 py-0.5 text-xs text-foreground hover:bg-hover disabled:opacity-50"
+                      >
+                        {doc.no_download ? (isEn ? "No download" : "Không cho tải") : (isEn ? "Downloadable" : "Cho tải")}
                       </button>
                     </TableCell>
                     <TableCell className="py-3.5 px-4 text-right">
@@ -714,6 +726,16 @@ export function LibraryManager({ hideHeader = false }: LibraryManagerProps) {
                 <option value="true">{isEn ? "Public" : "Công khai"}</option>
               </select>
               <span className="mt-1 block font-normal text-muted-foreground">{isEn ? "Only public documents can be searched by everyone." : "Chỉ tài liệu công khai mới được mọi người tìm kiếm."}</span>
+            </label>
+
+            <label className="block text-xs font-semibold text-foreground">
+              <span className="flex items-center gap-2">
+                <input type="checkbox" checked={uploadNoDownload} disabled={uploading} onChange={(e) => setUploadNoDownload(e.target.checked)} />
+                {isEn ? "No download (AI reads only)" : "Không cho tải xuống (chỉ để AI đọc)"}
+              </span>
+              <span className="mt-1 block font-normal text-muted-foreground">
+                {isEn ? "Users cannot open or download this file." : "Người dùng không thể mở hoặc tải tệp này."}
+              </span>
             </label>
 
             {/* Indexing Indicator during Upload */}
