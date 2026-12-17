@@ -2,6 +2,7 @@ import { apiClient } from './client';
 import type { PageResponse } from './pagination';
 import { streamSse, streamSseGet, type SseEvent } from './sse';
 import { cachedRequest, invalidateCachePrefix } from '../lib/requestCache';
+import { snowflakeDate } from '../lib/snowflake';
 import type {
   AgentLevel,
   BEMessage,
@@ -47,10 +48,12 @@ export function convertBEMessageToChatMessage(msg: BEMessage): ChatMessage {
     };
   }
   if (msg.type === 'agent') {
+    const id = String(msg.id);
     return {
-      id: String(msg.id),
+      id,
       role: 'assistant',
       content: msg.content || '',
+      createdAt: snowflakeDate(id)?.toISOString(),
       status: msg.complete ? 'completed' : 'generating',
       toolCalls: msg.tool_calls,
       ui_blocks: msg.ui_blocks,
@@ -255,10 +258,12 @@ async function readReply(
       }
     }
 
+    const finalId = assistantId || crypto.randomUUID();
     onFinish({
-      id: assistantId || crypto.randomUUID(),
+      id: finalId,
       role: 'assistant',
       content: hidden ? HIDDEN_REPLY_NOTICE : fullText,
+      createdAt: (assistantId ? snowflakeDate(assistantId)?.toISOString() : undefined) ?? new Date().toISOString(),
       status: stopped ? 'stopped' : 'completed',
       toolCalls: hidden || !toolCalls.length ? undefined : toolCalls,
       hidden: hidden || undefined,

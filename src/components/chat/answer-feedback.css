@@ -1,0 +1,164 @@
+/*
+ * Brand-consistent native <input type="range"> styling for AnswerRatingBar.
+ * Follows modern-web-guidance: separate WebKit and Firefox pseudo-element blocks,
+ * generous 44px touch area, explicit focus-visible ring, and reduced-motion support.
+ */
+.answer-rating-slider {
+  --slider-track-size: 0.4375rem;
+  --slider-thumb-size: 1.125rem;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: var(--border);
+  --slider-fill-color: var(--brand);
+  --slider-thumb-color: var(--brand);
+  --slider-thumb-border: var(--card);
+  --slider-progress: 0%;
+  --slider-direction: to right;
+
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 100%;
+  block-size: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.answer-rating-slider:dir(rtl) {
+  --slider-direction: to left;
+}
+
+.answer-rating-slider[data-tone="low"] {
+  --slider-fill-color: #d97706;
+  --slider-thumb-color: #d97706;
+}
+
+.dark .answer-rating-slider[data-tone="low"] {
+  --slider-fill-color: #f59e0b;
+  --slider-thumb-color: #f59e0b;
+}
+
+.answer-rating-slider[data-tone="good"] {
+  --slider-fill-color: var(--brand);
+  --slider-thumb-color: var(--brand);
+}
+
+.answer-rating-slider[data-tone="high"] {
+  --slider-fill-color: var(--brand-bright);
+  --slider-thumb-color: var(--brand-bright);
+}
+
+.answer-rating-slider[data-unrated="true"] {
+  --slider-fill-color: var(--border);
+  --slider-thumb-color: var(--card);
+}
+
+.answer-rating-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.answer-rating-slider:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* WebKit / Blink track */
+.answer-rating-slider::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+  transition: background 150ms ease;
+}
+
+/* WebKit / Blink thumb */
+.answer-rating-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc(
+    (var(--slider-track-size) - var(--slider-thumb-size)) / 2
+  );
+  border: 2.5px solid var(--slider-thumb-border);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 0 0 1.5px var(--slider-fill-color), 0 1px 4px rgb(0 0 0 / 0.18);
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.answer-rating-slider[data-unrated="true"]::-webkit-slider-thumb {
+  border-color: var(--muted-foreground);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.answer-rating-slider:not(:disabled):hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.answer-rating-slider:not(:disabled):active::-webkit-slider-thumb {
+  transform: scale(1.18);
+}
+
+/* Firefox track */
+.answer-rating-slider::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+/* Firefox filled progress */
+.answer-rating-slider::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+/* Firefox thumb */
+.answer-rating-slider::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 2.5px solid var(--slider-thumb-border);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 0 0 1.5px var(--slider-fill-color), 0 1px 4px rgb(0 0 0 / 0.18);
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.answer-rating-slider[data-unrated="true"]::-moz-range-thumb {
+  border-color: var(--muted-foreground);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.answer-rating-slider:not(:disabled):hover::-moz-range-thumb {
+  transform: scale(1.12);
+}
+
+.answer-rating-slider:not(:disabled):active::-moz-range-thumb {
+  transform: scale(1.18);
+}
+
+@media (pointer: coarse) {
+  .answer-rating-slider {
+    --slider-thumb-size: 1.375rem;
+    --slider-track-size: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .answer-rating-slider::-webkit-slider-runnable-track,
+  .answer-rating-slider::-webkit-slider-thumb,
+  .answer-rating-slider::-moz-range-thumb {
+    transition: none;
+  }
+}

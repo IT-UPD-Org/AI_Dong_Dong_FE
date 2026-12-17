@@ -12,10 +12,20 @@ import {
 import { ScrollToLatestButton } from "../components/chat/ScrollToLatestButton";
 import { ConversationScrollbar } from "../components/chat/ConversationScrollbar";
 import { useConversationNav } from "../components/chat/useConversationNav";
-import { groupMessages } from "../lib/groupMessages";
+import { groupMessages, replyText } from "../lib/groupMessages";
 import { cachePromptSnippet } from "../lib/chatTitle";
+import { snowflakeDate } from "../lib/snowflake";
 import { MessageBubble } from "../components/chat/MessageBubble";
 import { MessageFeedbackPanel, type FeedbackMode } from "../components/chat/MessageFeedbackPanel";
+import { AnswerReportModal } from "../components/chat/AnswerReportModal";
+import {
+  useAnswerFeedback,
+  type FeedbackMessageContext,
+} from "../hooks/useAnswerFeedback";
+import type {
+  MessageFeedbackState,
+  ReportModalTriggerSource,
+} from "../types/feedback";
 import {
   TrialNoticeModal,
   markTrialNoticeSeen,
@@ -72,10 +82,16 @@ function mergeFinalMessage(
   finalMsg: ChatMessage,
   fallbackId: string,
 ): ChatMessage {
+  const resolvedId = finalMsg.id || fallbackId;
   return {
     ...msg,
-    id: finalMsg.id || fallbackId,
+    id: resolvedId,
     content: finalMsg.content,
+    createdAt:
+      finalMsg.createdAt ??
+      msg.createdAt ??
+      snowflakeDate(resolvedId)?.toISOString() ??
+      new Date().toISOString(),
     sources: finalMsg.sources,
     toolCalls: finalMsg.toolCalls,
     status: finalMsg.status,
@@ -93,13 +109,23 @@ interface MessageRowProps {
   userPrompt?: string;
   idx: number;
   reaction?: Reaction;
+  answerFeedback?: MessageFeedbackState;
   regenerateDisabled: boolean;
   attachedFiles?: PreviewFile[];
   registerMessageRef: (id: string) => (el: HTMLDivElement | null) => void;
   onReact: (id: string, type: Reaction) => void;
   onRegenerate: (index: number) => void;
   onEdit: (index: number, newContent: string) => void;
-  onReport: (id: string) => void;
+  onReport: (ctx: Omit<FeedbackMessageContext, "conversationId">) => void;
+  onConfirmRating: (
+    ctx: Omit<FeedbackMessageContext, "conversationId">,
+    score: number,
+  ) => void;
+  onOpenReportModal: (
+    ctx: Omit<FeedbackMessageContext, "conversationId">,
+    score: number | null,
+    source: ReportModalTriggerSource,
+  ) => void;
   onPreviewFile: (file: PreviewFile) => void;
   onSelectWayfindingCandidate: (
     candidate: WayfindingCandidate,
@@ -114,6 +140,7 @@ const MemoizedMessageRow = memo(function MemoizedMessageRow({
   userPrompt,
   idx,
   reaction,
+  answerFeedback,
   regenerateDisabled,
   attachedFiles,
   registerMessageRef,
@@ -121,6 +148,8 @@ const MemoizedMessageRow = memo(function MemoizedMessageRow({
   onRegenerate,
   onEdit,
   onReport,
+  onConfirmRating,
+  onOpenReportModal,
   onPreviewFile,
   onSelectWayfindingCandidate,
   onSelectTimetableEntry,
@@ -130,7 +159,31 @@ const MemoizedMessageRow = memo(function MemoizedMessageRow({
   const handleDislike = useCallback(() => onReact(message.id, "dislike"), [onReact, message.id]);
   const handleRegen = useCallback(() => onRegenerate(idx), [onRegenerate, idx]);
   const handleEditMsg = useCallback((content: string) => onEdit(idx, content), [onEdit, idx]);
-  const handleReportMsg = useCallback(() => onReport(message.id), [onReport, message.id]);
+
+  const feedbackContext = useMemo<Omit<FeedbackMessageContext, "conversationId">>(
+    () => ({
+      messageId: message.id,
+      originalQuestion: userPrompt ?? "",
+      aiAnswer: steps ? replyText(steps) : message.content,
+      responseTimestamp:
+        message.createdAt ?? snowflakeDate(message.id)?.toISOString() ?? null,
+    }),
+    [message.id, message.content, message.createdAt, steps, userPrompt],
+  );
+
+  const handleReportMsg = useCallback(
+    () => onReport(feedbackContext),
+    [onReport, feedbackContext],
+  );
+  const handleConfirmRating = useCallback(
+    (score: number) => onConfirmRating(feedbackContext, score),
+    [onConfirmRating, feedbackContext],
+  );
+  const handleOpenReport = useCallback(
+    (score: number | null) =>
+      onOpenReportModal(feedbackContext, score, "manual_button"),
+    [onOpenReportModal, feedbackContext],
+  );
   const refCb = useMemo(
     () => (isUser ? registerMessageRef(message.id) : undefined),
     [isUser, registerMessageRef, message.id],
@@ -143,11 +196,14 @@ const MemoizedMessageRow = memo(function MemoizedMessageRow({
       userPrompt={userPrompt}
       ref={refCb}
       reaction={reaction}
+      answerFeedback={!isUser ? answerFeedback : undefined}
       onLike={!isUser ? handleLike : undefined}
       onDislike={!isUser ? handleDislike : undefined}
       onRegenerate={!isUser ? handleRegen : undefined}
       onEdit={isUser ? handleEditMsg : undefined}
       onReport={!isUser ? handleReportMsg : undefined}
+      onConfirmRating={!isUser ? handleConfirmRating : undefined}
+      onOpenReportModal={!isUser ? handleOpenReport : undefined}
       regenerateDisabled={regenerateDisabled}
       onPreviewFile={onPreviewFile}
       attachedFiles={attachedFiles}
@@ -208,8 +264,26 @@ export function ChatPage() {
   const [loading, setLoading] = useState(() => Boolean(conversationId));
   const [level, setLevel] = useState<AgentLevel>("L2");
   const [reactions, setReactions] = useState<Record<string, Reaction>>({});
-  // The reply whose feedback panel is open, and which tab: opened by like/dislike or report, never on its own.
+  // The reply whose feedback panel is open (opened by like/dislike).
   const [feedbackFor, setFeedbackFor] = useState<{ id: string; mode: FeedbackMode } | null>(null);
+
+  // Per-message Answer Rating & Report state (Module 01 + Module 02)
+  const {
+    feedbackByMessageId,
+    activeReportContext,
+    isSubmittingReport,
+    submitRating,
+    openReportModal,
+    closeReportModal,
+    submitReport,
+    getReportDraft,
+    saveReportDraft,
+  } = useAnswerFeedback({
+    conversationId,
+    user,
+    resetKey: newChatKey,
+    language,
+  });
 
   const [attachmentIds, setAttachmentIds] = useState<string[]>([]);
   const [mentionedDocumentIds, setMentionedDocumentIds] = useState<string[]>([]);
@@ -669,6 +743,7 @@ export function ChatPage() {
                 ? {
                     ...msg,
                     content: wayfinding.answer,
+                    createdAt: new Date().toISOString(),
                     status: "completed",
                     wayfinding,
                   }
@@ -970,8 +1045,44 @@ export function ChatPage() {
     setFeedbackFor(removing ? null : { id, mode: "suggestion" });
   }
 
-  function handleReport(id: string) {
-    setFeedbackFor({ id, mode: "issue" });
+  function handleReport(ctx: Omit<FeedbackMessageContext, "conversationId">) {
+    setFeedbackFor(null);
+    openReportModal(
+      {
+        ...ctx,
+        conversationId: conversationIdRef.current ?? conversationId ?? "",
+      },
+      "flag_action",
+    );
+  }
+
+  function handleConfirmRating(
+    ctx: Omit<FeedbackMessageContext, "conversationId">,
+    score: number,
+  ) {
+    void submitRating(
+      {
+        ...ctx,
+        conversationId: conversationIdRef.current ?? conversationId ?? "",
+      },
+      score,
+    );
+  }
+
+  function handleOpenReportModal(
+    ctx: Omit<FeedbackMessageContext, "conversationId">,
+    score: number | null,
+    source: ReportModalTriggerSource,
+  ) {
+    setFeedbackFor(null);
+    openReportModal(
+      {
+        ...ctx,
+        conversationId: conversationIdRef.current ?? conversationId ?? "",
+      },
+      source,
+      score,
+    );
   }
 
   // Keep latest handlers in a ref so memoized message rows never re-render while typing.
@@ -980,6 +1091,8 @@ export function ChatPage() {
     handleRegenerate,
     handleEdit,
     handleReport,
+    handleConfirmRating,
+    handleOpenReportModal,
     handleSelectWayfindingCandidate,
   });
   handlersRef.current = {
@@ -987,6 +1100,8 @@ export function ChatPage() {
     handleRegenerate,
     handleEdit,
     handleReport,
+    handleConfirmRating,
+    handleOpenReportModal,
     handleSelectWayfindingCandidate,
   };
 
@@ -999,9 +1114,28 @@ export function ChatPage() {
   const stableEdit = useCallback((index: number, newContent: string) => {
     void handlersRef.current.handleEdit(index, newContent);
   }, []);
-  const stableReport = useCallback((id: string) => {
-    handlersRef.current.handleReport(id);
-  }, []);
+  const stableReport = useCallback(
+    (ctx: Omit<FeedbackMessageContext, "conversationId">) => {
+      handlersRef.current.handleReport(ctx);
+    },
+    [],
+  );
+  const stableConfirmRating = useCallback(
+    (ctx: Omit<FeedbackMessageContext, "conversationId">, score: number) => {
+      handlersRef.current.handleConfirmRating(ctx, score);
+    },
+    [],
+  );
+  const stableOpenReportModal = useCallback(
+    (
+      ctx: Omit<FeedbackMessageContext, "conversationId">,
+      score: number | null,
+      source: ReportModalTriggerSource,
+    ) => {
+      handlersRef.current.handleOpenReportModal(ctx, score, source);
+    },
+    [],
+  );
   const stableSelectWayfinding = useCallback(
     (
       candidate: WayfindingCandidate,
@@ -1119,6 +1253,7 @@ export function ChatPage() {
                       userPrompt={precedingUserPrompt}
                       idx={idx}
                       reaction={reactions[message.id]}
+                      answerFeedback={feedbackByMessageId[message.id]}
                       regenerateDisabled={loading}
                       attachedFiles={attachedFilesByMessageId.get(message.id)}
                       registerMessageRef={registerMessageRef}
@@ -1126,6 +1261,8 @@ export function ChatPage() {
                       onRegenerate={stableRegenerate}
                       onEdit={stableEdit}
                       onReport={stableReport}
+                      onConfirmRating={stableConfirmRating}
+                      onOpenReportModal={stableOpenReportModal}
                       onPreviewFile={stablePreviewFile}
                       onSelectWayfindingCandidate={stableSelectWayfinding}
                       onSelectTimetableEntry={stableSelectTimetableEntry}
@@ -1273,6 +1410,20 @@ export function ChatPage() {
           />
         </Suspense>
       )}
+
+      {/* Answer Report & Feedback Modal (Module 02) */}
+      <AnswerReportModal
+        context={activeReportContext}
+        isSubmitting={isSubmittingReport}
+        initialDraft={
+          activeReportContext
+            ? getReportDraft(activeReportContext.messageId)
+            : undefined
+        }
+        onDraftChange={saveReportDraft}
+        onClose={closeReportModal}
+        onSubmit={submitReport}
+      />
 
       {/* Internal DEMO Trial Announcement Modal */}
       <TrialNoticeModal

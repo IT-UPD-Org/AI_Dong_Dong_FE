@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   /** Umami analytics loads in production builds only, and only when both are set. */
   readonly VITE_UMAMI_WEBSITE_ID?: string;
   readonly VITE_UMAMI_SCRIPT_URL?: string;
+  /** Dev-only switch for local Answer Feedback mock API (strictly ignored in production builds). */
+  readonly VITE_ENABLE_FEEDBACK_MOCK?: string;
 }
 
 interface ImportMeta {

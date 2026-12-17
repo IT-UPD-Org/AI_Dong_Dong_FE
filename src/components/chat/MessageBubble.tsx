@@ -16,6 +16,8 @@ import type { ChatUIBlock } from "../../features/campus-map/types/chatMap";
 import { TimetableChatCardRenderer } from "../../features/timetable/chat/TimetableChatCardRenderer";
 import { parseTimetableChatBlock } from "../../features/timetable/chat/TimetableChatProvider";
 import type { TimetableEntry } from "../../features/timetable/types/timetable.types";
+import type { MessageFeedbackState } from "../../types/feedback";
+import { AnswerRatingBar } from "./AnswerRatingBar";
 
 interface MessageBubbleProps {
   message: ChatMessage;
@@ -23,7 +25,7 @@ interface MessageBubbleProps {
   onLike?: () => void;
   onDislike?: () => void;
   onRegenerate?: () => void;
-  /** Opens the feedback panel on its "report an issue" tab. */
+  /** Opens the Report & Feedback Modal for this assistant reply. */
   onReport?: () => void;
   onEdit?: (newContent: string) => void;
   regenerateDisabled?: boolean;
@@ -36,6 +38,12 @@ interface MessageBubbleProps {
   userPrompt?: string;
   /** Open a timetable session entry inside the reusable Detail Panel. */
   onSelectTimetableEntry?: (entry: TimetableEntry) => void;
+  /** Independent Answer Rating & Report state for this completed AI reply. */
+  answerFeedback?: MessageFeedbackState;
+  /** Confirms a user-chosen rating score (0..100) for this completed AI reply. */
+  onConfirmRating?: (score: number) => void | Promise<unknown>;
+  /** Opens the Report & Feedback Modal with an optional pre-filled rating score. */
+  onOpenReportModal?: (score: number | null) => void;
 }
 
 function renderUiBlocks(
@@ -79,6 +87,9 @@ export const MessageBubble = memo(
         steps,
         onSelectWayfindingCandidate,
         onSelectTimetableEntry,
+        answerFeedback,
+        onConfirmRating,
+        onOpenReportModal,
       },
       ref,
     ) {
@@ -130,6 +141,15 @@ export const MessageBubble = memo(
           : [];
 
       const hasValidTimetableBlock = allUiBlocks.some((b) => Boolean(parseTimetableChatBlock(b)));
+      const hasDisplayableAnswer =
+        Boolean(fullText.trim()) || Boolean(message.wayfinding) || hasValidTimetableBlock;
+      const canShowAnswerRating =
+        !isUser &&
+        !message.hidden &&
+        !isRunning &&
+        message.status === "completed" &&
+        hasDisplayableAnswer &&
+        Boolean(onConfirmRating);
 
       // `<Map />` tags in the reply: at most MAX_MAP_TAGS_PER_REPLY cards, identical tags shown once.
       const stepMapTags = (() => {
@@ -375,16 +395,33 @@ export const MessageBubble = memo(
                   {onReport && (
                     <button
                       type="button"
-                      title={t("report")}
+                      title={
+                        answerFeedback?.hasSubmittedReport
+                          ? "Đã gửi báo cáo cho câu trả lời này"
+                          : t("report")
+                      }
                       aria-label={t("report")}
                       onClick={onReport}
-                      className="flex size-9 sm:size-8 items-center justify-center rounded-lg transition-colors hover:bg-hover hover:text-foreground cursor-pointer"
+                      className={`flex size-9 sm:size-8 items-center justify-center rounded-lg transition-colors hover:bg-hover hover:text-foreground cursor-pointer ${
+                        answerFeedback?.hasSubmittedReport ? "bg-active text-brand-text" : ""
+                      }`}
                     >
                       <Flag size={15} />
                     </button>
                   )}
                 </div>
               )}
+
+            {canShowAnswerRating && onConfirmRating && (
+              <AnswerRatingBar
+                messageId={message.id}
+                feedback={answerFeedback}
+                onConfirmRating={onConfirmRating}
+                onOpenReportModal={
+                  onOpenReportModal ?? (() => onReport?.())
+                }
+              />
+            )}
           </div>
         </div>
       );
