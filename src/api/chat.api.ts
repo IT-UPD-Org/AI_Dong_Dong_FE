@@ -54,7 +54,7 @@ export function convertBEMessageToChatMessage(msg: BEMessage): ChatMessage {
       role: 'assistant',
       content: msg.content || '',
       createdAt: snowflakeDate(id)?.toISOString(),
-      status: msg.complete ? 'completed' : 'generating',
+      status: msg.complete ? (msg.reply_outcome ?? 'completed') : 'generating',
       toolCalls: msg.tool_calls,
       ui_blocks: msg.ui_blocks,
     };

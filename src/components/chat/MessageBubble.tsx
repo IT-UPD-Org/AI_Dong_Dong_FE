@@ -34,7 +34,7 @@ interface MessageBubbleProps {
   /** For an assistant reply: its steps (text, then the tools & UI blocks that step emitted), in order. */
   steps?: ReplyStep[];
   onSelectWayfindingCandidate?: (candidate: WayfindingCandidate) => void;
-  /** Nearest preceding user prompt. No longer used: maps only show for an explicit <Map /> tag. */
+  /** Preceding user prompt in this reply's visible branch; required for feedback. */
   userPrompt?: string;
   /** Open a timetable session entry inside the reusable Detail Panel. */
   onSelectTimetableEntry?: (entry: TimetableEntry) => void;
@@ -85,6 +85,7 @@ export const MessageBubble = memo(
         onPreviewFile,
         attachedFiles = [],
         steps,
+        userPrompt,
         onSelectWayfindingCandidate,
         onSelectTimetableEntry,
         answerFeedback,
@@ -141,15 +142,17 @@ export const MessageBubble = memo(
           : [];
 
       const hasValidTimetableBlock = allUiBlocks.some((b) => Boolean(parseTimetableChatBlock(b)));
-      const hasDisplayableAnswer =
-        Boolean(fullText.trim()) || Boolean(message.wayfinding) || hasValidTimetableBlock;
-      const canShowAnswerRating =
+      // Match the backend's completed, visible final-text snapshot contract.
+      const canSubmitAnswerFeedback =
         !isUser &&
         !message.hidden &&
-        !isRunning &&
         message.status === "completed" &&
-        hasDisplayableAnswer &&
-        Boolean(onConfirmRating);
+        userPrompt !== undefined &&
+        Boolean(replySteps[replySteps.length - 1]?.content.trim()) &&
+        !replySteps[replySteps.length - 1]?.toolCalls.length &&
+        replySteps.every((step) => !step.status || step.status === "completed");
+      const canShowAnswerRating =
+        canSubmitAnswerFeedback && Boolean(onConfirmRating);
 
       // `<Map />` tags in the reply: at most MAX_MAP_TAGS_PER_REPLY cards, identical tags shown once.
       const stepMapTags = (() => {
@@ -392,7 +395,7 @@ export const MessageBubble = memo(
                       <RotateCcw size={15} />
                     </button>
                   )}
-                  {onReport && (
+                  {onReport && canSubmitAnswerFeedback && (
                     <button
                       type="button"
                       title={

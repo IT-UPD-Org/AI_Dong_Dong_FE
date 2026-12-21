@@ -1,4 +1,4 @@
-import type { BEToolCall, ChatMessage } from "../api/types";
+import type { BEToolCall, ChatMessage, ChatStatus } from "../api/types";
 import type { ChatUIBlock } from "../features/campus-map/types/chatMap";
 
 /** One step of an assistant reply: what it said, then the tools & UI blocks it emitted. */
@@ -6,6 +6,8 @@ export interface ReplyStep {
   id: string;
   content: string;
   toolCalls: BEToolCall[];
+  /** Saved step status, so an unfinished/failed tool round cannot be rated. */
+  status?: ChatStatus;
   ui_blocks?: ChatUIBlock[];
 }
 
@@ -40,6 +42,7 @@ export function groupMessages(msgs: ChatMessage[]): ChatItem[] {
         id: message.id,
         content: message.content,
         toolCalls: message.toolCalls ?? [],
+        status: message.status,
         ui_blocks: message.ui_blocks,
       },
     ];

@@ -138,6 +138,8 @@ export interface BEAgentMessage {
   content: string | null;
   tool_calls?: BEToolCall[];
   complete: boolean;
+  /** Explicit persisted outcome; null/absent retains legacy complete semantics. */
+  reply_outcome?: 'completed' | 'stopped' | 'error' | null;
   /** Set when moderation flagged the reply; its content must not be shown. */
   hidden?: boolean;
   hidden_reason?: string | null;

@@ -442,8 +442,8 @@ export function useAnswerFeedback({
       const payload: SubmitAnswerReportRequest = {
         conversation_id: ctx.conversationId,
         message_id: ctx.messageId,
-        original_question: ctx.originalQuestion,
-        ai_answer: ctx.aiAnswer,
+        original_question: ctx.originalQuestion.slice(0, 10_000),
+        ai_answer: ctx.aiAnswer.slice(0, 30_000),
         rating_score: ctx.ratingScore,
         issue_types: values.issueTypes,
         ...(values.issueTypes.includes("other") && trimmedOther
@@ -467,16 +467,8 @@ export function useAnswerFeedback({
           (prev) => ({
             messageId: ctx.messageId,
             ratingId: prev?.ratingId,
-            submittedScore:
-              prev?.submittedScore !== null && prev?.submittedScore !== undefined
-                ? prev.submittedScore
-                : ctx.ratingScore,
-            ratingStatus:
-              prev?.submittedScore !== null && prev?.submittedScore !== undefined
-                ? "submitted"
-                : ctx.ratingScore !== null
-                  ? "submitted"
-                  : (prev?.ratingStatus ?? "unrated"),
+            submittedScore: res.rating_score,
+            ratingStatus: res.rating_score !== null ? "submitted" : "unrated",
             ratingError: undefined,
             hasSubmittedReport: true,
             reportId: res.report_id,
@@ -497,11 +489,12 @@ export function useAnswerFeedback({
             (prev) => ({
               messageId: ctx.messageId,
               ratingId: prev?.ratingId,
-              submittedScore: prev?.submittedScore ?? ctx.ratingScore,
+              // A duplicate confirms the report, not this request's draft rating.
+              submittedScore: prev?.submittedScore ?? null,
               ratingStatus:
-                (prev?.submittedScore ?? ctx.ratingScore) !== null
+                prev?.submittedScore !== null && prev?.submittedScore !== undefined
                   ? "submitted"
-                  : (prev?.ratingStatus ?? "unrated"),
+                  : "unrated",
               hasSubmittedReport: true,
               reportId: prev?.reportId,
               reportStatus: prev?.reportStatus ?? "open",

@@ -439,6 +439,9 @@ export function ChatPage() {
         lastUserPrompt = item.message.content;
         return { item, precedingUserPrompt: undefined as string | undefined };
       }
+      if (item.message.role === "system" || item.message.hidden) {
+        lastUserPrompt = undefined;
+      }
       return { item, precedingUserPrompt: lastUserPrompt };
     });
   }, [msgs]);
