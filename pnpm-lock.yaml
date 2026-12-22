@@ -130,6 +130,9 @@ importers:
       '@vercel/analytics':
         specifier: 1.6.1
         version: 1.6.1(next@16.3.3(@babel/core@7.29.7)(@types/node@24.10.4)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4)
+      '@winkfold/avatars':
+        specifier: ^2.5.0
+        version: 2.5.0(react@19.2.4)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -1397,6 +1400,15 @@ packages:
 
   '@vitest/spy@5.0.2':
     resolution: {integrity: sha512-Ijc7T1nT9efNb5LxvjaBrEqw3f/QwUv5EE0nKqZxgqsaV/FxAAZ8baGylA8X/Z2oS4Lp+K74Jr6dTJsDKxJDeg==}
+
+  '@winkfold/avatars@2.5.0':
+    resolution: {integrity: sha512-6iO/Whz7p2Ng2WZyZUAoaf10cpw/Ul39sSNcwOyOk96KxebTFFG2LqxMyio4frpjP4bTItQs7dyVpPc/HQmgRQ==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      react: '>=18.0.0'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@xmldom/xmldom@0.8.15':
     resolution: {integrity: sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA==}
@@ -4508,6 +4520,10 @@ snapshots:
       vite: 8.3.0(@types/node@24.10.4)(jiti@2.7.0)
 
   '@vitest/spy@5.0.2': {}
+
+  '@winkfold/avatars@2.5.0(react@19.2.4)':
+    optionalDependencies:
+      react: 19.2.4
 
   '@xmldom/xmldom@0.8.15': {}
 

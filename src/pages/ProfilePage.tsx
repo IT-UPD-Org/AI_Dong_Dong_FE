@@ -5,6 +5,7 @@ import { Coins, HardDrive, KeyRound, LogOut, Mail, Shield } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { authApi } from "../api/auth.api";
+import { UserAvatar } from "../components/common/UserAvatar";
 import { STORAGE_QUOTA_BYTES } from "../api/document.api";
 import type { Session } from "../api/types";
 
@@ -107,9 +108,7 @@ export function ProfilePage() {
       {/* Header: who you are */}
       <section className={`${card} mt-6 sm:mt-8 flex flex-col gap-4 sm:gap-5 sm:flex-row sm:items-center`}>
         <div className="flex items-center gap-4 min-w-0 flex-1">
-          <div className="flex size-14 sm:size-16 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xl sm:text-2xl font-bold text-brand-text">
-            {(user?.display_name || user?.email || "?").charAt(0).toUpperCase()}
-          </div>
+          <UserAvatar email={user?.email} name={user?.display_name} className="size-14 sm:size-16" />
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-lg sm:text-xl font-semibold text-foreground">
               {user?.display_name ?? (isEn ? "User" : "Người dùng")}

@@ -12,6 +12,7 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { ThemeToggle, LanguageToggle } from "../theme/ThemeToggle";
+import { UserAvatar } from "../common/UserAvatar";
 import { BrandLogo } from "../brand/BrandLogo";
 import "../landing/Landing.css";
 import { useLandingText } from "../landing/useLandingText";
@@ -139,12 +140,7 @@ export function PublicLayout() {
                   aria-label={`Tài khoản ${accountName}`}
                   className="flex min-h-10 max-w-[10.5rem] sm:max-w-[16rem] items-center gap-1.5 sm:gap-2 rounded-full bg-brand py-1.5 pl-1.5 pr-2 min-[400px]:pr-2.5 sm:pr-4 text-xs sm:text-sm font-semibold text-brand-foreground outline-none transition-all hover:bg-brand-hover hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-popup-open:bg-brand-hover cursor-pointer"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="flex size-6 sm:size-7 shrink-0 items-center justify-center rounded-full bg-brand-hover text-brand-foreground text-[11px] font-bold"
-                  >
-                    {accountName.charAt(0).toUpperCase()}
-                  </span>
+                  <UserAvatar email={user?.email} name={user?.display_name} className="size-6 sm:size-7" />
                   <span className="hidden min-[400px]:inline truncate">{accountName}</span>
                   <ChevronDown size={14} aria-hidden="true" className="shrink-0 opacity-80" />
                 </DropdownMenuTrigger>

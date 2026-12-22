@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../../contexts/AuthContext";
+import { UserAvatar } from "../common/UserAvatar";
 import { BrandLogo } from "../brand/BrandLogo";
 import { chatApi } from "../../api/chat.api";
 import type { Conversation } from "../../api/types";
@@ -737,9 +738,7 @@ function AppShellInner() {
                 }`
               }
             >
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-text font-semibold text-xs">
-                {(user.display_name || user.email).charAt(0).toUpperCase()}
-              </div>
+              <UserAvatar email={user.email} name={user.display_name} className="size-7" />
               <div
                 className={`flex min-w-0 flex-1 flex-col ${
                   sidebarCollapsed ? "md:hidden" : ""
