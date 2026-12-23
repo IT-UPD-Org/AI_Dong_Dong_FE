@@ -739,7 +739,8 @@ export function ChatPage() {
           content: payload.message,
           modelLevel: level,
         });
-        if (wayfinding.status !== "not_wayfinding") {
+        // A miss means the prompt is not a resolvable route; let the agent answer it.
+        if (wayfinding.status !== "not_wayfinding" && wayfinding.status !== "not_found") {
           setMsgs((prev) =>
             prev.map((msg) =>
               msg.id === assistantMsgId
