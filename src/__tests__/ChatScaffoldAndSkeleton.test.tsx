@@ -27,9 +27,6 @@ vi.mock("../api/document.api", () => ({
   },
 }));
 
-vi.mock("../api/wayfinding.api", () => ({
-  wayfindingApi: { query: vi.fn().mockResolvedValue({ status: "not_wayfinding" }) },
-}));
 
 const mockGetConversationState = vi.fn();
 vi.mock("../services/chat.service", () => ({

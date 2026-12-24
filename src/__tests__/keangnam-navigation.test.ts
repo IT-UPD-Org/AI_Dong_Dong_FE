@@ -22,7 +22,6 @@ import {
   isForbiddenZoneCOddCodeQuery,
   listRoutableEndpoints,
   NON_EXISTENT_KEANGNAM_ROOM_CODE_NOTICE_VI,
-  NO_LIVE_GPS_NOTICE_VI,
   normalizeCompactCode,
   normalizeSearchText,
   REFERENCE_ROUTE_WARNING_TEXT,
@@ -46,8 +45,6 @@ import {
   normalizeCampusId,
   normalizeKeangnamFloorId,
   parseKeangnamMapSearchParams,
-  resolveLocalWayfindingPayload,
-  resolveUaiMapIntent,
   searchCampusRoom,
   toWayfindingRoutePayload,
 } from '../features/campus-map/integrations/uai';
@@ -871,83 +868,5 @@ describe('URL Deep-Links, Multi-Campus UAI Spatial Tools, ChatMapBlock & Wayfind
     const tkWf = toWayfindingRoutePayload(tkRoute);
     expect(tkWf.status).toBe('no_path');
     expect(tkWf.error_code).toBe('CAMPUS_UNAVAILABLE');
-  });
-
-  it('resolves natural-language UAI intents across Keangnam, Minh Khai, Trung Kính, and non-map questions', () => {
-    // 1. "Phòng A05 ở đâu?" -> Group A05 + both sub-rooms + ChatMapBlock + ambiguous sub-room candidates
-    const a05Intent = resolveUaiMapIntent('Phòng A05 ở đâu?');
-    expect(a05Intent.matched).toBe(true);
-    expect(a05Intent.intent).toBe('locate');
-    expect(a05Intent.campusId).toBe('keangnam');
-    expect(a05Intent.targetGroupId).toBe('keangnam-f04-group-a05');
-    expect(a05Intent.highlightedRoomIds).toEqual(['keangnam-f04-a05-1', 'keangnam-f04-a05-2']);
-    expect(a05Intent.chatMapBlock?.campus_id).toBe('KEANGNAM');
-    expect(a05Intent.wayfindingPayload.status).toBe('ambiguous');
-    expect(a05Intent.wayfindingPayload.candidates.map((c) => c.code)).toEqual(['A05-1', 'A05-2']);
-
-    // 2. "Thư viện ở cơ sở Landmark 72 nằm ở đâu?" -> Canonical Room E01
-    const libIntent = resolveUaiMapIntent('Thư viện ở cơ sở Landmark 72 nằm ở đâu?');
-    expect(libIntent.matched).toBe(true);
-    expect(libIntent.campusId).toBe('keangnam');
-    expect(libIntent.targetRoomId).toBe('keangnam-f04-e01');
-    expect(libIntent.targetPoiId).toBe('keangnam-f04-poi-library');
-    expect(libIntent.chatMapBlock?.room_id).toBe('keangnam-f04-e01');
-
-    // 3. "Chỉ đường đến phòng D04." without default start -> asks manual start (NEVER fabricates live GPS!)
-    const noStartRoute = resolveUaiMapIntent('Chỉ đường đến phòng D04.');
-    expect(noStartRoute.matched).toBe(true);
-    expect(noStartRoute.intent).toBe('route');
-    expect(noStartRoute.campusId).toBe('keangnam');
-    expect(noStartRoute.requiresStartSelection).toBe(true);
-    expect(noStartRoute.suggestedStartOptions.map((s) => s.id)).toEqual([
-      'keangnam-f04-poi-elevator-c',
-      'keangnam-f04-poi-parking-4mf',
-    ]);
-    expect(noStartRoute.summaryVi).toContain(NO_LIVE_GPS_NOTICE_VI);
-    expect(noStartRoute.wayfindingPayload.status).toBe('ambiguous');
-    expect(noStartRoute.wayfindingPayload.error_code).toBe('START_SELECTION_REQUIRED');
-
-    // 4. "Chỉ đường từ thang máy đến phòng D04" -> computes full deterministic route & WayfindingRoutePayload
-    const explicitRoute = resolveUaiMapIntent('Chỉ đường từ thang máy đến phòng D04');
-    expect(explicitRoute.matched).toBe(true);
-    expect(explicitRoute.intent).toBe('route');
-    expect(explicitRoute.requiresStartSelection).toBe(false);
-    expect(explicitRoute.route?.ok).toBe(true);
-    expect(explicitRoute.chatMapBlock?.show_route).toBe(true);
-    expect(explicitRoute.wayfindingPayload.status).toBe('ok');
-    expect(explicitRoute.wayfindingPayload.start_assumed).toBe(false);
-    assertHonestCompassAndMetricFreeInstructions(
-      explicitRoute.wayfindingPayload.steps.map((s) => s.instruction),
-      'Intent explicit route',
-    );
-
-    // 5. Non-existent Zone C odd room returns honest Keangnam empty notice
-    const missingOdd = resolveUaiMapIntent('Phòng C07 ở đâu?');
-    expect(missingOdd.matched).toBe(true);
-    expect(missingOdd.intent).toBe('not_found');
-    expect(missingOdd.summaryVi).toContain(NON_EXISTENT_KEANGNAM_ROOM_CODE_NOTICE_VI);
-    expect(missingOdd.wayfindingPayload.status).toBe('not_found');
-
-    // 6. Minh Khai 3-digit room code A402 resolves cleanly to MINH_KHAI even if activeCampusId is 'keangnam'
-    const mkIntent = resolveUaiMapIntent('Chỉ đường đến phòng A402', {
-      activeCampusId: 'keangnam',
-    });
-    expect(mkIntent.matched).toBe(true);
-    expect(mkIntent.campusId).toBe('minh-khai');
-    expect(mkIntent.chatMapBlock?.campus_id).toBe('MINH_KHAI');
-    expect(mkIntent.wayfindingPayload.status).toBe('ok');
-    expect(mkIntent.wayfindingPayload.destination?.code).toBe('A402');
-
-    // 7. Trung Kính honest unavailable notice
-    const tkIntent = resolveUaiMapIntent('Bản đồ cơ sở Trung Kính ở đâu?');
-    expect(tkIntent.matched).toBe(true);
-    expect(tkIntent.intent).toBe('campus_unavailable');
-    expect(tkIntent.campusId).toBe('trung-kinh');
-    expect(tkIntent.chatMapBlock?.campus_id).toBe('TRUNG_KINH');
-    expect(tkIntent.wayfindingPayload.status).toBe('no_path');
-
-    // 8. Non-map question returns not_wayfinding cleanly
-    const nonMapPayload = resolveLocalWayfindingPayload('Giải thích thuật toán BFS là gì?');
-    expect(nonMapPayload.status).toBe('not_wayfinding');
   });
 });

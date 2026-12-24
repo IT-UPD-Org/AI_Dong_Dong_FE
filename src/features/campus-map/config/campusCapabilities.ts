@@ -109,20 +109,3 @@ export function getCampusMeta(campusId: string): CampusCapabilityMeta | undefine
   const normalized = normalizeCampusId(campusId);
   return normalized ? CAMPUS_REGISTRY[normalized] : undefined;
 }
-
-/**
- * Helper tạo payload gửi kèm lên BE (sẵn sàng cho BE đọc khi tích hợp).
- * Nếu BE hiện chưa hỗ trợ field này và báo lỗi validation, giữ cờ
- * `SEND_CAMPUS_CAPABILITIES_TO_BE = false` để dễ bật sau.
- */
-export const SEND_CAMPUS_CAPABILITIES_TO_BE = false;
-
-export function buildCampusMapCapabilitiesPayload() {
-  return {
-    available_campuses: getAvailableCampusIds(),
-    unavailable_campuses: Object.values(CAMPUS_REGISTRY)
-      .filter((c) => !c.available)
-      .map((c) => c.id),
-    default_campus: DEFAULT_CAMPUS_ID,
-  };
-}

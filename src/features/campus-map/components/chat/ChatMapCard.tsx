@@ -85,13 +85,10 @@ import '../../campus-map.css';
 
 interface ChatMapCardProps {
   data: ChatMapBlock;
-  /** Hiển thị nhãn nhỏ "Preview FE" khi block đến từ bộ mock preview tạm ở FE. */
-  isPreview?: boolean;
 }
 
 function KeangnamChatMapCard({
   data,
-  isPreview = false,
 }: ChatMapCardProps) {
   const dataset = KEANGNAM_FLOOR_04_DATASET;
   const themeMode = useUaiThemeMode();
@@ -341,14 +338,6 @@ function KeangnamChatMapCard({
             >
               {breadcrumb}
             </span>
-            {isPreview && (
-              <span
-                className="hidden shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 sm:inline-flex"
-                title="Dữ liệu bản đồ đang được ghép thử ở FE (ENABLE_FE_MOCK_CHAT_MAP)"
-              >
-                Preview FE
-              </span>
-            )}
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
@@ -704,7 +693,7 @@ function resolveInitialState(data: ChatMapBlock) {
   };
 }
 
-export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
+export function ChatMapCard({ data }: ChatMapCardProps) {
   const incomingNormalizedCampus = normalizeCapabilityCampusId(data.campus_id);
   const [activeCampusId, setActiveCampusId] = useState<string>(
     incomingNormalizedCampus ?? data.campus_id,
@@ -882,7 +871,7 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
 
   const normalizedActiveCampus = normalizeCapabilityCampusId(activeCampusId);
   if (normalizedActiveCampus === 'KEANGNAM') {
-    return <KeangnamChatMapCard data={data} isPreview={isPreview} />;
+    return <KeangnamChatMapCard data={data} />;
   }
 
   // Fallback card when campus map is not yet available (e.g. TRUNG_KINH)
@@ -905,11 +894,6 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
               <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
                 {meta?.shortName ?? activeCampusId}
               </span>
-              {isPreview && (
-                <span className="inline-flex items-center rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
-                  Preview FE
-                </span>
-              )}
             </div>
             <p className="mt-1.5 text-xs font-medium leading-relaxed text-slate-800 sm:text-sm">
               Bản đồ tương tác cho {campusDisplayName} đang được cập nhật.
@@ -966,14 +950,6 @@ export function ChatMapCard({ data, isPreview = false }: ChatMapCardProps) {
             >
               {breadcrumb}
             </span>
-            {isPreview && (
-              <span
-                className="hidden shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 sm:inline-flex"
-                title="Dữ liệu bản đồ đang được ghép thử ở FE (ENABLE_FE_MOCK_CHAT_MAP)"
-              >
-                Preview FE
-              </span>
-            )}
           </div>
 
           <div className="flex shrink-0 items-center gap-1">

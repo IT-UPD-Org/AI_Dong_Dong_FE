@@ -1,7 +1,7 @@
 // src\components\chat\MessageBubble.tsx
 import { forwardRef, memo, useState, useEffect, useRef } from "react";
 import { RotateCcw, ThumbsDown, ThumbsUp, Edit2, Copy, Check, Flag } from "lucide-react";
-import type { ChatMessage, WayfindingCandidate } from "../../api/types";
+import type { ChatMessage } from "../../api/types";
 import { SafeMarkdown } from "./SafeMarkdown";
 import { FileCard } from "./FileCard";
 import { PreviewFile } from "../../lib/filePreviewUtils";
@@ -9,7 +9,6 @@ import { useCopyFeedback } from "../../lib/clipboard";
 import type { ReplyStep } from "../../lib/groupMessages";
 import { replyText } from "../../lib/groupMessages";
 import { ToolCallList } from "./ToolCallList";
-import { WayfindingStepsCard } from "./WayfindingStepsCard";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { MAX_MAP_TAGS_PER_REPLY, splitLinkTags } from "../../lib/linkTags";
 import type { ChatUIBlock } from "../../features/campus-map/types/chatMap";
@@ -33,7 +32,6 @@ interface MessageBubbleProps {
   attachedFiles?: PreviewFile[];
   /** For an assistant reply: its steps (text, then the tools & UI blocks that step emitted), in order. */
   steps?: ReplyStep[];
-  onSelectWayfindingCandidate?: (candidate: WayfindingCandidate) => void;
   /** Preceding user prompt in this reply's visible branch; required for feedback. */
   userPrompt?: string;
   /** Open a timetable session entry inside the reusable Detail Panel. */
@@ -86,7 +84,6 @@ export const MessageBubble = memo(
         attachedFiles = [],
         steps,
         userPrompt,
-        onSelectWayfindingCandidate,
         onSelectTimetableEntry,
         answerFeedback,
         onConfirmRating,
@@ -305,12 +302,6 @@ export const MessageBubble = memo(
                       )}
                   </div>
                 ))}
-                {message.wayfinding && (
-                  <WayfindingStepsCard
-                    wayfinding={message.wayfinding}
-                    onSelectCandidate={onSelectWayfindingCandidate}
-                  />
-                )}
                 {!message.hidden &&
                   !hasStepUiBlocks &&
                   renderUiBlocks(message.ui_blocks, message.id, onSelectTimetableEntry)}

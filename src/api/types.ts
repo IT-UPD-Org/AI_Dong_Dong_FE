@@ -226,8 +226,6 @@ export interface ChatMessage {
   hidden?: boolean;
   /** A streamed reply's steps (text, then that round's tool calls), kept while it is shown live. */
   steps?: ReplyStep[];
-  /** Structured campus wayfinding route attached by BE deterministic pathfinding. */
-  wayfinding?: WayfindingRoutePayload | null;
   /** Structured UI blocks (e.g. inline campus map) attached to an assistant message. */
   ui_blocks?: ChatUIBlock[];
 }

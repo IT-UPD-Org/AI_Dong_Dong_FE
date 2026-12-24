@@ -16,10 +16,6 @@ import type {
   SendMessagePayload,
 } from './types';
 import type { ReplyStep } from '../lib/groupMessages';
-import {
-  SEND_CAMPUS_CAPABILITIES_TO_BE,
-  buildCampusMapCapabilitiesPayload,
-} from '../features/campus-map/config/campusCapabilities';
 import type { ChatUIBlock } from '../features/campus-map/types/chatMap';
 
 export function mapLevelToModelType(level?: AgentLevel): ModelTypeEnum {
@@ -160,9 +156,6 @@ export const chatApi = {
       content: payload.message,
       model_type: payload.modelType || mapLevelToModelType(payload.modelLevel),
       ...(payload.editMessageId ? { id: payload.editMessageId } : { files: payload.attachmentIds ?? [] }),
-      ...(SEND_CAMPUS_CAPABILITIES_TO_BE
-        ? { campus_map_capabilities: buildCampusMapCapabilitiesPayload() }
-        : {}),
     });
     return readReply(streamSse(endpoint, body, signal), onChunk, onFinish, onError, Boolean(payload.editMessageId));
   },

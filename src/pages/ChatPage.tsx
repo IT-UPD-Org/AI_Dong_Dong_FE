@@ -35,8 +35,7 @@ import { type PreviewFile, getFileExtension } from "../lib/filePreviewUtils";
 import { ApiError, buildApiUrl } from "../api/client";
 import { documentApi } from "../api/document.api";
 import { chatApi } from "../api/chat.api";
-import { wayfindingApi } from "../api/wayfinding.api";
-import type { ChatMessage, ChatStreamChunk, Document, WayfindingCandidate } from "../api/types";
+import type { ChatMessage, ChatStreamChunk, Document } from "../api/types";
 import { useLanguage } from "../contexts/LanguageContext";
 import { useAuth } from "../contexts/AuthContext";
 import { ChatQuickActions } from "../components/chat/quick-actions/ChatQuickActions";
@@ -127,10 +126,6 @@ interface MessageRowProps {
     source: ReportModalTriggerSource,
   ) => void;
   onPreviewFile: (file: PreviewFile) => void;
-  onSelectWayfindingCandidate: (
-    candidate: WayfindingCandidate,
-    context?: import("../api/types").WayfindingRoutePayload,
-  ) => void;
   onSelectTimetableEntry: (entry: TimetableEntry) => void;
 }
 
@@ -151,7 +146,6 @@ const MemoizedMessageRow = memo(function MemoizedMessageRow({
   onConfirmRating,
   onOpenReportModal,
   onPreviewFile,
-  onSelectWayfindingCandidate,
   onSelectTimetableEntry,
 }: MessageRowProps) {
   const isUser = message.role === "user";
@@ -207,7 +201,6 @@ const MemoizedMessageRow = memo(function MemoizedMessageRow({
       regenerateDisabled={regenerateDisabled}
       onPreviewFile={onPreviewFile}
       attachedFiles={attachedFiles}
-      onSelectWayfindingCandidate={onSelectWayfindingCandidate}
       onSelectTimetableEntry={onSelectTimetableEntry}
     />
   );
@@ -719,54 +712,6 @@ export function ChatPage() {
     }
   }
 
-  async function runUserQuery(
-    payload: {
-      message: string;
-      conversationId?: string;
-      attachmentIds?: string[];
-      mentionedDocumentIds?: string[];
-      userMsgId?: string;
-    },
-    assistantMsgId: string,
-  ) {
-    const hasFiles = Boolean(payload.attachmentIds?.length || payload.mentionedDocumentIds?.length);
-
-    if (!hasFiles && payload.message.trim()) {
-      setLoading(true);
-      setError("");
-      try {
-        const wayfinding = await wayfindingApi.query({
-          content: payload.message,
-          modelLevel: level,
-        });
-        // A miss means the prompt is not a resolvable route; let the agent answer it.
-        if (wayfinding.status !== "not_wayfinding" && wayfinding.status !== "not_found") {
-          setMsgs((prev) =>
-            prev.map((msg) =>
-              msg.id === assistantMsgId
-                ? {
-                    ...msg,
-                    content: wayfinding.answer,
-                    createdAt: new Date().toISOString(),
-                    status: "completed",
-                    wayfinding,
-                  }
-                : msg,
-            ),
-          );
-          setLoading(false);
-          markNearBottom();
-          return;
-        }
-      } catch {
-        // Fallback seamlessly to the standard chat stream if wayfinding is unavailable.
-      }
-      setLoading(false);
-    }
-
-    await processStream(payload, assistantMsgId);
-  }
-
   async function submit(e?: FormEvent) {
     e?.preventDefault();
     if (
@@ -799,7 +744,7 @@ export function ChatPage() {
       { id: assistantMsgId, role: "assistant", content: "", status: "idle" },
     ]);
 
-    await runUserQuery(
+    await processStream(
       {
         message: text,
         conversationId: conversationIdRef.current,
@@ -837,61 +782,12 @@ export function ChatPage() {
       { id: assistantMsgId, role: "assistant", content: "", status: "idle" },
     ]);
 
-    void runUserQuery(
+    void processStream(
       {
         message: resolved.prompt,
         conversationId: conversationIdRef.current,
         attachmentIds: [],
         mentionedDocumentIds: [],
-        userMsgId,
-      },
-      assistantMsgId,
-    );
-  }
-
-  async function handleSelectWayfindingCandidate(
-    candidate: WayfindingCandidate,
-    context?: import("../api/types").WayfindingRoutePayload,
-  ) {
-    if (loading || streamControllerRef.current) return;
-
-    const activeWayfinding =
-      context ??
-      [...msgs]
-        .reverse()
-        .find(
-          (m) =>
-            m.role === "assistant" &&
-            m.wayfinding?.status === "ambiguous" &&
-            m.wayfinding.candidates.some((c) => c.id === candidate.id),
-        )?.wayfinding;
-
-    const label = candidate.code || candidate.name;
-    let clarifiedQuery: string;
-    if (
-      activeWayfinding?.error_code === "START_SELECTION_REQUIRED" &&
-      activeWayfinding.destination
-    ) {
-      const dest = activeWayfinding.destination;
-      const destLabel = dest.code ? `phòng ${dest.code}` : dest.name;
-      const campusHint = dest.id.startsWith("keangnam-") ? ", Keangnam" : "";
-      clarifiedQuery = `Chỉ đường từ ${label} đến ${destLabel} (${dest.floor_name}${campusHint})`;
-    } else {
-      clarifiedQuery = `Đường đi tới ${label} (${candidate.floor_name}, ${candidate.area_name})`;
-    }
-    const assistantMsgId = crypto.randomUUID();
-    const userMsgId = crypto.randomUUID();
-
-    setMsgs((m) => [
-      ...m,
-      { id: userMsgId, role: "user", content: clarifiedQuery },
-      { id: assistantMsgId, role: "assistant", content: "", status: "idle" },
-    ]);
-
-    await runUserQuery(
-      {
-        message: clarifiedQuery,
-        conversationId: conversationIdRef.current,
         userMsgId,
       },
       assistantMsgId,
@@ -1097,7 +993,6 @@ export function ChatPage() {
     handleReport,
     handleConfirmRating,
     handleOpenReportModal,
-    handleSelectWayfindingCandidate,
   });
   handlersRef.current = {
     handleReaction,
@@ -1106,7 +1001,6 @@ export function ChatPage() {
     handleReport,
     handleConfirmRating,
     handleOpenReportModal,
-    handleSelectWayfindingCandidate,
   };
 
   const stableReact = useCallback((id: string, type: Reaction) => {
@@ -1137,18 +1031,6 @@ export function ChatPage() {
       source: ReportModalTriggerSource,
     ) => {
       handlersRef.current.handleOpenReportModal(ctx, score, source);
-    },
-    [],
-  );
-  const stableSelectWayfinding = useCallback(
-    (
-      candidate: WayfindingCandidate,
-      context?: import("../api/types").WayfindingRoutePayload,
-    ) => {
-      void handlersRef.current.handleSelectWayfindingCandidate(
-        candidate,
-        context,
-      );
     },
     [],
   );
@@ -1268,7 +1150,6 @@ export function ChatPage() {
                       onConfirmRating={stableConfirmRating}
                       onOpenReportModal={stableOpenReportModal}
                       onPreviewFile={stablePreviewFile}
-                      onSelectWayfindingCandidate={stableSelectWayfinding}
                       onSelectTimetableEntry={stableSelectTimetableEntry}
                     />
 

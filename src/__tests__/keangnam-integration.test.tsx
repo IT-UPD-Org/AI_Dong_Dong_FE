@@ -14,16 +14,6 @@ const mockWebGLController = vi.hoisted(() => ({
   setClearColor: vi.fn(),
 }));
 
-const mockApiClient = vi.hoisted(() => vi.fn());
-
-vi.mock('../api/client', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../api/client')>();
-  return {
-    ...actual,
-    apiClient: (...args: unknown[]) => mockApiClient(...args),
-  };
-});
-
 vi.mock('three', async (importOriginal) => {
   const actual = await importOriginal<typeof import('three')>();
   class TestableWebGLRenderer {
@@ -52,8 +42,6 @@ vi.mock('three', async (importOriginal) => {
   };
 });
 
-import { wayfindingApi } from '../api/wayfinding.api';
-import { WayfindingStepsCard } from '../components/chat/WayfindingStepsCard';
 import { ChatMapCard } from '../features/campus-map/components/chat/ChatMapCard';
 import {
   CAMPUS_REGISTRY,
@@ -61,12 +49,11 @@ import {
   isCampusMapAvailable,
   normalizeCampusId,
 } from '../features/campus-map/config/campusCapabilities';
-import { NO_LIVE_GPS_NOTICE_VI } from '../features/campus-map/core';
 import {
   KeangnamCampusExperience,
   REFERENCE_ROUTE_WARNING_TEXT,
 } from '../features/campus-map/keangnam-ui';
-import { inferMockChatMapBlock } from '../features/campus-map/utils/mockChatMapPreview';
+import { resolveMapTagBlock } from '../features/campus-map/utils/mapTag';
 import {
   resolveTimetableRoomMapTarget,
   TIMETABLE_CAMPUS_REGISTRY,
@@ -99,7 +86,6 @@ function renderMapRoute(initialUrl = '/map') {
 
 beforeEach(() => {
   mockWebGLController.enabled = false;
-  mockApiClient.mockReset();
   document.documentElement.classList.remove('dark');
   document.documentElement.removeAttribute('data-theme');
   globalThis.ResizeObserver = class ResizeObserver {
@@ -525,43 +511,7 @@ describe('Wave 3 System Integration — 2D <-> 2.5D State Preservation, WebGL Fa
   });
 });
 
-describe('Wave 3 System Integration — ChatMapCard, Modal, mockChatMapPreview & UAI Wayfinding API', () => {
-  it('infers KEANGNAM ChatMapBlocks for Keangnam prompts & room codes while preserving Minh Khai and Trung Kính rules', () => {
-    expect(inferMockChatMapBlock('Phòng A05 ở đâu?')).toMatchObject({
-      type: 'campus_map',
-      campus_id: 'KEANGNAM',
-      room_id: 'keangnam-f04-group-a05',
-    });
-
-    expect(inferMockChatMapBlock('Phòng B12A nằm ở đâu?')).toMatchObject({
-      type: 'campus_map',
-      campus_id: 'KEANGNAM',
-      room_id: 'keangnam-f04-b12a',
-    });
-
-    expect(
-      inferMockChatMapBlock('Thư viện ở cơ sở Landmark 72 nằm ở đâu?'),
-    ).toMatchObject({
-      type: 'campus_map',
-      campus_id: 'KEANGNAM',
-      room_id: 'keangnam-f04-e01',
-    });
-
-    // Forbidden Zone C odd code must not fabricate a preview block
-    expect(inferMockChatMapBlock('Phòng C07 ở đâu?')).toBeNull();
-
-    // Minh Khai & Trung Kính regressions remain intact
-    expect(inferMockChatMapBlock('phòng 402 tòa A')).toMatchObject({
-      campus_id: 'MINH_KHAI',
-      room_id: '39',
-    });
-    expect(
-      inferMockChatMapBlock('phòng 402 tòa chính Trung Kính'),
-    ).toMatchObject({
-      campus_id: 'TRUNG_KINH',
-    });
-  });
-
+describe('Wave 3 System Integration — ChatMapCard, Modal & AI Map tags', () => {
   it('renders ChatMapCard & ChatMapFullscreenModal for KEANGNAM (including CS3 alias) with A05 dual highlight and clean deep link', () => {
     const initialSearch = window.location.search;
 
@@ -613,9 +563,7 @@ describe('Wave 3 System Integration — ChatMapCard, Modal, mockChatMapPreview &
   });
 
   it('honors explicit origin_id (4MF -> A06) and adapts KeangnamChatMapCard floating pills to Dark Mode (Minor-C7 & Minor-C8)', async () => {
-    const routeBlock = inferMockChatMapBlock(
-      'Chỉ đường từ lối vào 4MF đến phòng A06',
-    );
+    const routeBlock = resolveMapTagBlock({ cs: '3', from: 'keangnam-f04-poi-parking-4mf', to: 'A06' });
     expect(routeBlock).toMatchObject({
       type: 'campus_map',
       campus_id: 'KEANGNAM',
@@ -645,50 +593,5 @@ describe('Wave 3 System Integration — ChatMapCard, Modal, mockChatMapPreview &
     expect(floorPill).toHaveAttribute('data-theme', 'dark');
     expect(selectionPill).toHaveAttribute('data-theme', 'dark');
     expect(floorPill.className).toContain('bg-slate-900');
-  });
-
-  it('resolves explicit Keangnam wayfinding queries locally without backend round-trip and links WayfindingStepsCard to /map?campus=keangnam', async () => {
-    // 1. Explicit Keangnam route with origin & destination -> deterministic ok payload without apiClient call
-    const routePayload = await wayfindingApi.query({
-      content: 'Chỉ đường từ thang máy đến phòng E01 tại Keangnam',
-    });
-    expect(mockApiClient).not.toHaveBeenCalled();
-    expect(routePayload.status).toBe('ok');
-    expect(routePayload.destination?.id).toBe('keangnam-f04-e01');
-
-    render(
-      <MemoryRouter>
-        <WayfindingStepsCard wayfinding={routePayload} />
-      </MemoryRouter>,
-    );
-    const mapLink = screen.getByRole('link', { name: /Xem bản đồ/i });
-    expect(mapLink.getAttribute('href')).toContain('/map?campus=keangnam');
-    expect(mapLink.getAttribute('href')).toContain('room=keangnam-f04-e01');
-    expect(mapLink.getAttribute('href')).toContain('to=keangnam-f04-e01');
-
-    // 2. Explicit Keangnam route without origin -> manual start prompt with NO_LIVE_GPS_NOTICE_VI
-    const manualStartPayload = await wayfindingApi.query({
-      content: 'Chỉ đường đến phòng D04',
-    });
-    expect(mockApiClient).not.toHaveBeenCalled();
-    expect(manualStartPayload.status).toBe('ambiguous');
-    expect(manualStartPayload.answer).toContain(NO_LIVE_GPS_NOTICE_VI);
-    expect(manualStartPayload.candidates.length).toBeGreaterThanOrEqual(2);
-
-    // 3. Minh Khai query -> delegates to backend apiClient unchanged
-    mockApiClient.mockResolvedValueOnce({
-      status: 'not_wayfinding',
-      answer: '',
-      start_assumed: false,
-      start: null,
-      destination: null,
-      steps: [],
-      candidates: [],
-      error_code: null,
-      error_message: null,
-    });
-    await wayfindingApi.query({ content: 'Đường đi tới phòng A201?' });
-    expect(mockApiClient).toHaveBeenCalledTimes(1);
-    expect(mockApiClient.mock.calls[0][0]).toBe('/api/wayfinding/query');
   });
 });

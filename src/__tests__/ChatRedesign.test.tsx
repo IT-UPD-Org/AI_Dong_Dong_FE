@@ -17,9 +17,6 @@ vi.mock("../api/document.api", () => ({
     subscribe: vi.fn().mockReturnValue(() => {}),
   },
 }));
-vi.mock("../api/wayfinding.api", () => ({
-  wayfindingApi: { query: vi.fn().mockResolvedValue({ status: "not_wayfinding" }) },
-}));
 vi.mock("../services/chat.service", () => ({
   getConversationState: vi.fn(),
   streamChatMessage: stream,
@@ -67,6 +64,21 @@ describe("Redesigned chat presentation", () => {
     await waitFor(() => expect(screen.getByText("Câu trả lời thực tế")).toBeInTheDocument());
     expect(screen.queryByRole("heading", { name: "Hãy hỏi bất cứ điều gì" })).not.toBeInTheDocument();
     expect(screen.queryByText("Chào Nguyễn Dương")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    'gửi cho tôi thông tin chi tiết map cơ sở 3 và tên các phòng',
+    'Chỉ đường từ thang máy đến phòng E01 tại Keangnam',
+    'Phòng A05 ở đâu?',
+    'Phòng C07 ở đâu?',
+    'Giải thích BFS',
+  ])('sends %s unchanged to the chat agent', async (prompt) => {
+    renderChat();
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: prompt } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi' }));
+    await waitFor(() => expect(stream).toHaveBeenCalledTimes(1));
+    expect(stream.mock.calls[0][0]).toMatchObject({ message: prompt });
+    expect(screen.queryByTestId('chat-map-card')).not.toBeInTheDocument();
   });
 
   it("keeps effort controls outside the responsive form container", async () => {

@@ -1,5 +1,7 @@
 import { CAMPUS_TAG_CODES, isCampusMapAvailable } from '../config/campusCapabilities';
 import { resolveRoomToken } from '../data';
+import { KEANGNAM_FLOOR_04_DATASET } from '../campuses/keangnam';
+import { computeIndoorRoute } from '../core';
 import { buildRouteBetweenRooms } from '../maps/wayfinding';
 import type { ChatMapBlock } from '../types/chatMap';
 
@@ -11,9 +13,8 @@ export interface MapTagInput {
 
 /**
  * Biến thẻ `<Map cs from to />` thành dữ liệu cho ChatMapCard.
- * - Cơ sở chưa có bản đồ (cs 1, 3): thẻ thông báo của đúng cơ sở đó, không chuyển sang Minh Khai.
- * - Cơ sở có bản đồ (cs 2): bắt buộc cả `from` và `to` khớp đúng phòng trong dữ liệu
- *   (room_id, mã phòng hoặc bí danh duy nhất) và có đường đi; nếu không thì trả null (không vẽ gì).
+ * Render the route explicitly selected by the assistant, using that campus's dataset.
+ * Never infer a campus or endpoints from the user's chat prompt.
  */
 export function resolveMapTagBlock(tag: MapTagInput): ChatMapBlock | null {
   const campusId = CAMPUS_TAG_CODES[tag.cs as keyof typeof CAMPUS_TAG_CODES];
@@ -21,6 +22,24 @@ export function resolveMapTagBlock(tag: MapTagInput): ChatMapBlock | null {
 
   if (!isCampusMapAvailable(campusId)) {
     return { type: 'campus_map', campus_id: campusId, view_mode: 'campus', lock_campus: true };
+  }
+
+  if (campusId === 'KEANGNAM') {
+    const dataset = KEANGNAM_FLOOR_04_DATASET;
+    const route = computeIndoorRoute(dataset, tag.from, tag.to);
+    if (!route.ok) return null;
+    return {
+      type: 'campus_map',
+      campus_id: campusId,
+      view_mode: 'building',
+      building_id: dataset.building.id,
+      floor_level: dataset.floor.level,
+      room_id: route.destination.id,
+      origin_id: route.origin.id,
+      show_route: true,
+      projection: 'iso',
+      lock_campus: true,
+    };
   }
 
   const from = resolveRoomToken(tag.from);
