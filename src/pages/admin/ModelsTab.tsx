@@ -1,12 +1,12 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useConfirm } from '../../components/useConfirm';
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { ADMIN_PAGE_SIZE, adminApi } from "../../api/admin.api";
 import type { ModelInfo, ModelInput, ModelTypeEnum, ProviderInfo } from "../../api/types";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
-import { ListState, Pager, inputClass, primaryButtonClass, secondaryButtonClass, usePagedList } from "./shared";
+import { ListState, Pager, RowActionsCell, inputClass, primaryButtonClass, secondaryButtonClass, usePagedList } from "./shared";
 
 const MODEL_TYPES: { value: ModelTypeEnum; label: string }[] = [
   { value: "instant", label: "Instant (L1)" },
@@ -112,28 +112,10 @@ export function ModelsTab() {
                   <TableCell className="px-3 font-mono text-xs text-muted-foreground">{model.model_id}</TableCell>
                   <TableCell className="px-3 text-foreground">{MODEL_TYPE_LABELS[model.model_type] ?? model.model_type}</TableCell>
                   <TableCell className="px-3 text-foreground">{providerName(model.provider_id)}</TableCell>
-                  <TableCell className="px-3 sm:px-4 text-right">
-                    <div className="flex justify-end gap-1">
-                      <button
-                        type="button"
-                        title="Sửa"
-                        aria-label="Sửa"
-                        onClick={() => setForm({ mode: "edit", model })}
-                        className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground cursor-pointer"
-                      >
-                        <Pencil size={15} />
-                      </button>
-                      <button
-                        type="button"
-                        title="Xoá"
-                        aria-label="Xoá"
-                        onClick={() => remove(model)}
-                        className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                  </TableCell>
+                  <RowActionsCell
+                    onEdit={() => setForm({ mode: "edit", model })}
+                    onDelete={() => remove(model)}
+                  />
                 </TableRow>
               ))}
             </TableBody>

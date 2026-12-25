@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AlertCircle, ArrowLeft, ArrowUpRight, RefreshCw } from "lucide-react";
-import { loadAuthMethods, startMicrosoftLogin } from "../lib/microsoftAuth";
-import type { AuthMethods } from "../api/types";
+import { startMicrosoftLogin } from "../lib/microsoftAuth";
+import { useAuthMethods } from "../hooks/useAuthMethods";
 
 /** Placeholder while /api/auth/methods loads: the shape of the login form, pulsing. */
 function LoginFormSkeleton() {
@@ -29,29 +29,7 @@ export function LoginPage() {
 
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [methods, setMethods] = useState<AuthMethods | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    let retry: ReturnType<typeof setTimeout> | undefined;
-    let attempt = 0;
-    const load = () => {
-      loadAuthMethods()
-        .then((m) => {
-          if (!cancelled) setMethods(m);
-        })
-        .catch(() => {
-          if (cancelled) return;
-          attempt += 1;
-          retry = setTimeout(load, Math.min(1000 * 2 ** attempt, 15000));
-        });
-    };
-    load();
-    return () => {
-      cancelled = true;
-      if (retry) clearTimeout(retry);
-    };
-  }, []);
+  const methods = useAuthMethods();
 
   const methodsLoading = methods === null;
   const microsoftReady = Boolean(methods?.microsoft);

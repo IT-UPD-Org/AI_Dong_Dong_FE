@@ -100,6 +100,41 @@ function SignInPrompt() {
   );
 }
 
+/** The "Yêu cầu đã gửi" list shared by the storage and token request panels. */
+function SentRequestsList<
+  T extends { id: string; created_at: string; status: RequestStatus; admin_note: string | null },
+>({
+  requests,
+  renderLabel,
+  wrapLabel = false,
+}: {
+  requests: T[];
+  renderLabel: (r: T) => React.ReactNode;
+  wrapLabel?: boolean;
+}) {
+  if (requests.length === 0) return null;
+  return (
+    <div>
+      <h3 className="mb-2 text-sm font-semibold text-fg-secondary">Yêu cầu đã gửi</h3>
+      <ul className="divide-y divide-border rounded-xl border border-border">
+        {requests.map((r) => (
+          <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+            <span className={wrapLabel ? "min-w-0" : undefined}>
+              {renderLabel(r)}
+              {r.admin_note && (
+                <span className={`block ${wrapLabel ? "break-words " : ""}text-xs text-muted-foreground`}>
+                  Ghi chú: {r.admin_note}
+                </span>
+              )}
+            </span>
+            <StatusBadge status={r.status} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function SubmitButton({ sending, label }: { sending: boolean; label: string }) {
   return (
     <button
@@ -209,22 +244,14 @@ function StorageRequestPanel({ limit, used }: { limit: number; used: number }) {
           <SubmitButton sending={sending} label="Gửi yêu cầu" />
         </form>
       )}
-      {requests.length > 0 && (
-        <div>
-          <h3 className="mb-2 text-sm font-semibold text-fg-secondary">Yêu cầu đã gửi</h3>
-          <ul className="divide-y divide-border rounded-xl border border-border">
-            {requests.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
-                <span>
-                  {r.storage_mb} MB · <span className="text-muted-foreground">{formatDate(r.created_at)}</span>
-                  {r.admin_note && <span className="block text-xs text-muted-foreground">Ghi chú: {r.admin_note}</span>}
-                </span>
-                <StatusBadge status={r.status} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <SentRequestsList
+        requests={requests}
+        renderLabel={(r) => (
+          <>
+            {r.storage_mb} MB · <span className="text-muted-foreground">{formatDate(r.created_at)}</span>
+          </>
+        )}
+      />
     </div>
   );
 }
@@ -323,23 +350,16 @@ function TokenRequestPanel({ maxCredits, credits }: { maxCredits: number; credit
           <SubmitButton sending={sending} label="Gửi yêu cầu" />
         </form>
       )}
-      {requests.length > 0 && (
-        <div>
-          <h3 className="mb-2 text-sm font-semibold text-fg-secondary">Yêu cầu đã gửi</h3>
-          <ul className="divide-y divide-border rounded-xl border border-border">
-            {requests.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
-                <span className="min-w-0">
-                  {r.max_credits.toLocaleString("vi-VN")} token ·{" "}
-                  <span className="text-muted-foreground">{formatDate(r.created_at)}</span>
-                  {r.admin_note && <span className="block break-words text-xs text-muted-foreground">Ghi chú: {r.admin_note}</span>}
-                </span>
-                <StatusBadge status={r.status} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <SentRequestsList
+        requests={requests}
+        wrapLabel
+        renderLabel={(r) => (
+          <>
+            {r.max_credits.toLocaleString("vi-VN")} token ·{" "}
+            <span className="text-muted-foreground">{formatDate(r.created_at)}</span>
+          </>
+        )}
+      />
     </div>
   );
 }

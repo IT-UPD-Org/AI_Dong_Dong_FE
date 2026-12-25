@@ -1,12 +1,12 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useConfirm } from '../../components/useConfirm';
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { ADMIN_PAGE_SIZE, adminApi } from "../../api/admin.api";
 import type { JsonSchemaProperty, ProviderInfo, ProviderTypeResponse } from "../../api/types";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
-import { ListState, Pager, inputClass, primaryButtonClass, secondaryButtonClass, usePagedList } from "./shared";
+import { ListState, Pager, RowActionsCell, inputClass, primaryButtonClass, secondaryButtonClass, usePagedList } from "./shared";
 
 const SECRET_FIELD = /key|secret|token|password/i;
 
@@ -90,28 +90,10 @@ export function ProvidersTab() {
                   <TableCell className="px-3 sm:px-4 font-medium text-foreground">{provider.provider_name}</TableCell>
                   <TableCell className="px-3 text-foreground">{typeName(provider.provider_type)}</TableCell>
                   <TableCell className="px-3 font-mono text-xs text-muted-foreground">{provider.id}</TableCell>
-                  <TableCell className="px-3 sm:px-4 text-right">
-                    <div className="flex justify-end gap-1">
-                      <button
-                        type="button"
-                        title="Sửa"
-                        aria-label="Sửa"
-                        onClick={() => setForm({ mode: "edit", provider })}
-                        className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground cursor-pointer"
-                      >
-                        <Pencil size={15} />
-                      </button>
-                      <button
-                        type="button"
-                        title="Xoá"
-                        aria-label="Xoá"
-                        onClick={() => remove(provider)}
-                        className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                  </TableCell>
+                  <RowActionsCell
+                    onEdit={() => setForm({ mode: "edit", provider })}
+                    onDelete={() => remove(provider)}
+                  />
                 </TableRow>
               ))}
             </TableBody>

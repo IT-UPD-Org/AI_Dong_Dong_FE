@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Check, ChevronDown, Layers } from 'lucide-react';
 import type { FloorOption } from './types';
+import { useDropdownDismiss } from './useDropdownDismiss';
 
 export interface FloorSelectorProps {
   readonly floors: readonly FloorOption[];
@@ -24,33 +25,7 @@ export function FloorSelector({
     floors.find((f) => f.id === activeFloorId) ?? floors[0] ?? null;
   const isInteractive = floors.length > 1 && Boolean(onSelectFloor);
 
-  useEffect(() => {
-    if (!open) return;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-
-    document.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open]);
+  useDropdownDismiss(open, setOpen, containerRef, triggerRef);
 
   if (!activeFloor) return null;
 

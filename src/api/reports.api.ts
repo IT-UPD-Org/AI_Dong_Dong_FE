@@ -1,4 +1,4 @@
-import { ApiError, apiClient, authHeaders, buildApiUrl, describeError, handleUnauthorized } from "./client";
+import { apiClient, downloadFromApi } from "./client";
 import type { PageResponse } from "./pagination";
 
 export type ReportCategoryId =
@@ -207,24 +207,6 @@ export const reportsApi = {
       method: "POST",
     }),
 
-  exportReport: async (reportId: string, format: "csv" | "json"): Promise<void> => {
-    const response = await fetch(
-      buildApiUrl(`/api/reports/${encodeURIComponent(reportId)}/export?format=${format}`),
-      { headers: authHeaders() }
-    );
-    handleUnauthorized(response.status);
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new ApiError(describeError(errorData, response.status), response.status, errorData);
-    }
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `report_${reportId}.${format}`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  },
+  exportReport: (reportId: string, format: "csv" | "json"): Promise<void> =>
+    downloadFromApi(`/api/reports/${encodeURIComponent(reportId)}/export?format=${format}`, `report_${reportId}.${format}`),
 };

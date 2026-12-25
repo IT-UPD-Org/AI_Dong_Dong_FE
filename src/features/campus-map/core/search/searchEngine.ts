@@ -120,6 +120,32 @@ interface IndexedEntity {
   readonly searchableTokens: readonly string[];
 }
 
+/** Projects the common `SpatialSearchHit` fields shared by every entity, leaving `score`/`matchReason` to the caller. */
+function toSearchHitBase(
+  entity: IndexedEntity,
+): Omit<SpatialSearchHit, 'score' | 'matchReason'> {
+  return {
+    id: entity.id,
+    entityType: entity.entityType,
+    campusId: entity.campusId,
+    floorId: entity.floorId,
+    zoneId: entity.zoneId,
+    zoneLabel: entity.zoneLabel,
+    code: entity.code,
+    titleVi: entity.titleVi,
+    titleEn: entity.titleEn,
+    subtitle: entity.subtitle,
+    category: entity.category,
+    verificationStatus: entity.verificationStatus,
+    eventOnly: entity.eventOnly,
+    canonicalRoomId: entity.canonicalRoomId,
+    linkedPoiId: entity.linkedPoiId,
+    highlightedRoomIds: entity.highlightedRoomIds,
+    memberRooms: entity.memberRooms,
+    focusPoint: entity.focusPoint,
+  };
+}
+
 const DOMAIN_CATEGORY_SYNONYMS: Readonly<Partial<Record<RoomCategory, readonly string[]>>> = {
   library: ['thu vien', 'library', 'doc sach'],
   multimedia_lab: [
@@ -660,24 +686,7 @@ export function searchSpatialDataset(
     if (!scored) continue;
 
     hits.push({
-      id: entity.id,
-      entityType: entity.entityType,
-      campusId: entity.campusId,
-      floorId: entity.floorId,
-      zoneId: entity.zoneId,
-      zoneLabel: entity.zoneLabel,
-      code: entity.code,
-      titleVi: entity.titleVi,
-      titleEn: entity.titleEn,
-      subtitle: entity.subtitle,
-      category: entity.category,
-      verificationStatus: entity.verificationStatus,
-      eventOnly: entity.eventOnly,
-      canonicalRoomId: entity.canonicalRoomId,
-      linkedPoiId: entity.linkedPoiId,
-      highlightedRoomIds: entity.highlightedRoomIds,
-      memberRooms: entity.memberRooms,
-      focusPoint: entity.focusPoint,
+      ...toSearchHitBase(entity),
       score: scored.score,
       matchReason: scored.reason,
     });
@@ -788,24 +797,7 @@ export function resolveCanonicalSearchEntity(
     matchesId: boolean,
     matchesExactCode: boolean,
   ): SpatialSearchHit => ({
-    id: entity.id,
-    entityType: entity.entityType,
-    campusId: entity.campusId,
-    floorId: entity.floorId,
-    zoneId: entity.zoneId,
-    zoneLabel: entity.zoneLabel,
-    code: entity.code,
-    titleVi: entity.titleVi,
-    titleEn: entity.titleEn,
-    subtitle: entity.subtitle,
-    category: entity.category,
-    verificationStatus: entity.verificationStatus,
-    eventOnly: entity.eventOnly,
-    canonicalRoomId: entity.canonicalRoomId,
-    linkedPoiId: entity.linkedPoiId,
-    highlightedRoomIds: entity.highlightedRoomIds,
-    memberRooms: entity.memberRooms,
-    focusPoint: entity.focusPoint,
+    ...toSearchHitBase(entity),
     score: matchesId || matchesExactCode ? 1100 : 950,
     matchReason:
       entity.entityType === 'group' && matchesExactCode

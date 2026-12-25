@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Building2, Check, ChevronDown } from 'lucide-react';
 import type { CampusOption } from './types';
+import { useDropdownDismiss } from './useDropdownDismiss';
 
 export interface CampusSelectorProps {
   readonly campuses: readonly CampusOption[];
@@ -34,33 +35,7 @@ export function CampusSelector({
     if (idx >= 0) setFocusedIndex(idx);
   }, [activeCampusId, campuses]);
 
-  useEffect(() => {
-    if (!open) return;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-
-    document.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open]);
+  useDropdownDismiss(open, setOpen, containerRef, triggerRef);
 
   useEffect(() => {
     if (!open) return;

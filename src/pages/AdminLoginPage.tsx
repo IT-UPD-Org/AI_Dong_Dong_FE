@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
@@ -10,9 +10,8 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
-import { loadAuthMethods } from "../lib/microsoftAuth";
+import { useAuthMethods } from "../hooks/useAuthMethods";
 import { ApiError } from "../api/client";
-import type { AuthMethods } from "../api/types";
 
 /** Placeholder while /api/auth/methods loads: the shape of the login form, pulsing. */
 function LoginFormSkeleton() {
@@ -46,29 +45,7 @@ export function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [methods, setMethods] = useState<AuthMethods | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    let retry: ReturnType<typeof setTimeout> | undefined;
-    let attempt = 0;
-    const load = () => {
-      loadAuthMethods()
-        .then((m) => {
-          if (!cancelled) setMethods(m);
-        })
-        .catch(() => {
-          if (cancelled) return;
-          attempt += 1;
-          retry = setTimeout(load, Math.min(1000 * 2 ** attempt, 15000));
-        });
-    };
-    load();
-    return () => {
-      cancelled = true;
-      if (retry) clearTimeout(retry);
-    };
-  }, []);
+  const methods = useAuthMethods();
 
   const methodsLoading = methods === null;
   const showPasswordForm = Boolean(methods?.password);

@@ -1,5 +1,5 @@
 import { CalendarCheck2, Clock, FileText, GraduationCap, Info, MapPin } from "lucide-react";
-import { getCampusShortName, resolveTimetableRoomMapTarget } from "../constants/campus";
+import { resolveTimetableRoomMapTarget } from "../constants/campus";
 import type { TimetableEntry } from "../types/timetable.types";
 import type {
   TimetableExamBlockData,
@@ -14,6 +14,7 @@ import {
   formatViDate,
 } from "../utils/timetable-format";
 import { SafeChatLink } from "./SafeChatLink";
+import { TimetableCardSubtitle } from "./TimetableCardSubtitle";
 import { TimetableCardTrustFooter } from "./TimetableCardTrustFooter";
 
 interface TimetableExamCardProps {
@@ -60,13 +61,7 @@ export function TimetableExamCard({
             <h3 className="text-sm font-semibold text-foreground leading-tight">
               {data.week != null ? `Lịch thi Tuần ${data.week}` : "Lịch thi"}
             </h3>
-            <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-              {data.class_code && (
-                <span className="font-mono font-medium text-fg-secondary">{data.class_code}</span>
-              )}
-              {data.class_code && data.campus && <span aria-hidden="true">·</span>}
-              {data.campus && <span>{getCampusShortName(data.campus)}</span>}
-            </p>
+            <TimetableCardSubtitle classCode={data.class_code} campus={data.campus} />
           </div>
         </div>
 

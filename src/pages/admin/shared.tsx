@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, Pencil, Trash2 } from "lucide-react";
 import { adminApi } from "../../api/admin.api";
 import type { User } from "../../api/types";
+import { TableCell } from "../../components/ui/table";
 
 export { usePagedList } from "../../hooks/usePagedList";
 
@@ -127,6 +128,40 @@ export const primaryButtonClass =
 
 export const secondaryButtonClass =
   "inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-hover cursor-pointer";
+
+/** "Sửa" / "Xoá" icon buttons for an admin table row, right-aligned in their own cell. */
+export function RowActionsCell({
+  onEdit,
+  onDelete,
+}: {
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <TableCell className="px-3 sm:px-4 text-right">
+      <div className="flex justify-end gap-1">
+        <button
+          type="button"
+          title="Sửa"
+          aria-label="Sửa"
+          onClick={onEdit}
+          className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground cursor-pointer"
+        >
+          <Pencil size={15} />
+        </button>
+        <button
+          type="button"
+          title="Xoá"
+          aria-label="Xoá"
+          onClick={onDelete}
+          className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+        >
+          <Trash2 size={15} />
+        </button>
+      </div>
+    </TableCell>
+  );
+}
 
 export function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 B";

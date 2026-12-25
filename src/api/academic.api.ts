@@ -1,4 +1,4 @@
-import { apiClient, authHeaders, buildApiUrl, describeError, handleUnauthorized, ApiError } from "./client";
+import { apiClient, downloadFromApi } from "./client";
 import type { PageResponse } from "./pagination";
 
 export type TranscriptStatus =
@@ -400,24 +400,6 @@ export const academicApi = {
       method: "DELETE",
     }),
 
-  downloadOriginalCurriculum: async (versionId: string, filename: string): Promise<void> => {
-    const response = await fetch(
-      buildApiUrl(`/api/admin/curriculum/versions/${encodeURIComponent(versionId)}/download`),
-      { headers: authHeaders() }
-    );
-    handleUnauthorized(response.status);
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new ApiError(describeError(errorData, response.status), response.status, errorData);
-    }
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  },
+  downloadOriginalCurriculum: (versionId: string, filename: string): Promise<void> =>
+    downloadFromApi(`/api/admin/curriculum/versions/${encodeURIComponent(versionId)}/download`, filename),
 };

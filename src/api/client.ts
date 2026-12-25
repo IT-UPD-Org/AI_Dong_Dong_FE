@@ -141,3 +141,25 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
   }
   return (await response.json()) as T;
 }
+
+/**
+ * Download a file from an authenticated API endpoint and save it via a
+ * throwaway `<a download>` link. Used for report/curriculum exports.
+ */
+export async function downloadFromApi(endpoint: string, filename: string): Promise<void> {
+  const response = await fetch(buildApiUrl(endpoint), { headers: authHeaders() });
+  handleUnauthorized(response.status);
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new ApiError(describeError(errorData, response.status), response.status, errorData);
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
