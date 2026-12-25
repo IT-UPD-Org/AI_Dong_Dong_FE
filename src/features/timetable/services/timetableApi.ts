@@ -20,11 +20,9 @@ import type {
   TimetableChangeFilters,
   TimetableContextFilters,
   TimetableContextResponse,
-  TimetableFilters,
   TimetableQueryRequest,
   TimetableQueryResponse,
   TimetableRequestOptions,
-  WeekFilters,
 } from "../types/timetable-api.types";
 import type { TimetableCapabilitiesResponse } from "../types/timetable-permissions.types";
 import type {

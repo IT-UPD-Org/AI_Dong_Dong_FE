@@ -42,7 +42,7 @@ let adaptiveDprScale = 1;
 let slowFrameStreak = 0;
 
 /** Lazily import Three.js once and reuse across all 3D scenes. */
-export function loadThree(): Promise<ThreeModule> {
+function loadThree(): Promise<ThreeModule> {
   if (!threePromise) {
     threePromise = import("three");
   }
@@ -360,10 +360,6 @@ export function markSlotDirty(id: string): void {
     slot.dirty = true;
     ensureRenderLoop();
   }
-}
-
-export function getActiveWebGLContextCount(): number {
-  return engineState ? 1 : 0;
 }
 
 export function disposeObjectTree(root: THREE.Object3D): void {

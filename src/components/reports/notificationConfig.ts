@@ -250,7 +250,7 @@ const CATEGORY_MAP = new Map<ActiveReportCategoryId, NotificationCategoryDefinit
   NOTIFICATION_CATEGORIES.map((c) => [c.id, c]),
 );
 
-export function isActiveCategoryId(id: string): id is ActiveReportCategoryId {
+function isActiveCategoryId(id: string): id is ActiveReportCategoryId {
   return CATEGORY_MAP.has(id as ActiveReportCategoryId);
 }
 
@@ -283,7 +283,7 @@ export function toReportCategoryFallback(def: NotificationCategoryDefinition): R
   };
 }
 
-export function derivePriority(report: ReportSummary): NotificationPriority {
+function derivePriority(report: ReportSummary): NotificationPriority {
   if (report.status === "revision_required" || report.category_id === "upcoming_events") {
     return "high";
   }

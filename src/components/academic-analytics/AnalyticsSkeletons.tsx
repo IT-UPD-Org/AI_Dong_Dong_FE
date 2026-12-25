@@ -22,26 +22,6 @@ export function StudentListSkeleton({ rows = 6 }: { rows?: number }) {
   );
 }
 
-export function StudentDetailSkeleton() {
-  return (
-    <div
-      className="space-y-4 animate-pulse motion-reduce:animate-none"
-      aria-busy="true"
-      aria-label="Đang tải thông tin sinh viên"
-    >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="rounded-lg bg-surface/60 p-3 space-y-2">
-            <div className="h-2.5 w-16 rounded bg-muted" />
-            <div className="h-3.5 w-24 rounded bg-muted" />
-          </div>
-        ))}
-      </div>
-      <ConversationHistorySkeleton />
-    </div>
-  );
-}
-
 export function ConversationHistorySkeleton({ count = 3 }: { count?: number }) {
   return (
     <div

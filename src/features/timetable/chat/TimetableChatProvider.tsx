@@ -124,13 +124,6 @@ function isValidChangeLike(raw: unknown): raw is ChatTimetableChangeItem {
 }
 
 /**
- * Runtime type guard for recognizing timetable UI block type discriminants.
- */
-export function isTimetableBlockCandidate(raw: unknown): boolean {
-  return isRecord(raw) && typeof raw.type === "string" && raw.type.startsWith("timetable_");
-}
-
-/**
  * Safely validates and normalizes a raw `ui_block` from Backend / SSE into a strongly typed
  * `TimetableChatBlock` discriminated union.
  *

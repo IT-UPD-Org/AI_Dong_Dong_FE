@@ -146,7 +146,7 @@ function isNearTraversableDoor(
  * 3. `dataset.walls` with `blocksNavigation === true` (outside traversable doors) and structural columns
  * 4. Room polygon boundaries outside traversable doors
  */
-export function validateRouteSegmentSafety(
+function validateRouteSegmentSafety(
   dataset: SpatialFloorDataset,
   fromNode: NavigationNode,
   toNode: NavigationNode,

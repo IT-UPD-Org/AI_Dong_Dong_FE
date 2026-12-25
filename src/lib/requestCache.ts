@@ -67,10 +67,6 @@ export async function cachedRequest<T>(
   return promise;
 }
 
-export function invalidateCacheKey(key: string): void {
-  responseCache.delete(key);
-}
-
 export function invalidateCachePrefix(prefix: string): void {
   for (const key of responseCache.keys()) {
     if (key.startsWith(prefix)) {

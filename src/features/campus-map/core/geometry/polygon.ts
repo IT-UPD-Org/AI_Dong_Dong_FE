@@ -22,16 +22,12 @@ export interface PolygonSelfIntersectionIssue {
   message: string;
 }
 
-export function isFinitePoint(p: Point2D): boolean {
+function isFinitePoint(p: Point2D): boolean {
   return Number.isFinite(p.x) && Number.isFinite(p.y);
 }
 
 export function distance2D(a: Point2D, b: Point2D): number {
   return Math.hypot(b.x - a.x, b.y - a.y);
-}
-
-export function pointsEqual(a: Point2D, b: Point2D, eps = 1e-6): boolean {
-  return distance2D(a, b) <= eps;
 }
 
 export function computeBoundingBox(points: readonly Point2D[]): BoundingBox2D {
@@ -102,19 +98,6 @@ export function polygonArea(polygon: readonly Point2D[]): number {
   return Math.abs(polygonSignedArea(polygon));
 }
 
-export function polygonWinding(
-  polygon: readonly Point2D[],
-  areaEps = DEFAULT_EPSILON,
-): 'positive' | 'negative' | 'degenerate' {
-  const area = polygonSignedArea(polygon);
-  if (Math.abs(area) <= areaEps) return 'degenerate';
-  return area > 0 ? 'positive' : 'negative';
-}
-
-export function ensurePositiveWinding(polygon: readonly Point2D[]): Point2D[] {
-  return polygonSignedArea(polygon) < 0 ? [...polygon].reverse() : [...polygon];
-}
-
 export function polygonCentroid(polygon: readonly Point2D[]): Point2D {
   const n = polygon.length;
   if (n === 0) return { x: 0, y: 0 };
@@ -142,7 +125,7 @@ export function polygonCentroid(polygon: readonly Point2D[]): Point2D {
   return { x: cx / factor, y: cy / factor };
 }
 
-export function closestPointOnSegment(p: Point2D, a: Point2D, b: Point2D): Point2D {
+function closestPointOnSegment(p: Point2D, a: Point2D, b: Point2D): Point2D {
   const vx = b.x - a.x;
   const vy = b.y - a.y;
   const lenSq = vx * vx + vy * vy;
@@ -156,16 +139,7 @@ export function pointToSegmentDistance(p: Point2D, a: Point2D, b: Point2D): numb
   return distance2D(p, closest);
 }
 
-export function isPointOnSegment(
-  p: Point2D,
-  a: Point2D,
-  b: Point2D,
-  eps = DEFAULT_EPSILON,
-): boolean {
-  return pointToSegmentDistance(p, a, b) <= eps;
-}
-
-export function pointToPolygonBoundaryDistance(
+function pointToPolygonBoundaryDistance(
   p: Point2D,
   polygon: readonly Point2D[],
 ): number {
@@ -180,7 +154,7 @@ export function pointToPolygonBoundaryDistance(
   return minDist;
 }
 
-export function isPointOnPolygonBoundary(
+function isPointOnPolygonBoundary(
   p: Point2D,
   polygon: readonly Point2D[],
   eps = 1e-3,
@@ -297,7 +271,7 @@ export function segmentsProperlyIntersect(
 /**
  * Checks whether two segments are collinear within `eps` and share a 1D interval of length > `eps`.
  */
-export function getCollinearOverlap(
+function getCollinearOverlap(
   a1: Point2D,
   a2: Point2D,
   b1: Point2D,
@@ -344,7 +318,7 @@ export function getCollinearOverlap(
   };
 }
 
-export function segmentsCollinearOverlap(
+function segmentsCollinearOverlap(
   a1: Point2D,
   a2: Point2D,
   b1: Point2D,

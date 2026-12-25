@@ -16,7 +16,7 @@ import type {
  * Uses the shared UAI `apiClient` (`src/api/client.ts`) so JWT auth headers,
  * `VITE_API_BASE_URL`, 401 unauthorized handling, and FastAPI error parsing stay consistent.
  */
-export const FEEDBACK_API_ENDPOINTS = {
+const FEEDBACK_API_ENDPOINTS = {
   ratings: "/api/v1/feedback/ratings",
   reports: "/api/v1/feedback/reports",
   reportDetail: (reportId: string) =>

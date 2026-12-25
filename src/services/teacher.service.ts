@@ -20,7 +20,7 @@ export interface ITeacherService {
   ): Promise<ResolvedTeacherProfile>;
 }
 
-export function formatTeacherRoleLabel(role: TeacherAdvisorRole): string {
+function formatTeacherRoleLabel(role: TeacherAdvisorRole): string {
   return ROLE_LABELS[role] ?? ROLE_LABELS.homeroom_and_advisor;
 }
 

@@ -4,7 +4,7 @@ import {
 } from "next-themes";
 
 /** localStorage key shared with the pre-paint script in index.html. */
-export const THEME_STORAGE_KEY = "itupd-theme";
+const THEME_STORAGE_KEY = "itupd-theme";
 
 /**
  * The one global theme provider for the whole site (public pages and the app).

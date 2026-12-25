@@ -8,7 +8,7 @@ import {
 
 const VALID_ROLE_SET = new Set<string>(CONTRIBUTOR_ROLES);
 
-export function isContributorRole(value: unknown): value is ContributorRole {
+function isContributorRole(value: unknown): value is ContributorRole {
   return typeof value === "string" && VALID_ROLE_SET.has(value);
 }
 

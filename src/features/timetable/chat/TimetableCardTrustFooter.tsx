@@ -45,7 +45,7 @@ interface TimetableCardTrustFooterProps {
 /**
  * Resolves only explicitly provided trust/source fields without fabricating unsupported claims.
  */
-export function resolveTrustMetadata(
+function resolveTrustMetadata(
   trust?: TimetableTrustMetadata | null,
   sources?: TimetableSourceRef[],
   fallbackAcademicContext?: string | null,

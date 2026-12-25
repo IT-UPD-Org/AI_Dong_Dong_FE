@@ -21,7 +21,7 @@ const TEXT_CODE_EXTS = new Set([
 const AUDIO_EXTS = new Set(['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac']);
 const VIDEO_EXTS = new Set(['mp4', 'webm', 'mov']);
 
-export function normalizeExtension(ext?: string | null): string {
+function normalizeExtension(ext?: string | null): string {
   if (!ext) return '';
   const cleaned = ext.trim().toLowerCase().replace(/^\.+/, '');
   return /^[a-z0-9]{1,10}$/.test(cleaned) ? cleaned : '';
@@ -137,7 +137,7 @@ export function extensionFromMimeType(contentType?: string | null): string {
   }
 }
 
-export function extensionFromContentDisposition(header?: string | null): { ext: string; filename?: string } {
+function extensionFromContentDisposition(header?: string | null): { ext: string; filename?: string } {
   if (!header) return { ext: '' };
   const utf8Match = header.match(/filename\*\s*=\s*UTF-8''([^;\r\n]+)/i);
   if (utf8Match?.[1]) {
@@ -156,7 +156,7 @@ export function extensionFromContentDisposition(header?: string | null): { ext: 
   return { ext: '' };
 }
 
-export function detectExtensionFromBytes(buffer: ArrayBuffer): string {
+function detectExtensionFromBytes(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
   if (bytes.length < 4) return '';
 
@@ -354,19 +354,9 @@ export async function fetchFileForPreview(url: string): Promise<FetchedPreviewFi
   };
 }
 
-export async function fetchFileBlob(url: string): Promise<Blob> {
+async function fetchFileBlob(url: string): Promise<Blob> {
   const response = await fetchWithAuth(url);
   return await response.blob();
-}
-
-export async function fetchFileArrayBuffer(url: string): Promise<ArrayBuffer> {
-  const response = await fetchWithAuth(url);
-  return await response.arrayBuffer();
-}
-
-export async function fetchFileText(url: string): Promise<string> {
-  const response = await fetchWithAuth(url);
-  return await response.text();
 }
 
 export async function downloadFileWithAuth(url: string, filename: string): Promise<void> {

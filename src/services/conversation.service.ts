@@ -28,9 +28,9 @@ export interface IConversationService {
 }
 
 /** Backend maximum per page. */
-export const CONVERSATION_PAGE_LIMIT = 200;
+const CONVERSATION_PAGE_LIMIT = 200;
 /** Safety cap (a 31-day period must stay far below this); beyond it we fail loudly instead of truncating. */
-export const CONVERSATION_MAX_PAGES = 50;
+const CONVERSATION_MAX_PAGES = 50;
 
 function periodQuery(period: AnalysisPeriod, page: number): URLSearchParams {
   return new URLSearchParams({
@@ -81,7 +81,7 @@ async function fetchAllConversationPages(
  * Class ownership and date filtering are done by the backend. Real errors are thrown;
  * there is no mock or local fallback.
  */
-export class HttpConversationService implements IConversationService {
+class HttpConversationService implements IConversationService {
   async listClassConversations(
     classId: string,
     period: AnalysisPeriod,

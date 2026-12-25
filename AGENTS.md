@@ -236,3 +236,13 @@ When stopping, state: what happened, what was already changed, the options and t
 10. Suggested status: Todo / In Progress / Review / Blocked.
 
 **Only the PM may mark a task Done in the master checklist.**
+
+## 14. Repository facts (informational)
+
+This section describes the code; it does not change any rule above.
+
+- Package manager: **pnpm** only (`pnpm-lock.yaml`; Docker runs `pnpm install --frozen-lockfile`). There is no `package-lock.json`.
+- Commands: `pnpm dev`, `pnpm build` (`tsc -b && vite build`), `pnpm test` (`vitest run`). No lint script is configured.
+- Layout: `src/api/` HTTP clients (`client.ts`, `sse.ts`), `src/services/` domain services, `src/pages/` routes (lazy-loaded in `src/router/AppRouter.tsx`), `src/components/` shared UI (`components/ui/` holds shadcn primitives), `src/features/{campus-map,timetable,contributors}/` feature modules, `src/contexts/`, `src/hooks/`, `src/lib/` helpers; tests live in `src/__tests__/` and `*.test.tsx`.
+- Chat sends every user message to the backend agent (`ChatPage` -> `streamChatMessage`). The FE never answers or routes map questions itself; a campus map card renders only from an assistant `<Map cs="1|2|3" from="..." to="..." />` tag (`src/lib/linkTags.ts`, `src/features/campus-map/utils/mapTag.ts`).
+- Export only what another module imports. `npx knip` lists unused files, exports and dependencies; `tsc --noUnusedLocals` must stay clean.

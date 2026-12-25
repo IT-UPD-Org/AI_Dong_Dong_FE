@@ -5,7 +5,7 @@ import { toast } from "sonner";
  * Copies text to the clipboard reliably across browsers, iframe contexts,
  * and environments where navigator.clipboard might be restricted.
  */
-export async function copyToClipboard(text: string): Promise<boolean> {
+async function copyToClipboard(text: string): Promise<boolean> {
   if (!text) return false;
 
   try {

@@ -37,8 +37,8 @@ export interface IAcademicAnalyticsService {
   ): Promise<ServiceResult<NarrativeAnalysisResponse>>;
 }
 
-export const ANALYSIS_POLL_INTERVAL_MS = 1500;
-export const ANALYSIS_TIMEOUT_MS = 10 * 60 * 1000;
+const ANALYSIS_POLL_INTERVAL_MS = 1500;
+const ANALYSIS_TIMEOUT_MS = 10 * 60 * 1000;
 
 const GENERIC_ANALYSIS_ERROR =
   "Không thể hoàn tất phân tích lúc này. Vui lòng thử lại sau.";
@@ -143,7 +143,7 @@ const EMPTY_MESSAGE = "Chưa có dữ liệu hội thoại trong khoảng thời
  * Issue Analysis) and Mode B (Narrative Report). Contains zero mock data and never
  * fabricates AI output; an empty period returns an empty result without an LLM call.
  */
-export class HttpAcademicAnalyticsService implements IAcademicAnalyticsService {
+class HttpAcademicAnalyticsService implements IAcademicAnalyticsService {
   async analyzeConversations(
     request: ConversationAnalysisRequest,
     options?: AnalysisRequestOptions,

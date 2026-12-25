@@ -29,7 +29,7 @@ export interface IStudentService {
  * The server checks class assignment (403 when not assigned). Every error, including
  * 403/404/5xx, is thrown to the caller; there is no mock or local fallback.
  */
-export class HttpStudentService implements IStudentService {
+class HttpStudentService implements IStudentService {
   async listStudentsByClass(
     query: StudentListQuery,
     options?: ServiceRequestOptions,

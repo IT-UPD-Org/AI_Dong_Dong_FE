@@ -7,15 +7,6 @@ import type {
   TimetableViewMode,
 } from "../types/timetable.types";
 
-export function normalizeVietnamese(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d");
-}
-
 function parsePositiveInt(raw: string | null): number | undefined {
   if (!raw) return undefined;
   const num = Number.parseInt(raw, 10);

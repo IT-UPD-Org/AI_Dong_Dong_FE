@@ -213,7 +213,7 @@ function createTimeoutController(
  * Includes in-flight deduplication, request timeouts, AbortSignal propagation,
  * and async job polling. Never fabricates fake AI analysis data.
  */
-export class HttpCareerApiClient implements ICareerApiClient {
+class HttpCareerApiClient implements ICareerApiClient {
   private readonly inFlight = new Map<string, Promise<unknown>>();
 
   private deduplicate<T>(key: string, factory: () => Promise<T>): Promise<T> {

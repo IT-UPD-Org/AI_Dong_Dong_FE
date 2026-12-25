@@ -77,13 +77,3 @@ export function isForbiddenZoneCOddCodeQuery(raw: string): boolean {
   const candidate = extractRoomCodeCandidate(raw);
   return candidate !== null && FORBIDDEN_ZONE_C_ODD_SET.has(candidate);
 }
-
-/**
- * Extracts a plausible room-code token shape (e.g., A05-1, A05 2, B12A, C08, E01)
- * without fabricating or fuzzy-correcting missing codes.
- */
-export function looksLikeRoomCodeQuery(raw: string): boolean {
-  if (extractRoomCodeCandidate(raw) !== null) return true;
-  const compact = normalizeCompactCode(raw);
-  return /^[a-z]\d{1,2}[a-z0-9]?$/.test(compact) || /^[a-z]\d{2}\d$/.test(compact);
-}

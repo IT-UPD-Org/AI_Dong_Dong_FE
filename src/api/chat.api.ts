@@ -18,7 +18,7 @@ import type {
 import type { ReplyStep } from '../lib/groupMessages';
 import type { ChatUIBlock } from '../features/campus-map/types/chatMap';
 
-export function mapLevelToModelType(level?: AgentLevel): ModelTypeEnum {
+function mapLevelToModelType(level?: AgentLevel): ModelTypeEnum {
   switch (level) {
     case 'L1':
       return 'instant';
@@ -30,7 +30,7 @@ export function mapLevelToModelType(level?: AgentLevel): ModelTypeEnum {
   }
 }
 
-export const HIDDEN_REPLY_NOTICE = 'Câu trả lời này đã bị ẩn vì vi phạm quy định sử dụng.';
+const HIDDEN_REPLY_NOTICE = 'Câu trả lời này đã bị ẩn vì vi phạm quy định sử dụng.';
 const VIOLATION_FALLBACK = 'Tin nhắn của bạn không được gửi vì vi phạm quy định sử dụng.';
 
 export function convertBEMessageToChatMessage(msg: BEMessage): ChatMessage {

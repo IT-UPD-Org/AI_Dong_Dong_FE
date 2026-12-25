@@ -89,7 +89,7 @@ export function resolveMapCampusCode(input?: string | null): FrontendMapCampusId
   return TIMETABLE_CAMPUS_REGISTRY[canonical].mapCode;
 }
 
-export function getCampusEntry(input?: string | null): CampusRegistryEntry | null {
+function getCampusEntry(input?: string | null): CampusRegistryEntry | null {
   const canonical = resolveCanonicalCampus(input);
   return canonical ? TIMETABLE_CAMPUS_REGISTRY[canonical] : null;
 }

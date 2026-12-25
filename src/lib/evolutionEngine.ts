@@ -153,27 +153,6 @@ export function loadPrototypeExtraEvents(): EvolutionEvent[] {
   }
 }
 
-/**
- * Idempotently records a local prototype development event by unique Event ID.
- * In multi-user production, events must be persisted and timestamped server-side.
- */
-export function registerPrototypeEvent(event: EvolutionEvent): EvolutionEvent[] {
-  const existing = loadPrototypeExtraEvents();
-  if (
-    existing.some((e) => e.id === event.id) ||
-    EVOLUTION_CONFIG.events.some((e) => e.id === event.id)
-  ) {
-    return existing;
-  }
-  const next = [event, ...existing];
-  try {
-    localStorage.setItem(PROTOTYPE_EVENTS_STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // ignore storage quota issues
-  }
-  return next;
-}
-
 export interface ActiveDevelopmentDuration {
   days: number;
   hours: number;
@@ -251,7 +230,7 @@ function round2(value: number): number {
 }
 
 /** Formats a Date into `YYYY-MM-DD` strictly in the user's local timezone. */
-export function getLocalDayKey(date: Date): string {
+function getLocalDayKey(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
@@ -259,7 +238,7 @@ export function getLocalDayKey(date: Date): string {
 }
 
 /** Parses `YYYY-MM-DD` and returns local midnight timestamp for the NEXT calendar day. */
-export function getNextLocalDayStartMs(dayKey: string): number {
+function getNextLocalDayStartMs(dayKey: string): number {
   const [y, m, d] = dayKey.split("-").map(Number);
   return new Date(y, m - 1, d + 1, 0, 0, 0, 0).getTime();
 }

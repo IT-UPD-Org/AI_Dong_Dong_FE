@@ -266,8 +266,8 @@ describe("Chat-Native Timetable UI Providers, Trust Metadata & Resilience", () =
     expect(lecCard).not.toHaveTextContent("0900000000");
     expect(lecCard).toHaveTextContent(/quyền riêng tư|phân quyền/i);
 
-    // Existing Campus Map card preserved side-by-side
-    expect(screen.getByTestId("chat-map-card")).toBeInTheDocument();
+    // campus_map ui_blocks are ignored; maps render only from assistant <Map> tags.
+    expect(screen.queryByTestId("chat-map-card")).not.toBeInTheDocument();
   });
 
   it("omits unsupported verification claims when trust metadata is absent and never crashes on malformed blocks", () => {

@@ -9,8 +9,8 @@ import {
 import type { PreviewFile } from "../lib/filePreviewUtils";
 import type { ChatTimetableContextData } from "../features/timetable/types/timetable-chat.types";
 
-export const SIDEBAR_COLLAPSED_STORAGE_KEY = "app_sidebar_collapsed";
-export const RIGHT_PANEL_PREF_STORAGE_KEY = "uai_chat_right_panel_open";
+const SIDEBAR_COLLAPSED_STORAGE_KEY = "app_sidebar_collapsed";
+const RIGHT_PANEL_PREF_STORAGE_KEY = "uai_chat_right_panel_open";
 
 export type RightPanelType = "none" | "timetable" | "file-preview";
 

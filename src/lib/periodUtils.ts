@@ -4,7 +4,7 @@ function pad2(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-export function toLocalDateKey(date: Date): string {
+function toLocalDateKey(date: Date): string {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
 
@@ -14,7 +14,7 @@ export function parseLocalDateKey(key: string): Date {
 }
 
 /** Returns Monday 00:00 of the ISO week containing `date` (Mon..Sun). */
-export function getWeekStartMonday(date: Date): Date {
+function getWeekStartMonday(date: Date): Date {
   const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   const day = copy.getDay(); // 0 = Sun, 1 = Mon, ...
   const diffToMonday = day === 0 ? -6 : 1 - day;
@@ -22,7 +22,7 @@ export function getWeekStartMonday(date: Date): Date {
   return copy;
 }
 
-export function addDays(date: Date, days: number): Date {
+function addDays(date: Date, days: number): Date {
   const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   copy.setDate(copy.getDate() + days);
   return copy;
@@ -83,7 +83,7 @@ export function shiftPeriod(period: AnalysisPeriod, delta: -1 | 1): AnalysisPeri
   return buildMonthPeriod(shiftedMonth.getFullYear(), shiftedMonth.getMonth());
 }
 
-export function formatDateVi(dateKey: string): string {
+function formatDateVi(dateKey: string): string {
   const [y, m, d] = dateKey.split("-");
   if (!y || !m || !d) return dateKey;
   return `${d}/${m}/${y}`;
@@ -100,20 +100,6 @@ export function formatDateTimeVi(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return `${pad2(date.getHours())}:${pad2(date.getMinutes())} · ${pad2(date.getDate())}/${pad2(date.getMonth() + 1)}/${date.getFullYear()}`;
-}
-
-/**
- * Checks whether an ISO timestamp falls inclusively inside `[start_date, end_date]`
- * using local calendar dates.
- */
-export function isTimestampInPeriod(
-  isoTimestamp: string,
-  period: AnalysisPeriod,
-): boolean {
-  const date = new Date(isoTimestamp);
-  if (Number.isNaN(date.getTime())) return false;
-  const key = toLocalDateKey(date);
-  return key >= period.start_date && key <= period.end_date;
 }
 
 /** Converts a YYYY-MM-DD key to YYYY-MM value for `<input type="month">`. */

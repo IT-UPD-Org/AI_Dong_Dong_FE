@@ -1,5 +1,4 @@
 import type {
-  LogicalRoomGroup,
   PoiCategory,
   Point2D,
   PointOfInterest,
@@ -846,25 +845,4 @@ export function resolveCanonicalSearchEntity(
   return fallbackNameOrAliasMatch
     ? toHit(fallbackNameOrAliasMatch, false, false)
     : undefined;
-}
-
-/**
- * Helper to look up a logical group by ID or code from a dataset.
- */
-export function findLogicalGroup(
-  dataset: SpatialFloorDataset,
-  idOrCode: string,
-): LogicalRoomGroup | undefined {
-  const trimmed = idOrCode.trim();
-  if (!trimmed) return undefined;
-  const compact = normalizeCompactCode(trimmed);
-  const norm = normalizeSearchText(trimmed);
-  return dataset.logicalGroups.find(
-    (g) =>
-      g.id === trimmed ||
-      normalizeCompactCode(g.groupCode) === compact ||
-      normalizeSearchText(g.nameVi) === norm ||
-      normalizeSearchText(g.nameEn) === norm ||
-      g.aliases.some((a) => normalizeSearchText(a) === norm || normalizeCompactCode(a) === compact),
-  );
 }

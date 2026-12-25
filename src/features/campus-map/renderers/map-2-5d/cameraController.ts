@@ -16,15 +16,15 @@ export const DEFAULT_CAMERA_AZIMUTH_DEG = -25;
 
 export const MIN_ZOOM_25D = 0.55;
 export const MAX_ZOOM_25D = 6.0;
-export const DEFAULT_CAMERA_ORBIT_RADIUS = 240;
+const DEFAULT_CAMERA_ORBIT_RADIUS = 240;
 
 /**
  * Subtle ground-plane target shift (aligned with screen-up at default azimuth -25°)
  * so the 2.5D axonometric slab sits comfortably below the floating Top HUD and above
  * bottom controls across desktop and mobile viewports.
  */
-export const DEFAULT_FLOOR_TARGET_X = 1.0;
-export const DEFAULT_FLOOR_TARGET_Z = -2.2;
+const DEFAULT_FLOOR_TARGET_X = 1.0;
+const DEFAULT_FLOOR_TARGET_Z = -2.2;
 
 export interface CameraPose {
   targetX: number;

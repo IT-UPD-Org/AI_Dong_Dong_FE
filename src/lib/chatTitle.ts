@@ -15,7 +15,7 @@ export function isGenericTitle(title?: string | null): boolean {
   return !normalized || GENERIC_TITLES.has(normalized);
 }
 
-export function formatPromptSnippet(text: string, maxLen = 40): string {
+function formatPromptSnippet(text: string, maxLen = 40): string {
   const clean = text.replace(/\s+/g, " ").trim();
   if (!clean) return "";
   return clean.length > maxLen ? `${clean.slice(0, maxLen)}...` : clean;

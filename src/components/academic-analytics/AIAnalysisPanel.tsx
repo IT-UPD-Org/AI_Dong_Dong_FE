@@ -16,7 +16,7 @@ import { TimeFilter } from "./TimeFilter";
 /** Job state shown while waiting for an async analysis job. */
 export type AnalysisProgress = "queued" | "running";
 
-export function describeAnalysisProgress(
+function describeAnalysisProgress(
   progress: AnalysisProgress | null | undefined,
 ): string {
   return progress === "running"

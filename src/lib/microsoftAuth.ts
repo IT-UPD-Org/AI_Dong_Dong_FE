@@ -24,7 +24,7 @@ try {
 }
 
 /** Page Microsoft sends the browser back to; registered as a redirect URI in Azure. */
-export const CALLBACK_PATH = '/callback';
+const CALLBACK_PATH = '/callback';
 
 /**
  * Where Microsoft returns the browser: always this site's own `/callback`, built

@@ -3,7 +3,7 @@ import type { TimetableApiEnvelope } from "../types/timetable-api.types";
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-export function isValidIsoDate(value?: string | null): boolean {
+function isValidIsoDate(value?: string | null): boolean {
   if (!value || !ISO_DATE_RE.test(value)) return false;
   const parsed = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);

@@ -510,22 +510,6 @@ export const ACCESS_STATUS_LABELS: Record<AccessStatus, string> = {
   unknown: 'Chưa rõ quyền truy cập',
 };
 
-export const ROOM_CATEGORY_LABELS: Record<RoomCategory, string> = {
-  classroom: 'Phòng học',
-  hall: 'Hội trường / Giảng đường',
-  library: 'Thư viện',
-  multimedia_lab: 'Phòng Lab Đa phương tiện',
-  canteen: 'Căn tin',
-  restroom: 'Nhà vệ sinh',
-  elevator: 'Thang máy',
-  open_space: 'Không gian mở',
-  entrance: 'Lối vào / Kết nối bãi xe',
-  core: 'Lõi kỹ thuật / Tòa nhà',
-  service: 'Khu vực kỹ thuật',
-  unknown: 'Khu vực chưa xác định',
-  unspecified: 'Phòng chức năng',
-};
-
 export function getKeangnamThemeTokens(mode: ThemeMode): KeangnamThemeTokens {
   return KEANGNAM_THEME_TOKENS[mode];
 }

@@ -17,7 +17,7 @@ export interface FuturisticPalette {
   isDark: boolean;
 }
 
-export const LIGHT_FUTURISTIC_PALETTE: FuturisticPalette = {
+const LIGHT_FUTURISTIC_PALETTE: FuturisticPalette = {
   background: 0xeef3ea,
   primary: 0x008f5a,
   secondary: 0x4b5b50,
@@ -27,7 +27,7 @@ export const LIGHT_FUTURISTIC_PALETTE: FuturisticPalette = {
   isDark: false,
 };
 
-export const DARK_FUTURISTIC_PALETTE: FuturisticPalette = {
+const DARK_FUTURISTIC_PALETTE: FuturisticPalette = {
   background: 0x070c09,
   primary: 0xf4faf6,
   secondary: 0x8ca292,
@@ -36,8 +36,6 @@ export const DARK_FUTURISTIC_PALETTE: FuturisticPalette = {
   accentGlow: 0x34d399,
   isDark: true,
 };
-
-export const FUTURISTIC_PALETTE: FuturisticPalette = LIGHT_FUTURISTIC_PALETTE;
 
 export function getFuturisticPalette(isDark: boolean): FuturisticPalette {
   return isDark ? DARK_FUTURISTIC_PALETTE : LIGHT_FUTURISTIC_PALETTE;

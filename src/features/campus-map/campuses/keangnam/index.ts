@@ -35,7 +35,7 @@ import {
 } from '../../core';
 
 export const KEANGNAM_CAMPUS: SpatialCampus = campusRaw as SpatialCampus;
-export const KEANGNAM_LANDMARK72_BUILDING: SpatialBuilding =
+const KEANGNAM_LANDMARK72_BUILDING: SpatialBuilding =
   KEANGNAM_CAMPUS.buildings[0];
 
 export const KEANGNAM_FLOOR_04: SpatialFloor = floorRaw as SpatialFloor;

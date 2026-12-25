@@ -10,7 +10,7 @@ export interface DailySuggestionItem {
  * Curated daily learning & university support scenarios for UAI.
  * Deterministic selection picks one item per local calendar day.
  */
-export const DAILY_SUGGESTIONS: readonly DailySuggestionItem[] = [
+const DAILY_SUGGESTIONS: readonly DailySuggestionItem[] = [
   {
     id: "semester-courses",
     description: "Bạn muốn tìm hiểu các môn học trong học kỳ này?",
