@@ -1,6 +1,6 @@
 import { getCampusShortName } from "../constants/campus";
 
-/** Class code + campus line under a card title, shared by daily/exam chat cards. */
+/** Class code + campus line under a card title. */
 export function TimetableCardSubtitle({
   classCode,
   campus,

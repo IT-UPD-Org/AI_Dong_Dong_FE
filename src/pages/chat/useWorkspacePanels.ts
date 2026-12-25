@@ -9,7 +9,6 @@ import type { TimetableEntry } from "../../features/timetable/types/timetable.ty
  * available and falls back to local state when the page is rendered standalone.
  */
 export function useWorkspacePanels() {
-  // Shared Three-Panel Workspace coordination (graceful local fallback when tested standalone)
   const workspaceLayout = useOptionalWorkspaceLayout();
   const [localRightPanel, setLocalRightPanel] = useState<RightPanelType>("none");
   const [localPreviewFile, setLocalPreviewFile] = useState<PreviewFile | null>(null);

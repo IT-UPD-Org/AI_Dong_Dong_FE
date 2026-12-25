@@ -5,7 +5,7 @@ export function assistantPlaceholder(id: string): ChatMessage {
   return { id, role: "assistant", content: "", status: "idle" };
 }
 
-/** IDs for an optimistic turn. The assistant ID is drawn first, as callers have always done. */
+/** IDs for an optimistic user turn and its reply placeholder. */
 export function newTurnIds() {
   const assistantMsgId = crypto.randomUUID();
   const userMsgId = crypto.randomUUID();

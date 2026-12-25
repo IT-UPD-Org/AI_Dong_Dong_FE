@@ -4,7 +4,7 @@ import type { AuthMethods } from "../api/types";
 
 /**
  * Loads `/api/auth/methods` with retry backoff (max 15s) until it succeeds.
- * `methods` is `null` while loading. Shared by LoginPage and AdminLoginPage.
+ * `methods` is `null` while loading.
  */
 export function useAuthMethods(): AuthMethods | null {
   const [methods, setMethods] = useState<AuthMethods | null>(null);

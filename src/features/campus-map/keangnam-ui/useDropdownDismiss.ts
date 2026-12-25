@@ -2,8 +2,7 @@ import { useEffect, type RefObject } from 'react';
 
 /**
  * Closes an open dropdown/listbox on an outside pointerdown or Escape, and
- * returns focus to the trigger on Escape. Shared by CampusSelector and
- * FloorSelector.
+ * returns focus to the trigger on Escape.
  */
 export function useDropdownDismiss(
   open: boolean,

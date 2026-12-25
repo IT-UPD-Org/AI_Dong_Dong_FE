@@ -21,7 +21,7 @@ interface UseMessageRowActionsParams {
 /**
  * Per-message row actions (reactions, edit/regenerate, report/rating) exposed as
  * referentially-stable callbacks, so `MemoizedMessageRow` never re-renders while
- * the composer is typed into. Mirrors the previous inline `handlersRef` pattern.
+ * the composer is typed into.
  */
 export function useMessageRowActions({
   conversationIdRef,

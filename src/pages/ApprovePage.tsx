@@ -100,7 +100,7 @@ function SignInPrompt() {
   );
 }
 
-/** The "Yêu cầu đã gửi" list shared by the storage and token request panels. */
+/** The "Yêu cầu đã gửi" list of a request panel. */
 function SentRequestsList<
   T extends { id: string; created_at: string; status: RequestStatus; admin_note: string | null },
 >({
